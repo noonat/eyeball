@@ -75,7 +75,7 @@ func pathsIn(g *WithT, trees ...fs.FS) []string {
 func Test_embedsReachModuleZip(t *testing.T) {
 	g := NewWithT(t)
 	paths := pathsIn(g, Fonts, Templates, Scripts, Sources, Deps, Icons)
-	paths = append(paths, "docs/design/app.css", "web/static/shell.css")
+	paths = append(paths, "docs/design/app.css")
 	g.Expect(paths).To(ContainElement(ContainSubstring("node_modules/react/")))
 	g.Expect(paths).To(ContainElement(HavePrefix("web/src/")))
 	g.Expect(paths).To(ContainElement(HavePrefix("web/ts/")), "the app stages the shared scripts, so the binary has to hold them")

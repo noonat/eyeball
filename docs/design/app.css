@@ -440,6 +440,57 @@
   gap: 20px;
 }
 
+/* The real page, which a story's phone frame gives the rules above and a
+ * browser tab does not. layout.html sets data-shell on <html> and nothing else
+ * does, so these rules apply to the real page alone.
+ *
+ * They are scoped because an unscoped copy broke what shares this file. Measured
+ * with the rules appended as they were: .scroll { overflow: visible } turned the
+ * phone frame's scroller from auto to visible on all 10 sheet stories, so
+ * content ran past the 800 pixel frame. On foundations.html, which links this
+ * file, it took body from 13,384 to 900 pixels tall. A frame and that page need
+ * the scroll inside the frame, and the real page needs the document to scroll.
+ *
+ * Without the page's margin the browser draws a strip around the app, and
+ * without a height on #root, .app's min-height has nothing to resolve against.
+ * The connecting state drew at the top of the screen instead of its middle. */
+html[data-shell],
+html[data-shell] body {
+  height: 100%;
+  margin: 0;
+}
+
+html[data-shell] body {
+  background: var(--bg);
+}
+
+/* The document scrolls and .app grows with its content, so .scroll has nothing
+ * to overflow. iOS sends its status bar tap to the document's scroller and
+ * never to an element scrolling inside it, so with .scroll scrolling the tap did
+ * nothing.
+ *
+ * A jump to a card lands below the sticky header. Its height changes with the
+ * safe area and the notices, so a script measures it into --head-height. */
+html[data-shell] {
+  scroll-padding-top: var(--head-height, 0px);
+}
+
+html[data-shell] #root {
+  height: 100%;
+}
+
+html[data-shell] .app {
+  height: auto;
+  min-height: 100%;
+}
+
+/* overflow-y: auto makes .scroll a scroll container, and a card's sticky header
+ * sticks inside its nearest one. Inside a .scroll that never scrolls, the header
+ * scrolled away with its card. */
+html[data-shell] .scroll {
+  overflow: visible;
+}
+
 /* ------------------------------------------------------------- headings */
 
 .section {

@@ -343,12 +343,6 @@ var routes = []route{
 	},
 	{
 		side:    sideSurface,
-		pattern: "GET /static/shell.css",
-		handle:  (*Server).handleShell,
-		gzip:    true,
-	},
-	{
-		side:    sideSurface,
 		pattern: "GET /static/fonts/{path...}",
 		handle:  (*Server).handleFont,
 	},

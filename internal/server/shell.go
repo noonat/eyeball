@@ -33,7 +33,6 @@ func shellFiles(token string) []string {
 		"/",
 		"/static/app.js?b=" + token,
 		"/static/app.css?b=" + token,
-		"/static/shell.css?b=" + token,
 		"/manifest.webmanifest",
 		"/static/icons/icon-180.png",
 		"/static/icons/icon-192.png",

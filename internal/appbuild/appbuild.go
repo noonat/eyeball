@@ -62,8 +62,8 @@ func Build(root string, nodePaths []string) (Result, error) {
 		case ".js":
 			out.Script = file.Contents
 		case ".css":
-			// The surface links app.css and shell.css itself, so a bundle that
-			// collects a stylesheet would load a second copy beside them.
+			// The surface links app.css itself, so a bundle that collects a
+			// stylesheet would load a second copy beside it.
 			return Result{}, errors.Newf("bundling %s: the entry's imports collected a stylesheet, %s", Entry, file.Path)
 		}
 	}

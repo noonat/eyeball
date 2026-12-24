@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { entries } from "./Sheet";
 import { ScreenSheet, missingStates, type ScreenState } from "./ScreenSheet";
+import { checkFrameScroll } from "./sheetChecks";
 import * as screens from "./Queue.stories";
 
 const meta = {
@@ -103,5 +104,6 @@ export const States: Story = {
     for (const phone of canvasElement.querySelectorAll(".phone")) {
       await expect(phone.getAttribute("data-theme")).toMatch(/^(light|dark)$/);
     }
+    await checkFrameScroll(canvasElement);
   },
 };

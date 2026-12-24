@@ -5,6 +5,7 @@ package server
 import (
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -67,6 +68,36 @@ func TestServer_Surface_browserShellFailurePage(t *testing.T) {
 	b.waitFor(g, `!!document.querySelector("#root .empty .headline")`)
 	g.Expect(b.eval(g, `document.querySelector("#root .empty .headline").textContent`)).To(Equal("Nothing here"))
 	g.Expect(b.eval(g, `performance.getEntriesByType("navigation")[0].responseStatus`)).To(BeEquivalentTo(404))
+}
+
+// The page around the app: the frame a tearout's phone provides and a real
+// page does not. Each value is one the rules give, so a rule dropped or scoped
+// to nothing changes one of them.
+func TestServer_Surface_browserShellLayout(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	srv := httptest.NewServer(f.s.Surface())
+	t.Cleanup(srv.Close)
+	b := openBrowser(g, t)
+	b.navigate(g, srv.URL+"/")
+	b.waitFor(g, `!!document.querySelector("#root .empty .headline")`)
+
+	height := func(selector string) any {
+		return b.eval(g, `getComputedStyle(document.querySelector("`+selector+`")).height`)
+	}
+	style := func(selector, property string) any {
+		return b.eval(g, `getComputedStyle(document.querySelector("`+selector+`")).`+property)
+	}
+	inner := b.eval(g, `innerHeight + "px"`)
+	g.Expect(height("html")).To(Equal(inner), "html is the viewport tall")
+	g.Expect(height("body")).To(Equal(inner), "body is the viewport tall")
+	g.Expect(height("#root")).To(Equal(inner), "#root is the viewport tall")
+	g.Expect(style("body", "margin")).To(Equal("0px"))
+	g.Expect(style("body", "backgroundColor")).To(Equal(style(".app", "backgroundColor")), "body paints the app's background")
+	g.Expect(style(".app", "minHeight")).To(Equal("100%"))
+	g.Expect(style(".scroll", "overflowY")).To(Equal("visible"), "the document scrolls, not .scroll")
+	head := b.eval(g, `document.querySelector(".head").getBoundingClientRect().height + "px"`)
+	g.Expect(style("html", "scrollPaddingTop")).To(Equal(head), "a jump lands below the sticky header")
 }
 
 // A launch with the daemon stopped draws the loading state, from the

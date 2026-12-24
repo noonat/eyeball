@@ -200,7 +200,6 @@ func Test_compressed(t *testing.T) {
 		"/api/",
 		"/static/app.js",
 		"/static/app.css",
-		"/static/shell.css",
 	}
 	for _, target := range targets {
 		t.Run(target, func(t *testing.T) {
@@ -288,7 +287,6 @@ func Test_compressedLeftAlone(t *testing.T) {
 			"GET /api/projects/{project}",
 			"GET /api/projects/{project}/files/{path...}",
 			"GET /static/app.css",
-			"GET /static/shell.css",
 			"GET /static/app.js",
 		))
 	})
