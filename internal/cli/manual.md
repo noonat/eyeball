@@ -128,7 +128,9 @@ that a person approved a given piece of work.
 ### `eyeball reply`
 
 `eyeball reply <comment> -m <text>` attaches the agent's answer to one comment
-the agent has received. A second reply replaces the first.
+the agent has received. A second reply replaces the first. The reviewer reads
+the reply on the comment's own round, and again on the next round under the
+comment it answers.
 
 | Flag              | Meaning                                            |
 | ----------------- | -------------------------------------------------- |

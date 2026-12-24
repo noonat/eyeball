@@ -181,18 +181,24 @@ completely as approving does.
 
 ## Comments are ephemeral, the agent's note is not
 
-Once a new round starts, the previous round's comments are done. What the
+Once a new round starts, the previous round's comments are done, except the ones
+the agent answered, which the new round shows with their replies. What the
 reviewer needs on screen is the current state of the work. Earlier rounds stay
 reachable, one tap away, and out of the default view.
 
 **Every request carries a note from the agent**, and it is required. On the
 first round it says what to look at. On later rounds it says what changed and
-what was done about the last round's comments. This is the one piece of history
-that stays in front of the reviewer, because a second round opens on what was
-done about the first one.
+what was done about the last round's comments. This is the first piece of
+history in front of the reviewer, because a second round opens on what was done
+about the first one.
 
-Per-comment replies from the agent are allowed and optional. They live with the
-comment they answer, inside the round that is now history.
+Per-comment replies from the agent are allowed and optional. A reply stays with
+the comment it answers, on its own round. The next round also shows the comment
+and its reply, read-only, in a section after the verdict and before the round's
+own comments and files. A comment with no reply is not shown, since the note
+covers it. The section holds only the round just before, so a reply is shown
+twice, and no later. The reviewer answers a reply by commenting on the round in
+front of them.
 
 ## The surface
 
