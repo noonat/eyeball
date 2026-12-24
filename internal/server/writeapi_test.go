@@ -193,14 +193,15 @@ func TestServer_addCommentJSON(t *testing.T) {
 			f := newFixture(g, t)
 			id := actingReview(g, t, f)
 			c.req.Round = 1
-			c.req.Body = "A point."
+			c.req.Body = "A *point*."
 			res := sendJSON(f.s.Surface(), http.MethodPost, commentsAPI(id), c.req)
 			stored := readStored(g, res)
 			g.Expect(stored.Count).To(BeEquivalentTo(1))
 			got := stored.Comment
 			g.Expect(got.Where).To(Equal(c.where))
 			g.Expect(got.Quoted).To(Equal(c.quoted))
-			g.Expect(got.Body).To(Equal("A point."))
+			g.Expect(got.Body).To(Equal("A *point*."))
+			g.Expect(got.HTML).To(Equal("<p>A <em>point</em>.</p>\n"))
 			g.Expect(got.Editable).To(BeTrue(), "an open round's comment can still change")
 			g.Expect(got.Late).To(BeFalse())
 			g.Expect(got.Href).To(Equal("/api/reviews/" + itoa(id) + "/comments/" + strconv.FormatInt(got.ID, 10)))
@@ -470,33 +471,45 @@ func TestServer_decideJSON(t *testing.T) {
 	f := newFixture(g, t)
 	id := actingReview(g, t, f)
 	path := "/api/reviews/" + itoa(id) + "/decision"
-	decide := func(round int32, verdict view.Verdict, note string) *httptest.ResponseRecorder {
-		return sendJSON(f.s.Surface(), http.MethodPost, path, view.DecisionRequest{Round: round, Verdict: verdict, Note: note})
+	decide := func(round int32, verdict view.Verdict) *httptest.ResponseRecorder {
+		return sendJSON(f.s.Surface(), http.MethodPost, path, view.DecisionRequest{Round: round, Verdict: verdict})
 	}
 
-	// A change request with nothing in it is refused with its sentence.
-	empty := []string{"", "  "}
-	for _, note := range empty {
-		res := decide(1, view.VerdictChanges, note)
-		g.Expect(res.Code).To(Equal(http.StatusUnprocessableEntity))
-		g.Expect(readRefusal(g, res).Message).To(Equal(emptyChangeRequest))
+	// A change request with no comment is refused with its sentence.
+	res := decide(1, view.VerdictChanges)
+	g.Expect(res.Code).To(Equal(http.StatusUnprocessableEntity))
+	g.Expect(readRefusal(g, res).Message).To(Equal("Requesting changes needs a comment. Add one on a line, a file or the review."))
+	// A body that carries a note key is refused, with a sentence saying the
+	// page is out of date, so a page from before the change does not lose its
+	// note unseen. An empty note is refused too, since that page sends the key
+	// with every verdict.
+	verdicts := []string{"changes", "approve"}
+	notes := []string{`"Fix it."`, `""`}
+	for _, verdict := range verdicts {
+		for _, note := range notes {
+			res = sendRaw(f.s.Surface(), http.MethodPost, path, "application/json", `{"round":1,"verdict":"`+verdict+`","note":`+note+`}`)
+			g.Expect(res.Code).To(Equal(http.StatusBadRequest), verdict+note)
+			g.Expect(readRefusal(g, res).Message).To(Equal("This page is out of date: a verdict no longer takes a note. Reload it and try again."), verdict+note)
+		}
 	}
-	g.Expect(decide(1, "maybe", "").Code).To(Equal(http.StatusBadRequest))
-	g.Expect(decide(4, view.VerdictApprove, "").Code).To(Equal(http.StatusNotFound))
+	res = sendRaw(f.s.Surface(), http.MethodPost, path, "application/json", `{"round":1,"verdict":"approve","other":1}`)
+	g.Expect(readRefusal(g, res).Message).To(Equal(notThisForm), "any other unknown key keeps the general sentence")
+	g.Expect(decide(1, "maybe").Code).To(Equal(http.StatusBadRequest))
+	g.Expect(decide(4, view.VerdictApprove).Code).To(Equal(http.StatusNotFound))
 	g.Expect(sendRaw(f.s.Surface(), http.MethodPost, path, "text/plain", `{"round":1,"verdict":"approve"}`).Code).To(Equal(http.StatusUnsupportedMediaType))
 	_, err := f.store.Decision(t.Context(), f.latestRound(g, t, id))
 	g.Expect(err).To(MatchError(store.ErrNotFound), "no refusal stored a verdict")
 
-	res := decide(1, view.VerdictApprove, "Good.")
+	res = decide(1, view.VerdictApprove)
 	g.Expect(res.Code).To(Equal(http.StatusNoContent))
 	g.Expect(res.Body.Len()).To(BeZero())
 	d, err := f.store.Decision(t.Context(), f.latestRound(g, t, id))
 	g.Expect(err).NotTo(HaveOccurred())
 	g.Expect(d.Verdict).To(Equal(store.VerdictApprove))
-	g.Expect(d.Note).To(Equal("Good."))
+	g.Expect(d.Note).To(BeEmpty(), "nothing writes a verdict note any more")
 
 	// The same body again names a round decided since.
-	res = decide(1, view.VerdictApprove, "")
+	res = decide(1, view.VerdictApprove)
 	g.Expect(res.Code).To(Equal(http.StatusConflict))
 	g.Expect(readRefusal(g, res).Message).To(Equal(staleVerdict))
 }
@@ -566,6 +579,7 @@ func TestServer_editCommentJSON(t *testing.T) {
 
 	stored := readStored(g, sendJSON(f.s.Surface(), http.MethodPut, path, view.CommentEdit{Body: "Edited."}))
 	g.Expect(stored.Comment.Body).To(Equal("Edited."))
+	g.Expect(stored.Comment.HTML).To(Equal("<p>Edited.</p>\n"), "the edit answers with the new HTML")
 	g.Expect(stored.Comment.ID).To(Equal(c.ID))
 	g.Expect(stored.Count).To(BeEquivalentTo(2))
 	g.Expect(held()).To(Equal(map[int64]string{c.ID: "Edited.", other.ID: "Second."}), "the edit changed one comment")

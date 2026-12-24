@@ -1,3 +1,9 @@
+import {
+  clearBrought,
+  editOpenedFor,
+  pruneEdits,
+  type Tapped,
+} from "./editOpened";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -62,7 +68,6 @@ export interface Outbox {
 
 /** What a draft is made of, read from the state it was saved from. */
 export interface Held {
-  readonly note: string;
   readonly reviewText: string;
   readonly composer: ComposerAt | undefined;
   readonly composerText: string;
@@ -75,9 +80,6 @@ export function draftOf(held: Held, review: Review, against: string): Drafts {
   const d: {
     -readonly [K in keyof Drafts]: Drafts[K];
   } = {};
-  if (held.note.trim() !== "") {
-    d.note = held.note;
-  }
   if (held.reviewText.trim() !== "") {
     d.review = held.reviewText;
   }
@@ -142,6 +144,7 @@ function pendingComment(item: Outbox): Comment {
     where: item.where,
     quoted: "",
     body: item.request.body,
+    html: "",
     late: false,
     editable: false,
   };
@@ -158,7 +161,7 @@ function hasCard(review: Review, at: ComposerAt): boolean {
 /**
  * Everything the review page keeps for the reader that the server does not:
  * the open composer and what it holds, the open edit forms, comments on their
- * way or refused, the note, and what a request that failed said. The page
+ * way or refused, and what a request that failed said. The page
  * saves it as a draft as it changes, and takes it back on load.
  *
  * Each answer goes into the cached round, so a comment never waits on a fetch
@@ -210,8 +213,12 @@ export function useReview(
   );
   const [composerLevel, setComposerLevel] = useState<Level | undefined>();
   const [focusTick, setFocusTick] = useState(0);
+  // The comment whose Edit was tapped, and the round it was tapped on, so a
+  // round that moves on leaves no tap behind.
+  const [tapped, setEditOpened] = useState<Tapped | undefined>();
+  const roundKey = `${review.id}:${String(review.round)}`;
+  const editOpened = editOpenedFor(tapped, roundKey);
   const [reviewText, setReviewText] = useState(() => saved.review ?? "");
-  const [note, setNote] = useState(() => saved.note ?? "");
   const [edits, setEdits] = useState<Readonly<Record<string, string>>>(() =>
     Object.fromEntries(
       Object.entries(saved.edits ?? {}).filter(
@@ -412,11 +419,19 @@ export function useReview(
   const edit = (id: string): void => {
     const comment = find(id);
     if (comment !== undefined) {
+      setEditOpened({ id, round: roundKey });
       setEdits((all) => ({ ...all, [id]: all[id] ?? comment.body }));
     }
   };
 
+  // The bring is one tap's: once the form has been brought, or closed, a form
+  // of the same comment mounted again is not.
+  const broughtEdit = (id: string): void => {
+    setEditOpened((held) => clearBrought(held, id));
+  };
+
   const closeEdit = (id: string): void => {
+    broughtEdit(id);
     setEdits((all) => {
       const { [id]: _gone, ...rest } = all;
       return rest;
@@ -478,7 +493,6 @@ export function useReview(
       review.round,
       draftOf(
         {
-          note,
           reviewText,
           composer,
           composerText: composerTyped,
@@ -493,7 +507,6 @@ export function useReview(
     open,
     review,
     against,
-    note,
     reviewText,
     composer,
     composerTyped,
@@ -513,21 +526,27 @@ export function useReview(
   const offline = stream.connection.offline;
   // What holds a verdict back: text not stored, a comment that did not save, or
   // no way to reach the daemon.
+  // Typed text also takes the bar away, so `unsaved` is a second guard behind it.
   const blocked = unsaved || unsent > 0 || offline;
   // What holds a refetch back, and the screen's change to what it fetched: all
-  // of that and the note too, which is no comment but is typed text.
-  const holding = unsaved || outbox.length > 0 || note.trim() !== "";
+  // of that.
+  const holding = unsaved || outbox.length > 0;
 
-  const [barRefused, setBarRefused] = useState(false);
+  // The refusal is the answer to a change request made when the round held
+  // this many comments. A comment stored since makes it stale, and the bar,
+  // hidden while the comment was written, must not bring it back.
+  const [refusedAt, setRefusedAt] = useState<number | undefined>();
+  const commentCount = review.acting?.bar?.count ?? 0;
+  const barRefused = refusedAt === commentCount;
   const [barFailure, setBarFailure] = useState<string | undefined>();
   const [deciding, setDeciding] = useState(false);
 
-  const decide = (verdict: "changes" | "approve", text: string): void => {
+  const decide = (verdict: "changes" | "approve"): void => {
     const action = review.acting?.bar?.action;
     if (blocked || deciding || action === undefined) {
       return;
     }
-    setBarRefused(false);
+    setRefusedAt(undefined);
     setBarFailure(undefined);
     // Both verdicts lower the waiting count, so both blink. The mark is set as
     // the verdict is sent, for the queue the router moves to, and cleared when
@@ -540,7 +559,6 @@ export function useReview(
     void postVerdict(action, {
       round: review.round,
       verdict,
-      note: text,
     }).then((outcome) => {
       if (outcome.kind === "ok") {
         // The queue the router moves to is fetched fresh. Drawn from the view cached
@@ -550,9 +568,8 @@ export function useReview(
         // would is a guess, so it is dropped.
         client.removeQueries({ queryKey: queueKey });
         // Back to this review must draw the round the verdict decided, fetched
-        // fresh. The cached open round would draw a bar and take up the note
-        // from the round's draft, which would then hold the fetched round, so a
-        // second verdict would be sent for a round already decided.
+        // fresh. The cached open round would show the bar and Edit again,
+        // and a second verdict sent from it would be refused as stale.
         storeDrafts(review.id, review.round, {});
         // The round is cached at /reviews/N and at /reviews/N/rounds/R, with
         // each comparison, and opening either would draw it open.
@@ -569,7 +586,7 @@ export function useReview(
       clearBlinkMark();
       setDeciding(false);
       if (outcome.kind === "refused" && outcome.status === 422) {
-        setBarRefused(true);
+        setRefusedAt(commentCount);
       } else {
         setBarFailure(outcome.message);
       }
@@ -615,6 +632,22 @@ export function useReview(
   // nothing holds it.
   if (latest !== shown && !holding && !deciding) {
     setShown(latest);
+    // A newer round may have no place for a form left open, and only text holds
+    // the round back, so any form open now is empty. It is dropped, or the
+    // decision bar, which steps aside for a form, would stay hidden with none
+    // on screen. An edit form also goes when its comment was deleted from
+    // another client, in the same round.
+    if (latest.round !== shown.round) {
+      setComposer(undefined);
+      setComposerLevel(undefined);
+      setComposerTyped("");
+    }
+    setEdits((all) =>
+      pruneEdits(
+        all,
+        (id) => findComment(withBodies(latest, bodies.data), id) !== undefined,
+      ),
+    );
   }
 
   // A round that moved makes the bodies held stale: after a verdict given
@@ -671,6 +704,8 @@ export function useReview(
         onReviewText: setReviewText,
         editing: Object.keys(edits),
         editText: edits,
+        editOpened,
+        onEditBrought: broughtEdit,
         onEditText: (id, text) => {
           setEdits((all) => ({ ...all, [id]: text }));
         },
@@ -710,8 +745,6 @@ export function useReview(
     held,
     ui,
     bar: {
-      note,
-      onNote: setNote,
       unsaved,
       unsent,
       offline,

@@ -8,7 +8,7 @@ import { Composer } from "./Composer";
 import type { ComposerAt } from "./composerAt";
 import { Counts } from "./Counts";
 import { DecisionBar, type BarGuard } from "./DecisionBar";
-import { DocumentBody } from "./DocumentBody";
+import { DocumentBody, Markup } from "./DocumentBody";
 import { Icon } from "./Icon";
 import { Notice } from "./Notice";
 import { Pill } from "./Pill";
@@ -21,19 +21,15 @@ interface ReviewScreenProps {
   readonly review: Review;
   /** The page's own state: the open composer, a comment being edited. */
   readonly ui?: Partial<ReviewUi> | undefined;
-  /** The verdict note as typed, and what stands between the reader and a verdict. */
+  /** What stands between the reader and a verdict. */
   readonly bar?:
     | (BarGuard & {
-        note?: string;
-        onNote?: (note: string) => void;
         held?: boolean;
         refused?: boolean;
         failure?: string;
       })
     | undefined;
-  readonly onDecide?:
-    | ((verdict: "changes" | "approve", note: string) => void)
-    | undefined;
+  readonly onDecide?: ((verdict: "changes" | "approve") => void) | undefined;
   readonly offline?: boolean | undefined;
   readonly updateReady?: boolean | undefined;
   readonly onRetry?: (() => void) | undefined;
@@ -61,6 +57,15 @@ export function ReviewScreen({
   const cards = review.cards ?? [];
   const fresh = review.fresh ? cards[0] : undefined;
   const reviewAt: ComposerAt = { level: "review" };
+  // The bar steps aside while a comment is written, for the screen's height
+  // with the keyboard up. Any open composer or edit form counts, empty or not,
+  // and so does text in the review's own box, which is always open. The
+  // verdict is held back while any of them holds text, so the hidden bar
+  // removes nothing the reader could use.
+  const writing =
+    state.composer !== undefined ||
+    (state.editing?.length ?? 0) > 0 ||
+    (state.reviewText ?? "").trim() !== "";
   return (
     <ReviewUiContext.Provider value={state}>
       <Screen
@@ -71,7 +76,7 @@ export function ReviewScreen({
         {...notices}
         acting={acting?.state}
         footer={
-          acting?.bar == null ? null : (
+          acting?.bar == null || writing ? null : (
             <DecisionBar
               count={acting.bar.count}
               onDecide={onDecide}
@@ -85,7 +90,7 @@ export function ReviewScreen({
         <Earlier review={review} />
         <Verdict review={review} />
         {review.closed === "" ? null : <Discussion review={review} />}
-        {review.decided === null || review.decided.note === null ? null : (
+        {review.decided === null || review.decided.note === "" ? null : (
           <VerdictNote note={review.decided.note} />
         )}
         {acting === null ? null : (
@@ -136,9 +141,7 @@ export function ReviewScreen({
 function Letter({ review }: { readonly review: Review }) {
   return (
     <div className="note letter">
-      {(review.note ?? []).map((paragraph, i) => (
-        <p key={i}>{paragraph}</p>
-      ))}
+      <Markup html={review.note} />
       <span className="sig">
         <span className="agent">{review.agent}</span>
       </span>
@@ -162,6 +165,7 @@ function Brief({ review }: { readonly review: Review }) {
           <Pill tone="waiting">Waiting {review.waiting}</Pill>
         )}
         <Pill tone="plain">Round {review.round}</Pill>
+        <Pill tone="plain">#{review.id}</Pill>
         <span className="who">
           <AppLink className="bit" href={review.project_href}>
             <Icon name="folder" />
@@ -229,13 +233,11 @@ function Verdict({ review }: { readonly review: Review }) {
 }
 
 /** The note that went out with the verdict. */
-function VerdictNote({ note }: { readonly note: readonly string[] }) {
+function VerdictNote({ note }: { readonly note: string }) {
   return (
     <div className="note">
       <span className="from">Verdict note</span>
-      {note.map((paragraph, i) => (
-        <p key={i}>{paragraph}</p>
-      ))}
+      <Markup html={note} />
     </div>
   );
 }

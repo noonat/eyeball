@@ -18,18 +18,21 @@ import (
 // The sentences a write answers with. Each is shown beside the control that
 // made the request, so it says what happened in the reviewer's terms.
 const (
-	failedWrite     = "Eyeball could not do that. The daemon's log says why."
-	noRound         = "That round is not part of this review."
-	noComment       = "That comment is not part of this review."
-	noReview        = "There is no such review."
-	notThisForm     = "This page could not have sent that. Reload it and try again."
+	failedWrite = "Eyeball could not do that. The daemon's log says why."
+	noRound     = "That round is not part of this review."
+	noComment   = "That comment is not part of this review."
+	noReview    = "There is no such review."
+	notThisForm = "This page could not have sent that. Reload it and try again."
+	// oldVerdictPage is the sentence for a verdict that carries a note, which a
+	// page loaded before verdicts lost their note sends.
+	oldVerdictPage  = "This page is out of date: a verdict no longer takes a note. Reload it and try again."
 	emptyComment    = "A comment needs some text."
 	staleVerdict    = "This round was decided or withdrawn since the page loaded. The page reloads once nothing on it is unsaved."
 	releasedComment = "This comment went out with the verdict, so it can no longer change."
-	// emptyChangeRequest is the sentence beside a change request with no comment
-	// or note. The bar draws its own wording for this state, so the sentence is
+	// emptyChangeRequest is the sentence beside a change request with no
+	// comment. The bar draws its own wording for this state, so the sentence is
 	// what a client that draws nothing of its own can show.
-	emptyChangeRequest = "Requesting changes needs something to act on. Add a comment, or write a note with the verdict."
+	emptyChangeRequest = "Requesting changes needs a comment. Add one on a line, a file or the review."
 )
 
 // cardView is one comment's card, with Edit and Delete while it can change.
@@ -38,8 +41,9 @@ type cardView struct {
 	ID int64
 	// Href is the comment's own address, which Edit and Delete act on.
 	Href string
-	// Where, Quoted and Body are what the card shows.
-	Where, Quoted, Body string
+	// Where, Quoted and Body are what the card shows, and HTML is Body
+	// rendered from its Markdown.
+	Where, Quoted, Body, HTML string
 	// Late says it was written after its round's verdict, or on a round that
 	// can no longer be decided, so it went out on its own.
 	Late bool
@@ -225,14 +229,16 @@ func (s *Server) removeComment(ctx context.Context, id int64) (*rejection, error
 
 // recordVerdict stores a verdict on a round. A change request with nothing in
 // it is a 422, which the route answers with the sentence.
-func (s *Server) recordVerdict(ctx context.Context, review store.Review, round store.Round, verdict store.Verdict, note string) (*rejection, error) {
+func (s *Server) recordVerdict(ctx context.Context, review store.Review, round store.Round, verdict store.Verdict) (*rejection, error) {
 	if verdict != store.VerdictApprove && verdict != store.VerdictChanges {
 		return &rejection{status: http.StatusBadRequest, text: notThisForm}, nil
 	}
 	if review.State != store.StateOpen || round.Number != review.LatestRound {
 		return &rejection{status: http.StatusConflict, text: staleVerdict}, nil
 	}
-	err := s.db.Decide(ctx, round.ID, verdict, note)
+	// A verdict carries no note. The store still takes one for the notes it
+	// holds from before, and a change request needs a comment on its own.
+	err := s.db.Decide(ctx, round.ID, verdict, "")
 	switch {
 	case errors.Is(err, store.ErrEmptyChangeRequest):
 		return &rejection{status: http.StatusUnprocessableEntity, text: emptyChangeRequest}, nil
@@ -311,7 +317,7 @@ func (s *Server) card(ctx context.Context, review store.Review, id int64) (cardV
 	if err != nil {
 		return cardView{}, err
 	}
-	return cardOf(review.ID, c, open, decided), nil
+	return cardOf(review.ID, number, number == review.LatestRound, c, open, decided), nil
 }
 
 // roundOpen says whether a round can still be decided, and when it was
@@ -330,7 +336,7 @@ func (s *Server) roundOpen(ctx context.Context, review store.Review, round store
 // cardOf is a comment's card on a round that is open or not. A comment on a
 // round that can no longer be decided went out on its own: after the verdict,
 // or on a round withdrawn before one.
-func cardOf(reviewID int64, c store.Comment, open bool, decided *store.Decision) cardView {
+func cardOf(reviewID int64, number int, current bool, c store.Comment, open bool, decided *store.Decision) cardView {
 	late := !open && (decided == nil || c.Created.After(decided.Decided))
 	return cardView{
 		ID:       c.ID,
@@ -338,6 +344,7 @@ func cardOf(reviewID int64, c store.Comment, open bool, decided *store.Decision)
 		Where:    where(c),
 		Quoted:   dedent(c.Quoted),
 		Body:     c.Body,
+		HTML:     commentHTML(reviewID, number, current, c.Path, c.Body),
 		Late:     late,
 		Editable: open,
 	}

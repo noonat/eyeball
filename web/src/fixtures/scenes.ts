@@ -4349,9 +4349,7 @@ export const reviewDoc: Review = {
   "abandoned": false,
   "waiting": "12m",
   "decided": null,
-  "note": [
-    "Both comments from round 1 are done."
-  ],
+  "note": "\u003cp\u003eBoth comments from round 1 are done.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "8",
   "removed": "6",
@@ -4435,6 +4433,7 @@ export const reviewDoc: Review = {
                     "where": "docs/product.md:7",
                     "quoted": "**From a hunk to the whole file**, with the change still marked in place.",
                     "body": "Name the control here.",
+                    "html": "\u003cp\u003eName the control here.\u003c/p\u003e\n",
                     "late": false,
                     "editable": true
                   }
@@ -4546,6 +4545,7 @@ export const reviewDoc: Review = {
         "where": "This review",
         "quoted": "",
         "body": "Good. Check the links in See also.",
+        "html": "\u003cp\u003eGood. Check the links in See also.\u003c/p\u003e\n",
         "late": false,
         "editable": true
       }
@@ -4575,9 +4575,7 @@ export const reviewDocWhole: Review = {
   "abandoned": false,
   "waiting": "12m",
   "decided": null,
-  "note": [
-    "Both comments from round 1 are done."
-  ],
+  "note": "\u003cp\u003eBoth comments from round 1 are done.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "19",
   "removed": "1",
@@ -4651,6 +4649,7 @@ export const reviewDocWhole: Review = {
                     "where": "docs/product.md:7",
                     "quoted": "**From a hunk to the whole file**, with the change still marked in place.",
                     "body": "Name the control here.",
+                    "html": "\u003cp\u003eName the control here.\u003c/p\u003e\n",
                     "late": false,
                     "editable": true
                   }
@@ -4762,6 +4761,7 @@ export const reviewDocWhole: Review = {
         "where": "This review",
         "quoted": "",
         "body": "Good. Check the links in See also.",
+        "html": "\u003cp\u003eGood. Check the links in See also.\u003c/p\u003e\n",
         "late": false,
         "editable": true
       }
@@ -4794,13 +4794,9 @@ export const reviewDocRound1: Review = {
     "approved": false,
     "pill": "Changes requested",
     "sentence": "2 comments and the verdict went out 6 hours ago.",
-    "note": [
-      "Not yet."
-    ]
+    "note": "\u003cp\u003eNot yet.\u003c/p\u003e\n"
   },
-  "note": [
-    "First pass at the widening section."
-  ],
+  "note": "\u003cp\u003eFirst pass at the widening section.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "17",
   "removed": "1",
@@ -4953,6 +4949,7 @@ export const reviewDocRound1: Review = {
       "where": "docs/product.md",
       "quoted": "Open questions",
       "body": "Move the base question out of here.",
+      "html": "\u003cp\u003eMove the base question out of here.\u003c/p\u003e\n",
       "late": false,
       "editable": false
     },
@@ -4962,6 +4959,7 @@ export const reviewDocRound1: Review = {
       "where": "This review",
       "quoted": "",
       "body": "The widening section reads as a list of buttons. Say what the reader is trying to do.",
+      "html": "\u003cp\u003eThe widening section reads as a list of buttons. Say what the reader is trying to do.\u003c/p\u003e\n",
       "late": false,
       "editable": false
     }
@@ -4973,6 +4971,7 @@ export const reviewDocRound1: Review = {
       "where": "This review",
       "quoted": "",
       "body": "The section now opens with the reader's goal.",
+      "html": "\u003cp\u003eThe section now opens with the reader's goal.\u003c/p\u003e\n",
       "late": false,
       "editable": false
     }
@@ -5001,9 +5000,7 @@ export const reviewCode: Review = {
   "abandoned": false,
   "waiting": "1h",
   "decided": null,
-  "note": [
-    "The worker retries three times with backoff, then gives up and records the failure on the job."
-  ],
+  "note": "\u003cp\u003eThe worker retries three times with backoff, then gives up and records the failure on the job.\u003c/p\u003e\n",
   "files": "2 files",
   "added": "22",
   "removed": "1",
@@ -5149,6 +5146,7 @@ export const reviewCode: Review = {
             "where": "internal/upload/backoff.go",
             "quoted": "",
             "body": "Is thirty seconds long enough for a cold connection?",
+            "html": "\u003cp\u003eIs thirty seconds long enough for a cold connection?\u003c/p\u003e\n",
             "late": false,
             "editable": true
           }
@@ -5903,6 +5901,7 @@ export const reviewCode: Review = {
                 "where": "internal/upload/worker.go:13",
                 "quoted": "if err := w.send(ctx); err == nil {",
                 "body": "What does send return on a cancelled context?",
+                "html": "\u003cp\u003eWhat does send return on a cancelled context?\u003c/p\u003e\n",
                 "late": false,
                 "editable": true
               }
@@ -5933,6 +5932,7 @@ export const reviewCode: Review = {
         "where": "This review",
         "quoted": "",
         "body": "Add a test for the give-up path.",
+        "html": "\u003cp\u003eAdd a test for the give-up path.\u003c/p\u003e\n",
         "late": false,
         "editable": true
       }
@@ -5965,13 +5965,9 @@ export const reviewApproved: Review = {
     "approved": true,
     "pill": "Approved 1h ago",
     "sentence": "1 comment and the verdict went out 1 hour ago.",
-    "note": [
-      "Approved with the cap in mind."
-    ]
+    "note": "\u003cp\u003eApproved with the cap in mind.\u003c/p\u003e\n"
   },
-  "note": [
-    "The limit goes from three to five."
-  ],
+  "note": "\u003cp\u003eThe limit goes from three to five.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "1",
   "removed": "1",
@@ -6090,6 +6086,7 @@ export const reviewApproved: Review = {
             "where": "internal/approved/limit.go",
             "quoted": "",
             "body": "Fine, if the backoff caps at thirty seconds.",
+            "html": "\u003cp\u003eFine, if the backoff caps at thirty seconds.\u003c/p\u003e\n",
             "late": false,
             "editable": false
           }
@@ -6116,6 +6113,7 @@ export const reviewApproved: Review = {
         "where": "This review",
         "quoted": "",
         "body": "One more thing: log the limit at startup.",
+        "html": "\u003cp\u003eOne more thing: log the limit at startup.\u003c/p\u003e\n",
         "late": true,
         "editable": false
       }
@@ -6142,9 +6140,7 @@ export const reviewDeferred: Review = {
   "abandoned": false,
   "waiting": "1h",
   "decided": null,
-  "note": [
-    "A long file of steps, a guide that says how to run them and a rename."
-  ],
+  "note": "\u003cp\u003eA long file of steps, a guide that says how to run them and a rename.\u003c/p\u003e\n",
   "files": "3 files",
   "added": "322",
   "removed": "2",
@@ -6236,9 +6232,7 @@ export const reviewHeld: Review = {
   "abandoned": false,
   "waiting": "1h",
   "decided": null,
-  "note": [
-    "The generator's output, checked in."
-  ],
+  "note": "\u003cp\u003eThe generator's output, checked in.\u003c/p\u003e\n",
   "files": "2 files",
   "added": "601",
   "removed": "1",
@@ -6314,9 +6308,7 @@ export const reviewListed: Review = {
   "abandoned": false,
   "waiting": "1h",
   "decided": null,
-  "note": [
-    "Each constant takes its number."
-  ],
+  "note": "\u003cp\u003eEach constant takes its number.\u003c/p\u003e\n",
   "files": "12 files",
   "added": "12",
   "removed": "12",
@@ -6552,9 +6544,7 @@ export const reviewFresh: Review = {
   "abandoned": false,
   "waiting": "25m",
   "decided": null,
-  "note": [
-    "The plan, as a document."
-  ],
+  "note": "\u003cp\u003eThe plan, as a document.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "7",
   "removed": "0",
@@ -6665,9 +6655,7 @@ export const reviewUnmeasurable: Review = {
   "abandoned": false,
   "waiting": "15m",
   "decided": null,
-  "note": [
-    "The repository moved."
-  ],
+  "note": "\u003cp\u003eThe repository moved.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "",
   "removed": "",
@@ -6789,9 +6777,7 @@ export const reviewAbandoned: Review = {
   "abandoned": true,
   "waiting": "5h",
   "decided": null,
-  "note": [
-    "Superseded."
-  ],
+  "note": "\u003cp\u003eSuperseded.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "2",
   "removed": "0",
@@ -6893,6 +6879,7 @@ export const reviewAbandoned: Review = {
       "where": "This review",
       "quoted": "",
       "body": "Is this still wanted?",
+      "html": "\u003cp\u003eIs this still wanted?\u003c/p\u003e\n",
       "late": false,
       "editable": false
     }
@@ -6905,6 +6892,220 @@ export const reviewAbandoned: Review = {
   "stream": "/events?review=7",
   "stamp": "401148eab0847ad3",
   "place": "7:1:",
+  "unmeasurable": ""
+};
+
+export const reviewMarkdown: Review = {
+  "title": "A retry ladder in Markdown",
+  "back": "/",
+  "back_label": "Queue",
+  "waiting_count": 8,
+  "id": "11",
+  "round": 1,
+  "review_title": "A retry ladder in Markdown",
+  "project": "harbor",
+  "project_href": "/projects/1",
+  "agent": "feat/ladder",
+  "abandoned": false,
+  "waiting": "6h",
+  "decided": {
+    "approved": false,
+    "pill": "Changes requested 4h ago",
+    "sentence": "2 comments and the verdict went out 4 hours ago.",
+    "note": "\u003cp\u003eTwo things before this ships:\u003c/p\u003e\n\u003col\u003e\n\u003cli\u003eCap the wait.\u003c/li\u003e\n\u003cli\u003eAdd a test in \u003ccode\u003eladder_test.go\u003c/code\u003e.\u003c/li\u003e\n\u003c/ol\u003e\n"
+  },
+  "note": "\u003cp\u003eAdds the \u003cstrong\u003eladder\u003c/strong\u003e, in two parts:\u003c/p\u003e\n\u003cul\u003e\n\u003cli\u003ethe steps, in \u003ccode\u003eladder.go\u003c/code\u003e\u003c/li\u003e\n\u003cli\u003ea cap, which is \u003ca href=\"/reviews/11/files/internal/ladder/ladder.go\"\u003estill open\u003c/a\u003e\u003c/li\u003e\n\u003c/ul\u003e\n",
+  "files": "1 file",
+  "added": "4",
+  "removed": "0",
+  "against": null,
+  "cards": [
+    {
+      "path": "internal/ladder/ladder.go",
+      "id": "file-8be4ffc72182",
+      "added": "4",
+      "removed": "0",
+      "unmeasured": false,
+      "whole": "/reviews/11/files/internal/ladder/ladder.go",
+      "raw_diff": "",
+      "held": "",
+      "held_hint": "",
+      "deferred": false,
+      "body_href": "/api/reviews/11/rounds/1/cards/internal/ladder/ladder.go",
+      "skeleton_hunks": 1,
+      "skeleton_lines": 4,
+      "body": {
+        "kind": "rows",
+        "mode": "",
+        "rendered": null,
+        "passages": null,
+        "rows": [
+          {
+            "kind": "hunk",
+            "header": "@@ -0,0 +1,4 @@",
+            "number": 0,
+            "sign": "",
+            "tokens": null,
+            "no_newline": false
+          },
+          {
+            "kind": "add",
+            "header": "",
+            "number": 1,
+            "sign": "+",
+            "tokens": [
+              {
+                "text": "package",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": " ladder",
+                "role": "plain",
+                "mark": false
+              }
+            ],
+            "no_newline": false
+          },
+          {
+            "kind": "add",
+            "header": "",
+            "number": 2,
+            "sign": "+",
+            "tokens": null,
+            "no_newline": false
+          },
+          {
+            "kind": "add",
+            "header": "",
+            "number": 3,
+            "sign": "+",
+            "tokens": [
+              {
+                "text": "// Steps is how long each retry waits, in milliseconds.",
+                "role": "comment",
+                "mark": false
+              }
+            ],
+            "no_newline": false
+          },
+          {
+            "kind": "add",
+            "header": "",
+            "number": 4,
+            "sign": "+",
+            "tokens": [
+              {
+                "text": "var",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": " Steps = []",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "int",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": "{",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "100",
+                "role": "number",
+                "mark": false
+              },
+              {
+                "text": ", ",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "200",
+                "role": "number",
+                "mark": false
+              },
+              {
+                "text": ", ",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "400",
+                "role": "number",
+                "mark": false
+              },
+              {
+                "text": "}",
+                "role": "plain",
+                "mark": false
+              }
+            ],
+            "no_newline": false
+          }
+        ],
+        "threads": null,
+        "list_id": "comments-8be4ffc72182",
+        "comments": [
+          {
+            "id": "15",
+            "href": "/api/reviews/11/comments/15",
+            "where": "internal/ladder/ladder.go",
+            "quoted": "",
+            "body": "Use a `time.Duration`, not a bare int. See [the Go docs](https://pkg.go.dev/time#Duration).",
+            "html": "\u003cp\u003eUse a \u003ccode\u003etime.Duration\u003c/code\u003e, not a bare int. See \u003ca href=\"https://pkg.go.dev/time#Duration\"\u003ethe Go docs\u003c/a\u003e.\u003c/p\u003e\n",
+            "late": false,
+            "editable": false
+          }
+        ],
+        "slot": "slot-8be4ffc72182"
+      }
+    }
+  ],
+  "listed": false,
+  "fresh": false,
+  "comments": null,
+  "replies": [
+    {
+      "id": "14",
+      "href": "",
+      "where": "This review",
+      "quoted": "",
+      "body": "Capped at `30s`, and the steps are in [ladder.go](internal/ladder/ladder.go).",
+      "html": "\u003cp\u003eCapped at \u003ccode\u003e30s\u003c/code\u003e, and the steps are in \u003ca href=\"/reviews/11/files/internal/ladder/ladder.go\"\u003eladder.go\u003c/a\u003e.\u003c/p\u003e\n",
+      "late": false,
+      "editable": false
+    }
+  ],
+  "earlier": null,
+  "closed": "",
+  "all_files": "/reviews/11/files/",
+  "acting": {
+    "state": "late",
+    "against": "",
+    "list_id": "comments-review",
+    "comments": [
+      {
+        "id": "14",
+        "href": "/api/reviews/11/comments/14",
+        "where": "This review",
+        "quoted": "",
+        "body": "The shape is right. The numbers are the open question.\n\n- `backoff` starts at 100ms and doubles\n- the ladder is in [ladder.go](internal/ladder/ladder.go)",
+        "html": "\u003cp\u003eThe shape is right. The numbers are the open question.\u003c/p\u003e\n\u003cul\u003e\n\u003cli\u003e\u003ccode\u003ebackoff\u003c/code\u003e starts at 100ms and doubles\u003c/li\u003e\n\u003cli\u003ethe ladder is in \u003ca href=\"/reviews/11/files/internal/ladder/ladder.go\"\u003eladder.go\u003c/a\u003e\u003c/li\u003e\n\u003c/ul\u003e\n",
+        "late": false,
+        "editable": false
+      }
+    ],
+    "bar": null
+  },
+  "stream": "/events?review=11",
+  "stamp": "eabe5c176d130530",
+  "place": "11:1:",
   "unmeasurable": ""
 };
 
@@ -6922,9 +7123,7 @@ export const reviewCards: Review = {
   "abandoned": false,
   "waiting": "40m",
   "decided": null,
-  "note": [
-    "A status page for uploads, its icon redrawn, a chime, a demo clip and the policy as a PDF."
-  ],
+  "note": "\u003cp\u003eA status page for uploads, its icon redrawn, a chime, a demo clip and the policy as a PDF.\u003c/p\u003e\n",
   "files": "11 files",
   "added": "53",
   "removed": "2",
@@ -7147,13 +7346,9 @@ export const reviewEarlier: Review = {
     "approved": false,
     "pill": "Changes requested",
     "sentence": "The verdict went out 40 minutes ago.",
-    "note": [
-      "Not yet."
-    ]
+    "note": "\u003cp\u003eNot yet.\u003c/p\u003e\n"
   },
-  "note": [
-    "A first cut, to agree the shape."
-  ],
+  "note": "\u003cp\u003eA first cut, to agree the shape.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "4",
   "removed": "1",

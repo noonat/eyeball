@@ -2700,3 +2700,79 @@ button.chip {
     display: table-cell;
   }
 }
+
+/* ------------------------------------------------------------ markdown */
+
+/* A comment's or a note's Markdown, written by the server with the renderer
+ * documents use. The wrapper draws nothing, and the paragraphs keep the rules
+ * of the card or note around them. Lists, code and links are what a paragraph
+ * alone never had. */
+.md > * {
+  margin: 0;
+}
+
+.md > * + * {
+  margin-top: 6px;
+}
+
+.md ul,
+.md ol {
+  padding-left: 1.3em;
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.md li + li {
+  margin-top: 2px;
+}
+
+.md code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--bg-sunk);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+/* A code block owns its horizontal overflow, as .code does. */
+.md pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--mono);
+  font-size: var(--t-code);
+  line-height: 1.55;
+  background: var(--bg-sunk);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+}
+
+.md pre code {
+  font-size: inherit;
+  background: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.md a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.md blockquote {
+  border-left: 3px solid var(--line-strong);
+  margin-left: 0;
+  padding-left: 12px;
+  color: var(--ink-dim);
+}
+
+.note.letter .md ul,
+.note.letter .md ol {
+  font: 400 17px / 1.6 var(--letter);
+}
+
+.note.letter .md p + p {
+  margin-top: 4px;
+}

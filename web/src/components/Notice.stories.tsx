@@ -17,16 +17,12 @@ export const Tones: Story = {
         covered.
       </Notice>
       <Notice tone="warn">
-        <strong>Requesting changes needs something to act on.</strong> Add a
-        comment, or write a note with the verdict.
+        <strong>Requesting changes needs a comment.</strong> Add one on a line,
+        a file or the review.
       </Notice>
       <Notice tone="danger">
         <strong>1 comment did not save.</strong> Retry it, or delete it, before
         deciding.
-      </Notice>
-      <Notice tone="danger">
-        <strong>A comment is still being written.</strong> Add it, or cancel it,
-        before deciding.
       </Notice>
     </>
   ),

@@ -40,13 +40,6 @@ export interface BarGuard {
 
 interface DecisionBarProps extends BarGuard {
   readonly count: number;
-  /** The verdict note as typed. */
-  readonly note?: string | undefined;
-  /**
-   * Called as the note is typed. A bar given it holds the note as the page
-   * keeps it, which a draft saves, and a bar given none keeps its own.
-   */
-  readonly onNote?: ((note: string) => void) | undefined;
   /**
    * The verdict is held back, which its buttons say and its handler honors.
    * The screen decides it from what stands in the way, which the lines above
@@ -55,26 +48,18 @@ interface DecisionBarProps extends BarGuard {
   readonly held?: boolean | undefined;
   /** A change request with nothing in it was refused. */
   readonly refused?: boolean | undefined;
-  /**
-   * What a verdict that was not stored failed with, at the foot of the form
-   * with the note as it was typed.
-   */
+  /** What a verdict that was not stored failed with, at the foot of the form. */
   readonly failure?: string | undefined;
-  readonly onDecide?:
-    | ((verdict: "changes" | "approve", note: string) => void)
-    | undefined;
+  readonly onDecide?: ((verdict: "changes" | "approve") => void) | undefined;
 }
 
 /**
- * The decision bar of an open round: the count, a note to send with the
- * verdict, and the two verdicts. A change request with no comment and no note
- * is refused, and the bar says so. Each thing that would lose work, or fail to
- * send, is a line above the count.
+ * The decision bar of an open round: the count and the two verdicts. A change
+ * request with no comment is refused, and the bar says so. Each thing that
+ * would lose work, or fail to send, is a line above the count.
  */
 export function DecisionBar({
   count,
-  note,
-  onNote,
   held,
   refused,
   failure,
@@ -89,22 +74,18 @@ export function DecisionBar({
     event.preventDefault();
     const native = event.nativeEvent;
     const submitter = native instanceof SubmitEvent ? native.submitter : null;
-    const field = event.currentTarget.elements.namedItem("note");
     const verdict =
       submitter instanceof HTMLButtonElement ? submitter.value : "";
-    if (
-      field instanceof HTMLTextAreaElement &&
-      (verdict === "changes" || verdict === "approve")
-    ) {
-      onDecide?.(verdict, field.value);
+    if (verdict === "changes" || verdict === "approve") {
+      onDecide?.(verdict);
     }
   };
   return (
     <form className="decide" id="bar" onSubmit={submit}>
       {refused === true ? (
         <Notice tone="warn">
-          <strong>Requesting changes needs something to act on.</strong> Add a
-          comment, or write a note with the verdict.
+          <strong>Requesting changes needs a comment.</strong> Add one on a
+          line, a file or the review.
         </Notice>
       ) : null}
       {unsent === undefined || unsent === 0 ? null : (
@@ -129,20 +110,6 @@ export function DecisionBar({
         </div>
       ) : null}
       <Tally count={count} />
-      <textarea
-        className="field"
-        name="note"
-        aria-label="Verdict note"
-        placeholder="A note with the verdict…"
-        {...(onNote === undefined
-          ? { defaultValue: note }
-          : {
-              value: note ?? "",
-              onChange: (event) => {
-                onNote(event.currentTarget.value);
-              },
-            })}
-      />
       <div className="buttons">
         <button
           type="submit"

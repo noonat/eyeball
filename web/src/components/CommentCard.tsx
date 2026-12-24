@@ -1,5 +1,6 @@
 import type { KeyboardEvent, MouseEvent } from "react";
 import type { Comment } from "../api/types";
+import { Markup } from "./DocumentBody";
 import { Icon } from "./Icon";
 
 /**
@@ -51,7 +52,11 @@ export function CommentCard({
       {comment.quoted === "" ? null : (
         <blockquote className="quoted">{comment.quoted}</blockquote>
       )}
-      <p>{comment.body}</p>
+      {comment.html === "" ? (
+        <p>{comment.body}</p>
+      ) : (
+        <Markup html={comment.html} />
+      )}
       {state === "unsent" ? (
         <div className="acts">
           <Action icon="refresh-cw" onAct={onRetry} button>

@@ -564,7 +564,7 @@ func TestServer_handleReviewView(t *testing.T) {
 	round := readReview(g, f, "/api/reviews/"+itoa(id))
 	g.Expect(round.ID).To(Equal(id))
 	g.Expect(round.Round).To(BeEquivalentTo(1))
-	g.Expect(round.Note).To(Equal([]string{"A large round."}))
+	g.Expect(round.Note).To(Equal("<p>A large round.</p>\n"))
 	g.Expect(round.Files).To(Equal("3 files"))
 	g.Expect(round.Listed).To(BeFalse())
 	g.Expect(round.Acting).NotTo(BeNil())

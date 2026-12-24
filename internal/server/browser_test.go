@@ -105,10 +105,11 @@ func TestServer_Surface_browserActing(t *testing.T) {
 	b.eval(g, line2+`.click()`)
 	b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
 	b.typeInto(g, "tr.thread form.composer textarea", "Never mind")
-	b.waitFor(g, `!!document.getElementById("unsaved")`)
+	b.waitFor(g, `!document.querySelector("#bar")`)
 	b.eval(g, `document.querySelector("tr.thread form.composer .btn.ghost").click()`)
 	b.waitFor(g, `document.querySelectorAll("tr.thread").length === 0`)
 	g.Expect(b.eval(g, `document.querySelectorAll("tr.sel").length`)).To(BeEquivalentTo(0))
+	b.waitFor(g, `!!document.querySelector("#bar")`)
 	g.Expect(b.eval(g, `document.getElementById("unsaved")`)).To(BeNil())
 
 	// The chips move the same text to the file without a request, and the
@@ -136,11 +137,11 @@ func TestServer_Surface_browserActing(t *testing.T) {
 	b.waitFor(g, `document.querySelectorAll("#comments-review .comment").length === 1`)
 	g.Expect(b.eval(g, `document.querySelector(".page > form.composer textarea").value`)).To(Equal(""))
 
-	// Text still being written is said in the bar.
+	// Text still being written takes the bar away, and clearing it brings it back.
 	b.typeInto(g, ".page > form.composer textarea", "Half a thought")
-	b.waitFor(g, `!!document.getElementById("unsaved")`)
+	b.waitFor(g, `!document.querySelector("#bar")`)
 	b.typeInto(g, ".page > form.composer textarea", "")
-	b.waitFor(g, `!document.getElementById("unsaved")`)
+	b.waitFor(g, `!!document.querySelector("#bar")`)
 }
 
 // A verdict on the app's page: text still being written holds it back, a comment
@@ -179,19 +180,20 @@ func TestServer_Surface_browserActingVerdict(t *testing.T) {
 		g.Expect(err).To(MatchError(store.ErrNotFound), why)
 	}
 
-	// Text still being written holds the verdict back.
+	// Text still being written takes the bar away, so there is no verdict to
+	// send.
 	b.typeInto(g, ".page > form.composer textarea", "Half a thought")
-	b.waitFor(g, `!!document.getElementById("unsaved")`)
-	g.Expect(b.eval(g, approve+`.getAttribute("aria-disabled")`)).To(Equal("true"))
-	b.eval(g, approve+`.click()`)
+	b.waitFor(g, `!document.querySelector("#bar")`)
 	waitNoVerdict("a verdict went out while a comment was being written")
 	g.Expect(b.eval(g, `location.pathname`)).To(Equal("/reviews/" + itoa(id)))
 
 	// A comment on its way holds it back as well, since its text was in the form
-	// until the answer came.
+	// until the answer came. The form is empty again, so the bar is back with
+	// its notice.
 	hold.Store(true)
 	b.eval(g, `document.querySelector(".page > form.composer button[type=submit]").click()`)
 	b.waitFor(g, `!!document.querySelector("#comments-review .comment[data-sending]")`)
+	b.waitFor(g, `!!document.querySelector("#bar")`)
 	g.Expect(b.eval(g, `document.querySelector(".page > form.composer textarea").value`)).To(Equal(""))
 	g.Expect(b.eval(g, `!!document.getElementById("unsaved")`)).To(BeTrue(), "a comment on its way was not counted")
 	b.eval(g, approve+`.click()`)
@@ -233,10 +235,10 @@ func TestServer_Surface_browserApp(t *testing.T) {
 }
 
 // Back to a review after its verdict was stored draws the round the verdict
-// decided, with no bar and no draft. The cached open round would draw the bar
-// again and take the note from the round's draft, which holds the fetched round
-// back, so the decided round was never taken up and a second verdict was
-// refused as stale.
+// decided, with no bar and no draft. The round cached before the verdict is
+// open, so drawing it would show the bar and Edit again, and a second verdict
+// sent from it would be refused as stale. The verdict drops that cache entry,
+// at both of the round's addresses, and clears the round's draft.
 func TestServer_Surface_browserBackAfterVerdict(t *testing.T) {
 	g := NewWithT(t)
 	f := newFixture(g, t)
@@ -269,7 +271,6 @@ func TestServer_Surface_browserBackAfterVerdict(t *testing.T) {
 	b.typeInto(g, "tr.thread form.composer textarea", "A comment")
 	b.eval(g, `document.querySelector("tr.thread form.composer button[type=submit]").click()`)
 	b.waitFor(g, card+`.querySelectorAll("tr.thread .comment:not(.unsent):not([data-sending])").length === 1`)
-	b.typeInto(g, "#bar textarea", "Please fix")
 	b.eval(g, `window.__before = true`)
 	b.eval(g, `document.querySelector("#bar button[value=changes]").click()`)
 	b.waitFor(g, `location.pathname === "/"`)
@@ -374,7 +375,8 @@ func TestServer_Surface_browserBlink(t *testing.T) {
 		b.eval(g, `document.querySelector("a.row[href='/reviews/`+itoa(id)+`']").click()`)
 		b.waitFor(g, `!!document.querySelector("#root #bar")`)
 		if verdict == "changes" {
-			b.typeInto(g, "#bar textarea", "Rework this.")
+			// A change request needs a comment, which is stored with it.
+			f.addComment(g, t, store.NewComment{RoundID: f.latestRound(g, t, id), Level: store.LevelReview, Body: "Rework this."})
 		}
 		b.eval(g, `window.__blinkSeen = undefined; window.__all = []`)
 		b.eval(g, `document.querySelector("#bar button[value=`+verdict+`]").click()`)
@@ -705,7 +707,8 @@ func TestServer_Surface_browserBodiesFocus(t *testing.T) {
 	b.typeInto(g, "tr.thread form.composer textarea", "Stored one")
 	b.eval(g, `document.querySelector("tr.thread form.composer button[type=submit]").click()`)
 	b.waitFor(g, card+`.querySelectorAll("tr.thread .comment:not(.unsent):not([data-sending])").length === 1`)
-	b.typeInto(g, "#bar textarea", "Holding note")
+	// Text typed and not yet sent holds the refetch back.
+	b.typeInto(g, ".page > form.composer textarea", "Holding text")
 	f.decide(g, t, id, store.VerdictChanges, "elsewhere")
 	time.Sleep(700 * time.Millisecond)
 	acts := card + `.querySelectorAll("tr.thread .comment .acts").length`
@@ -725,7 +728,8 @@ func TestServer_Surface_browserBodiesFocus(t *testing.T) {
 	time.Sleep(1500 * time.Millisecond)
 	g.Expect(reads()).To(Equal(before), "a focus read the body outside the hold")
 	g.Expect(b.eval(g, acts)).To(BeEquivalentTo(1), "the comment took the decided state under a bar")
-	g.Expect(b.eval(g, `!!document.querySelector("#bar")`)).To(BeTrue())
+	g.Expect(b.eval(g, `!!document.querySelector("#bar")`)).To(BeFalse(), "the bar was drawn beside the text being written")
+	g.Expect(b.eval(g, `document.querySelector(".page").dataset.acting`)).To(Equal("open"))
 }
 
 // A comment written on a body the app fetched is kept with it, and a round that
@@ -1119,7 +1123,7 @@ func TestServer_Surface_browserDocumentScrolls(t *testing.T) {
 }
 
 // What is typed is saved as it is typed, in the shape the earlier template page
-// saved it, and is back after a reload: the review's box, the verdict's note,
+// saved it, and is back after a reload: the review's box,
 // the open composer where it was, and a comment's edit form. A draft that page
 // saved is read, and one is cleared once its text is stored.
 func TestServer_Surface_browserDrafts(t *testing.T) {
@@ -1136,7 +1140,6 @@ func TestServer_Surface_browserDrafts(t *testing.T) {
 	key := `localStorage.getItem("eyeball:drafts:` + itoa(id) + `:1")`
 
 	b.typeInto(g, ".page > form.composer textarea", "Half a review comment")
-	b.typeInto(g, "#bar textarea", "A note in progress")
 	b.eval(g, `document.querySelector("details.file tr[data-line='2']").click()`)
 	b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
 	b.typeInto(g, "tr.thread form.composer textarea", "About line two")
@@ -1147,25 +1150,23 @@ func TestServer_Surface_browserDrafts(t *testing.T) {
 	// The draft is the template's, key for key.
 	b.waitFor(g, `JSON.parse(`+key+`).value.edits !== undefined`)
 	g.Expect(b.eval(g, `JSON.stringify(JSON.parse(`+key+`).value)`)).To(MatchJSON(fmt.Sprintf(
-		`{"note": "A note in progress", "review": "Half a review comment", "anchored": {"query": {"level": "line", "path": "a.txt", "start": "2"}, "text": "About line two"}, "edits": {"%d": "Existing, edited."}}`,
+		`{"review": "Half a review comment", "anchored": {"query": {"level": "line", "path": "a.txt", "start": "2"}, "text": "About line two"}, "edits": {"%d": "Existing, edited."}}`,
 		existing.ID,
 	)))
 
 	b.navigate(g, srv.URL+"/reviews/"+itoa(id))
 	b.waitFor(g, `!!document.querySelector("#root details.file")`)
 	g.Expect(b.eval(g, `document.querySelector(".page > form.composer textarea").value`)).To(Equal("Half a review comment"))
-	g.Expect(b.eval(g, `document.querySelector("#bar textarea").value`)).To(Equal("A note in progress"))
 	g.Expect(b.eval(g, `document.querySelector("tr.thread form.composer textarea").value`)).To(Equal("About line two"))
 	g.Expect(b.eval(g, `document.querySelector("tr.thread").previousElementSibling.dataset.line`)).To(Equal("2"))
 	g.Expect(b.eval(g, `document.querySelector("#comments-review form.composer textarea").value`)).To(Equal("Existing, edited."))
-	g.Expect(b.eval(g, `!!document.getElementById("unsaved")`)).To(BeTrue(), "text kept is text not yet stored")
+	g.Expect(b.eval(g, `!!document.querySelector("#bar")`)).To(BeFalse(), "text kept is text being written, so the bar is away")
 
 	// A draft clears once its text is stored.
 	b.eval(g, `document.querySelector(".page > form.composer button[type=submit]").click()`)
 	b.waitFor(g, `document.querySelectorAll("#comments-review .comment:not([data-sending])").length === 1`)
 	b.eval(g, `document.querySelector("tr.thread form.composer .btn.ghost").click()`)
 	b.eval(g, `document.querySelector("#comments-review form.composer .btn.ghost").click()`)
-	b.typeInto(g, "#bar textarea", "")
 	b.waitFor(g, key+` === null`)
 
 	// A draft the template page saved is restored: the review's box, a card it
@@ -1397,16 +1398,13 @@ func TestServer_Surface_browserFailedVerdict(t *testing.T) {
 	b.waitFor(g, `!!document.querySelector("#root #bar")`)
 	approve := `document.querySelector("#bar button[value=approve]")`
 
-	// A verdict sent while the server is gone says so in the bar and keeps
-	// its note. It leaves no mark for a later load.
-	b.typeInto(g, "#bar textarea", "Close.")
+	// A verdict sent while the server is gone says so in the bar. It leaves no
+	// mark for a later load.
 	g.Expect(hs.Close()).To(Succeed())
 	b.eval(g, approve+`.click()`)
 	b.waitFor(g, `!!document.querySelector("#bar .failed")`)
 	g.Expect(b.eval(g, `document.querySelector("#bar .failed").textContent`)).To(Equal("Cannot reach Eyeball."))
-	g.Expect(b.eval(g, `document.querySelector("#bar textarea").value`)).To(Equal("Close."))
 	g.Expect(b.eval(g, `sessionStorage.getItem("eyeball:blink")`)).To(BeNil())
-	b.typeInto(g, "#bar textarea", "")
 	restart()
 	b.waitFor(g, `document.getElementById("offline").hidden === true`)
 
@@ -1514,7 +1512,6 @@ func heldThroughANewRound(g *WithT, t *testing.T, f *fixture) (*browser, func() 
 	b := openBrowser(g, t)
 	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
 	b.waitFor(g, `!!document.querySelector("#root #bar")`)
-	b.typeInto(g, "#bar textarea", "A note in progress")
 	b.eval(g, `document.querySelector("details.file tr[data-line='2']").click()`)
 	b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
 	b.typeInto(g, "tr.thread form.composer textarea", "About line two")
@@ -1543,7 +1540,6 @@ func keepsHeldText(g *WithT, b *browser, reads func() int, before int) {
 	g.Expect(reads()).To(Equal(before), "the event read the round outside the hold")
 	g.Expect(b.eval(g, `document.querySelector("tr.thread form.composer textarea") === window.__composer`)).To(BeTrue(), "the screen was drawn again")
 	g.Expect(b.eval(g, `document.querySelector("tr.thread form.composer textarea").value`)).To(Equal("About line two"))
-	g.Expect(b.eval(g, `document.querySelector("#bar textarea").value`)).To(Equal("A note in progress"))
 }
 
 // The app coming back to the foreground does not read the round. A round read
@@ -2126,14 +2122,14 @@ func TestServer_Surface_browserRefusedChangeRequest(t *testing.T) {
 	b.waitFor(g, `!document.querySelector("#bar")`)
 	g.Expect(b.eval(g, `window.__before`)).To(BeTrue(), "the page reloaded for the decided review")
 
-	// Sent again with a note, on a review of its own, it goes out.
+	// Sent again with a comment stored, on a review of its own, it goes out.
 	id = actingReview(g, t, f)
 	round = f.latestRound(g, t, id)
 	b.navigate(g, srv.URL+"/reviews/"+itoa(id))
 	b.waitFor(g, `!!document.querySelector("#root #bar")`)
 	b.eval(g, `document.querySelector("#bar button[value=changes]").click()`)
 	b.waitFor(g, `!!document.querySelector("#bar .notice.warn")`)
-	b.typeInto(g, "#bar textarea", "Name the control.")
+	f.addComment(g, t, store.NewComment{RoundID: round, Level: store.LevelReview, Body: "Name the control."})
 	b.eval(g, `window.__before = true`)
 	b.eval(g, `document.querySelector("#bar button[value=changes]").click()`)
 	b.waitFor(g, `location.pathname === "/"`)
@@ -2141,7 +2137,7 @@ func TestServer_Surface_browserRefusedChangeRequest(t *testing.T) {
 	d, err := f.store.Decision(t.Context(), round)
 	g.Expect(err).NotTo(HaveOccurred())
 	g.Expect(d.Verdict).To(Equal(store.VerdictChanges))
-	g.Expect(d.Note).To(Equal("Name the control."))
+	g.Expect(d.Note).To(BeEmpty(), "a verdict carries no note")
 }
 
 // A large review reopens where it was left: the same card folded, the others
@@ -2185,7 +2181,6 @@ func TestServer_Surface_browserRemembers(t *testing.T) {
 	time.Sleep(400 * time.Millisecond)
 
 	b.typeInto(g, ".page > form.composer textarea", "Half a review comment")
-	b.typeInto(g, "#bar textarea", "A note in progress")
 	b.eval(g, card+`.querySelector("tr[data-line='3']").click()`)
 	b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
 	b.typeInto(g, "tr.thread form.composer textarea", "About line three")
@@ -2202,7 +2197,6 @@ func TestServer_Surface_browserRemembers(t *testing.T) {
 	g.Expect(b.eval(g, `JSON.parse(localStorage.getItem("eyeball:place:`+key+`")).value.folded.join()`)).To(Equal("d/07.txt"))
 	b.waitFor(g, fmt.Sprintf(`Math.abs(window.scrollY - %v) < 2`, scroll))
 	g.Expect(b.eval(g, `document.querySelector(".page > form.composer textarea").value`)).To(Equal("Half a review comment"))
-	g.Expect(b.eval(g, `document.querySelector("#bar textarea").value`)).To(Equal("A note in progress"))
 	b.waitFor(g, `document.querySelector("tr.thread form.composer textarea")?.value === "About line three"`)
 	g.Expect(b.eval(g, `document.querySelector("tr.thread").previousElementSibling.dataset.line`)).To(Equal("3"))
 
@@ -2474,39 +2468,24 @@ func TestServer_Surface_browserStream(t *testing.T) {
 	b.typeInto(g, ".page > form.composer textarea", "Half written")
 	f.decide(g, t, other, store.VerdictApprove, "")
 	time.Sleep(500 * time.Millisecond)
-	g.Expect(b.eval(g, bar)).To(BeTrue(), "the bar went with text in the review's box")
+	g.Expect(b.eval(g, `document.querySelector(".page").dataset.acting`)).To(Equal("open"), "the round changed under text in the review's box")
 	g.Expect(b.eval(g, `document.querySelector(".page > form.composer textarea").value`)).To(Equal("Half written"))
 	b.typeInto(g, ".page > form.composer textarea", "")
 	b.waitFor(g, `!document.querySelector("#bar")`)
 
-	// The note alone holds it, and is back to nothing once it is cleared.
-	fifth := actingReview(g, t, f)
-	b.navigate(g, base+"/reviews/"+itoa(fifth))
-	b.waitFor(g, bar)
-	b.typeInto(g, "#bar textarea", "Only a note")
-	f.decide(g, t, fifth, store.VerdictApprove, "")
-	time.Sleep(500 * time.Millisecond)
-	g.Expect(b.eval(g, `document.querySelector("#bar textarea")?.value`)).To(Equal("Only a note"), "the note went with the bar")
-	b.typeInto(g, "#bar textarea", "")
-	b.waitFor(g, `!document.querySelector("#bar")`)
-
-	// A composer holds it as well. Neither loses its text, and the composer turns
+	// A composer holds it as well. It keeps its text, and the composer turns
 	// late when the change comes.
 	b.navigate(g, base+"/reviews/"+itoa(third))
 	b.waitFor(g, bar)
-	b.typeInto(g, "#bar textarea", "A note in progress")
 	b.eval(g, `document.querySelector("details.file tr[data-line='2']").click()`)
 	b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
 	b.typeInto(g, "tr.thread form.composer textarea", "About line two")
 	f.decide(g, t, third, store.VerdictApprove, "")
 	time.Sleep(500 * time.Millisecond)
-	g.Expect(b.eval(g, `document.querySelector("#bar textarea").value`)).To(Equal("A note in progress"), "the note went with the bar")
 	g.Expect(b.eval(g, `document.querySelector("tr.thread form.composer textarea").value`)).To(Equal("About line two"))
 	g.Expect(b.eval(g, `document.querySelector("tr.thread form.composer").textContent.includes("Sends immediately")`)).To(BeFalse(), "the composer turned late under the reader")
-	// Clearing the note is not enough while the composer holds text.
-	b.typeInto(g, "#bar textarea", "")
 	time.Sleep(300 * time.Millisecond)
-	g.Expect(b.eval(g, bar)).To(BeTrue())
+	g.Expect(b.eval(g, `document.querySelector(".page").dataset.acting`)).To(Equal("open"), "the round changed while the composer held text")
 	// Sent, the comment is stored as the late one it is, and the round changes
 	// once nothing is held.
 	b.eval(g, `document.querySelector("tr.thread form.composer button[type=submit]").click()`)
@@ -3074,8 +3053,8 @@ func TestServer_Surface_browserWorker(t *testing.T) {
 }
 
 // Two answers to comments on the review that land in one tick are both kept even
-// while the round on screen is held, by a note being typed, from taking up the
-// cached round that has both.
+// while the round on screen is held, by comments on their way, from taking up
+// the cached round that has both.
 func TestServer_Surface_browserWritesTogether(t *testing.T) {
 	g := NewWithT(t)
 	f := newFixture(g, t)
@@ -3085,7 +3064,6 @@ func TestServer_Surface_browserWritesTogether(t *testing.T) {
 	b := openBrowser(g, t)
 	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
 	b.waitFor(g, `!!document.querySelector("#root #bar")`)
-	b.typeInto(g, "#bar textarea", "A note in progress")
 	b.eval(g, `(() => {
 		const real = window.fetch.bind(window);
 		window.__held = [];

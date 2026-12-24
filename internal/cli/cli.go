@@ -632,9 +632,6 @@ func printWait(w io.Writer, r api.WaitResult) {
 	case api.KindComments:
 		_, _ = fmt.Fprintf(w, "review %d: %s arrived after an earlier verdict; round %d is still waiting\n", r.Review.ID, plural(len(r.Comments), "comment"), r.Review.Round)
 	}
-	if r.Note != "" {
-		_, _ = fmt.Fprintf(w, "note: %s\n", r.Note)
-	}
 	for _, c := range r.Comments {
 		printComment(w, c)
 	}

@@ -46,6 +46,7 @@ function pending(
     where,
     quoted,
     body,
+    html: "",
     late: false,
     editable: false,
   };
@@ -72,6 +73,8 @@ export const Sending: Story = {
   play: async ({ canvasElement }) => {
     const card = pick(canvasElement, ".comment:not([id])");
     await expect(within(card).getByText("Sending…")).toBeVisible();
+    // The server has not rendered it, so the text is shown as typed.
+    await expect(card).toHaveTextContent("Where is the retry limit tested?");
     await expect(card.querySelector(".acts")).toBeNull();
   },
 };
@@ -122,6 +125,7 @@ export const ComposerOnLine: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     const row = canvasElement.querySelector("tr.thread .composer");
     await expect(row).not.toBeNull();
     await expect(
@@ -143,6 +147,7 @@ export const ComposerOnRemovedLine: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     await expect(
       canvasElement.querySelector("tr.thread .composer .anchor"),
     ).toHaveTextContent("internal/upload/worker.go, removed line 3");
@@ -163,6 +168,7 @@ export const ComposerOnPassage: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     await expect(
       canvasElement.querySelector(".prose .composer .anchor"),
     ).toHaveTextContent("docs/product.md:9–9");
@@ -178,6 +184,7 @@ export const ComposerOnFile: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     await expect(
       canvasElement.querySelector(".filecomposer .composer"),
     ).not.toBeNull();
@@ -201,6 +208,22 @@ export const ComposerOnDecidedRound: Story = {
   },
 };
 
+/** Text in the review's own box, which is always open, steps the bar aside. */
+export const ReviewBoxTyped: Story = {
+  args: { review: reviewCode, ui: { reviewText: "Half a thought" } },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
+  },
+};
+
+/** The review's own box with nothing in it is not a comment being written. */
+export const ReviewBoxEmpty: Story = {
+  args: { review: reviewCode, ui: { reviewText: "" } },
+  play: async ({ canvasElement }) => {
+    await expect(pick(canvasElement, ".decide")).toBeVisible();
+  },
+};
+
 /** A comment shown as the field it is edited in. */
 export const EditingAComment: Story = {
   args: {
@@ -208,6 +231,7 @@ export const EditingAComment: Story = {
     ui: { editing: ["5"] },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     await expect(
       canvasElement.querySelector(
         "tr.thread form.composer #comment-5, tr.thread form#comment-5",
@@ -230,6 +254,7 @@ export const ComposerFailed: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     const composer = pick(canvasElement, "tr.thread .composer");
     await expect(within(composer).getByRole("alert")).toHaveTextContent(
       "A comment needs some text.",
@@ -249,6 +274,7 @@ export const EditFailed: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     const form = pick(canvasElement, "form#comment-5");
     await expect(within(form).getByRole("alert")).toHaveTextContent(
       "Cannot reach Eyeball.",
@@ -360,18 +386,6 @@ export const UnsentFailed: Story = {
   },
 };
 
-/** A comment is still being written, so the verdict waits. */
-export const BarWhileWriting: Story = {
-  args: { review: reviewCode, bar: { unsaved: true, held: true } },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(pick(canvasElement, ".decide")).getByText(
-        "A comment is still being written.",
-      ),
-    ).toBeVisible();
-  },
-};
-
 /** The stream is down, so a verdict could not be sent. */
 export const BarOffline: Story = {
   args: { review: reviewCode, bar: { offline: true, held: true } },
@@ -384,33 +398,40 @@ export const BarOffline: Story = {
   },
 };
 
-/** A request for changes with nothing to act on is refused, with the note kept. */
-export const BarRefused: Story = {
-  args: {
-    review: reviewFresh,
-    bar: { refused: true, note: "" },
-  },
+/** The bar at rest: the count and the two verdicts, with no note field. */
+export const BarAtRest: Story = {
+  args: { review: reviewCode },
   play: async ({ canvasElement }) => {
-    await expect(
-      within(pick(canvasElement, ".decide")).getByText(
-        "Requesting changes needs something to act on.",
-      ),
-    ).toBeVisible();
+    const bar = pick(canvasElement, ".decide");
+    await expect(bar.querySelector("textarea")).toBeNull();
+    await expect(within(bar).getByText("Approve")).toBeVisible();
   },
 };
 
-/** A verdict that could not be sent says so at the foot of the bar, note kept. */
+/** A request for changes with no comment is refused, and the bar says why. */
+export const BarRefused: Story = {
+  args: { review: reviewFresh, bar: { refused: true } },
+  play: async ({ canvasElement }) => {
+    const bar = pick(canvasElement, ".decide");
+    await expect(
+      within(bar).getByText("Requesting changes needs a comment."),
+    ).toBeVisible();
+    await expect(bar.querySelector("textarea")).toBeNull();
+  },
+};
+
+/** A verdict that could not be sent says so at the foot of the bar. */
 export const BarFailed: Story = {
   args: {
     review: reviewCode,
-    bar: { failure: "Cannot reach Eyeball.", note: "Close it out." },
+    bar: { failure: "Cannot reach Eyeball." },
   },
   play: async ({ canvasElement }) => {
     const bar = pick(canvasElement, ".decide");
     await expect(within(bar).getByRole("alert")).toHaveTextContent(
       "Cannot reach Eyeball.",
     );
-    await expect(bar.querySelector("textarea")).toHaveValue("Close it out.");
+    await expect(bar.querySelector("textarea")).toBeNull();
   },
 };
 

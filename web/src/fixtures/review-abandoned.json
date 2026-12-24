@@ -12,9 +12,7 @@
   "abandoned": true,
   "waiting": "5h",
   "decided": null,
-  "note": [
-    "Superseded."
-  ],
+  "note": "\u003cp\u003eSuperseded.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "2",
   "removed": "0",
@@ -116,6 +114,7 @@
       "where": "This review",
       "quoted": "",
       "body": "Is this still wanted?",
+      "html": "\u003cp\u003eIs this still wanted?\u003c/p\u003e\n",
       "late": false,
       "editable": false
     }

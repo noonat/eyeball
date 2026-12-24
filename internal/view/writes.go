@@ -77,8 +77,6 @@ type DecisionRequest struct {
 	Round int32 `json:"round"`
 	// Verdict is the decision.
 	Verdict Verdict `json:"verdict"`
-	// Note is the text sent with the verdict, and is empty for none.
-	Note string `json:"note"`
 }
 
 // Verdict is a decision on a round.
@@ -88,7 +86,7 @@ type Verdict string
 const (
 	// VerdictApprove releases the round as approved.
 	VerdictApprove Verdict = "approve"
-	// VerdictChanges asks the agent for changes, and needs a comment or a note.
+	// VerdictChanges asks the agent for changes, and needs a comment.
 	VerdictChanges Verdict = "changes"
 )
 

@@ -33,8 +33,8 @@ type Review struct {
 	Waiting string `json:"waiting"`
 	// Decided is the verdict, and is null while the round waits.
 	Decided *Decided `json:"decided"`
-	// Note is the agent's brief, a paragraph to an entry.
-	Note []string `json:"note"`
+	// Note is the agent's brief, as the HTML its Markdown renders to.
+	Note string `json:"note"`
 	// Files is the count of files shown, written out, and is empty where nothing
 	// could be compared. Added and Removed are the lines each way.
 	Files string `json:"files"`
@@ -89,8 +89,9 @@ type Decided struct {
 	Pill string `json:"pill"`
 	// Sentence says what went out with it and when.
 	Sentence string `json:"sentence"`
-	// Note is the verdict note, a paragraph to an entry.
-	Note []string `json:"note"`
+	// Note is the verdict note, as the HTML its Markdown renders to, and is
+	// empty for none.
+	Note string `json:"note"`
 }
 
 // Against is the control choosing what the change is measured against.
@@ -222,6 +223,9 @@ type Comment struct {
 	// Body is what the reviewer wrote, or the agent's answer in a list of
 	// replies.
 	Body string `json:"body"`
+	// HTML is Body as the HTML its Markdown renders to. It is empty where the
+	// server rendered nothing, and the app then shows Body as plain text.
+	HTML string `json:"html"`
 	// Late says it was written after the verdict, or on a round that can no
 	// longer be decided.
 	Late bool `json:"late"`

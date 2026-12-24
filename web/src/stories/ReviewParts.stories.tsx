@@ -6,7 +6,7 @@ import { CommentGroup, ThreadRow } from "../components/CommentList";
 import { CommentEdit } from "../components/CommentEdit";
 import { Composer } from "../components/Composer";
 import { composerId, type ComposerAt } from "../components/composerAt";
-import { DecisionBar, Tally } from "../components/DecisionBar";
+import { Tally } from "../components/DecisionBar";
 import { reviewApproved, reviewCode, reviewDoc } from "../fixtures";
 import addFile from "../fixtures/review-add-file.html?raw";
 import addLate from "../fixtures/review-add-late.html?raw";
@@ -28,8 +28,6 @@ import composerPassageCommented from "../fixtures/review-composer-passage-commen
 import composerRemoved from "../fixtures/review-composer-removed.html?raw";
 import composerRemovedBase from "../fixtures/review-composer-removed-base.html?raw";
 import composerReview from "../fixtures/review-composer-review.html?raw";
-import decideRefused from "../fixtures/review-decide-refused-422.html?raw";
-import decideRefusedNote from "../fixtures/review-decide-refused-note-422.html?raw";
 import deleteTally from "../fixtures/review-delete.html?raw";
 import { sameFragment } from "./approved";
 import { must } from "./must";
@@ -91,6 +89,7 @@ function comment(
     where,
     quoted,
     body,
+    html: `<p>${body}</p>\n`,
     late,
     editable: !late,
   };
@@ -280,26 +279,6 @@ export const CommentReleased: Story = {
     </Fragment>
   ),
   play: sameFragment(commentReleased),
-};
-
-/** What the server answers when a verdict asks for changes with nothing in it. */
-export const BarRefused: Story = {
-  render: () => (
-    <Fragment>
-      <DecisionBar count={0} refused />
-    </Fragment>
-  ),
-  play: sameFragment(decideRefused),
-};
-
-/** The same with a note of only spaces, which counts as none. */
-export const BarRefusedNote: Story = {
-  render: () => (
-    <Fragment>
-      <DecisionBar count={0} refused note="  " />
-    </Fragment>
-  ),
-  play: sameFragment(decideRefusedNote),
 };
 
 /** The count after a comment is deleted. */

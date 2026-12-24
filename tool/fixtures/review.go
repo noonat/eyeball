@@ -14,13 +14,17 @@ import (
 )
 
 // pageState is one review page, read through the API. Its template markup is
-// frozen, as a component's story compares itself with it.
+// frozen, as a component's story compares itself with it, except for a state
+// added after the templates went, which has none.
 type pageState struct {
 	// file is the name the state's files share, and world the world it is read
 	// from.
 	file, world string
 	// address is the page's path and query.
 	address func(ids map[string]int64) string
+	// untemplated says no template page ever drew the state, so it has no
+	// frozen markup to compare with.
+	untemplated bool
 }
 
 // reviewPages are the states of the review page. The frames of
@@ -42,6 +46,7 @@ var reviewPages = []pageState{
 	{file: "review-fresh", world: "review", address: pageOf("fresh", "")},
 	{file: "review-unmeasurable", world: "review", address: pageOf("lost", "")},
 	{file: "review-abandoned", world: "review", address: pageOf("withdrawn", "")},
+	{file: "review-markdown", world: "review", address: pageOf("markdown", ""), untemplated: true},
 	{file: "review-cards", world: "week", address: pageOf("status", "")},
 	{file: "review-earlier", world: "week", address: pageOf("drain", "/rounds/1")},
 }
@@ -77,6 +82,7 @@ const (
 	lostBefore  = "package lost\n\nconst a = 1\n"
 	lostAfter   = "package lost\n\nconst a = 2\n"
 	withdrawn   = "package withdrawn\n\nconst b = 2\n"
+	ladderGo    = "package ladder\n\n// Steps is how long each retry waits, in milliseconds.\nvar Steps = []int{100, 200, 400}\n"
 )
 
 // steps is n functions of two lines each, which a file grows by to move as
@@ -330,6 +336,33 @@ func seedReview(w *world) error {
 		return err
 	}
 	if _, err := w.open(eyeball, "fresh", "spec/013-plan", "A new plan", "The plan, as a document.", []string{"docs/plan.md"}, nil); err != nil {
+		return err
+	}
+
+	// A decided review whose note, comments, verdict note and reply are
+	// written in Markdown. It is decided so that it adds nothing to the count
+	// of reviews that wait, which every other view of this world shows.
+	w.ago(6 * time.Hour)
+	if err := w.edit(harbor, map[string]string{"internal/ladder/ladder.go": ladderGo}); err != nil {
+		return err
+	}
+	ladder, err := w.open(harbor, "markdown", "feat/ladder", "A retry ladder in Markdown", "Adds the **ladder**, in two parts:\n\n- the steps, in `ladder.go`\n- a cap, which is [still open](internal/ladder/ladder.go)", []string{"internal/ladder"}, nil)
+	if err != nil {
+		return err
+	}
+	w.ago(5 * time.Hour)
+	if err := w.comment(ladder, "markdown-review", store.NewComment{Level: store.LevelReview, Body: "The shape is right. The numbers are the open question.\n\n- `backoff` starts at 100ms and doubles\n- the ladder is in [ladder.go](internal/ladder/ladder.go)"}); err != nil {
+		return err
+	}
+	if err := w.comment(ladder, "markdown-file", store.NewComment{Level: store.LevelFile, Path: "internal/ladder/ladder.go", Body: "Use a `time.Duration`, not a bare int. See [the Go docs](https://pkg.go.dev/time#Duration)."}); err != nil {
+		return err
+	}
+	w.ago(4 * time.Hour)
+	if err := w.db.Decide(w.ctx, ladder.id, store.VerdictChanges, "Two things before this ships:\n\n1. Cap the wait.\n2. Add a test in `ladder_test.go`."); err != nil {
+		return err
+	}
+	w.ago(3 * time.Hour)
+	if err := w.db.Reply(w.ctx, w.ids["comment:markdown-review"], "Capped at `30s`, and the steps are in [ladder.go](internal/ladder/ladder.go)."); err != nil {
 		return err
 	}
 	return nil

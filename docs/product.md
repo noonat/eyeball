@@ -477,12 +477,21 @@ the reviewer already looks.
 
 **Two verdicts: approve, or request changes.** Both release the round.
 
-**A verdict carries an optional note**, which is the place for the judgment that
-is about the whole thing rather than any line of it.
+**A verdict carries no note.** The judgment that is about the whole thing rather
+than any line of it goes in a review-level comment. A verdict note and a
+review-level comment held the same point, and the note's box in the pinned bar
+sat close enough to a comment's composer that text meant for a comment went into
+the note unnoticed. Verdict notes written before this stay on their rounds and
+are shown there.
 
-**Requesting changes with no comment and no note is refused.** The agent would
-receive an instruction to change something with no statement of what, and would
-either guess or come back to ask. The refusal names the fix.
+**Requesting changes with no comment is refused.** The agent would receive an
+instruction to change something with no statement of what, and would either
+guess or come back to ask. The refusal names the fix.
+
+**The bar steps aside while a comment is written.** With no note the bar holds
+no text box, so this is for the screen's height while the keyboard is up. The
+verdict is already held back while a comment holds text, so the hidden bar
+removes nothing the reviewer could use then.
 
 **The bar says what is about to be sent**, as a count of comments. Submitting is
 the moment a reading becomes irreversible, and the reviewer should not have to

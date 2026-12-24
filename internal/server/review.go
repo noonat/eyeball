@@ -60,8 +60,8 @@ type reviewPage struct {
 	Waiting string
 	// Decided is the verdict, and nil while the round waits.
 	Decided *decidedView
-	// Note is the agent's brief, a paragraph to an element.
-	Note []string
+	// Note is the agent's brief, rendered from its Markdown.
+	Note string
 	// Files, Added and Removed are the totals of the files shown.
 	Files, Added, Removed string
 	// Against is the control choosing what the change is measured against,
@@ -143,8 +143,8 @@ type decidedView struct {
 	Pill string
 	// Sentence says what went out with it and when.
 	Sentence string
-	// Note is the verdict note, a paragraph to an element, and empty for none.
-	Note []string
+	// Note is the verdict note, rendered from its Markdown, and empty for none.
+	Note string
 }
 
 // againstControl is the two-link control the tearout labels "Since round N"
@@ -266,6 +266,8 @@ type commentView struct {
 	// Body is what the reviewer wrote, or the agent's reply in a list of
 	// replies.
 	Body string
+	// HTML is Body rendered from its Markdown.
+	HTML string
 	// Late says it was written after the verdict.
 	Late bool
 }
@@ -340,7 +342,7 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 		Agent:       review.Agent,
 		Round:       round.Number,
 		Abandoned:   review.State == store.StateAbandoned,
-		Note:        paragraphs(round.Note),
+		Note:        noteHTML(review.ID, round.Number, round.Number == review.LatestRound, round.Note),
 		Waiting:     render.Age(now, round.Created),
 	}
 
@@ -490,7 +492,7 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 			for key, comments := range byRange {
 				doc.Commented[key] = struct{}{}
 				for _, c := range comments {
-					file.PassageCards[key] = append(file.PassageCards[key], cardOf(review.ID, c, open, decisionAt))
+					file.PassageCards[key] = append(file.PassageCards[key], cardOf(review.ID, round.Number, current, c, open, decisionAt))
 				}
 			}
 		}
@@ -526,6 +528,12 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 	// round of many.
 	if cmp.shown == 1 && len(view.Shown) == 1 && view.Shown[0].IsDocument && !render.HasBlocks(lastOld) {
 		view.Fresh = &view.Shown[0]
+		// The document is the whole screen, and no card around it asks for its
+		// body as it nears or offers to load it, so a deferred or held body
+		// would never arrive. Nothing is saved by waiting for it: the review is
+		// that one document. A very large one loads whole.
+		view.Shown[0].Deferred = false
+		view.Shown[0].Held, view.Shown[0].HeldHint = "", ""
 	}
 	view.Listed = len(view.Shown) > maxUnlistedFiles
 
@@ -552,9 +560,21 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 		if !late {
 			batched++
 		}
-		card := commentView{ID: c.ID, Where: where(c), Quoted: dedent(c.Quoted), Body: c.Body, Late: late}
+		card := commentView{
+			ID:     c.ID,
+			Where:  where(c),
+			Quoted: dedent(c.Quoted),
+			Body:   c.Body,
+			HTML:   commentHTML(review.ID, round.Number, current, c.Path, c.Body),
+			Late:   late,
+		}
 		if c.Reply != "" {
-			view.Replies = append(view.Replies, commentView{ID: c.ID, Where: card.Where, Body: c.Reply})
+			view.Replies = append(view.Replies, commentView{
+				ID:    c.ID,
+				Where: card.Where,
+				Body:  c.Reply,
+				HTML:  commentHTML(review.ID, round.Number, current, c.Path, c.Reply),
+			})
 		}
 		// The fresh layout has no card to hold a file's comments, so they
 		// join the review's own.
@@ -572,14 +592,14 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 					t = &threadView{ID: threadID(c.Path, c.StartLine)}
 					file.Threads[c.StartLine] = t
 				}
-				t.Cards = append(t.Cards, cardOf(review.ID, c, open, decisionAt))
+				t.Cards = append(t.Cards, cardOf(review.ID, round.Number, current, c, open, decisionAt))
 				continue
 			}
-			file.List.Cards = append(file.List.Cards, cardOf(review.ID, c, open, decisionAt))
+			file.List.Cards = append(file.List.Cards, cardOf(review.ID, round.Number, current, c, open, decisionAt))
 			continue
 		}
 		if view.Acting != nil && c.Level == store.LevelReview {
-			view.Acting.List.Cards = append(view.Acting.List.Cards, cardOf(review.ID, c, open, decisionAt))
+			view.Acting.List.Cards = append(view.Acting.List.Cards, cardOf(review.ID, round.Number, current, c, open, decisionAt))
 			continue
 		}
 		view.Comments = append(view.Comments, card)
@@ -602,7 +622,7 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 			Approved: decision.Verdict == store.VerdictApprove,
 			Pill:     verdictText(decision.Verdict) + " " + render.AgeAgo(now, decision.Decided),
 			Sentence: went,
-			Note:     paragraphs(decision.Note),
+			Note:     noteHTML(review.ID, round.Number, current, decision.Note),
 		}
 		if !current {
 			view.Decided.Pill = verdictText(decision.Verdict)
@@ -832,4 +852,23 @@ func shows(f render.File, line int) bool {
 func (s *Server) copyRoot(ctx context.Context, round store.Round) (string, error) {
 	c, err := s.db.s.WorkingCopyByID(ctx, round.WorkingCopyID)
 	return c.Root, err
+}
+
+// commentHTML renders a comment's Markdown for the round it is on. A relative
+// link resolves against the directory of the file the comment is on, and
+// against the project's root where it is on none, and goes to that file's page
+// at the round.
+func commentHTML(reviewID int64, number int, current bool, filePath, body string) string {
+	return render.Comment(body, render.Page{
+		Path: filePath,
+		Href: func(p string) string {
+			return fileHref(reviewID, number, current, p)
+		},
+	})
+}
+
+// noteHTML renders a round's note or verdict note, whose links resolve against
+// the project's root.
+func noteHTML(reviewID int64, number int, current bool, note string) string {
+	return commentHTML(reviewID, number, current, "", note)
 }

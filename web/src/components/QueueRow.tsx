@@ -43,11 +43,17 @@ export function QueueRow({ row, kind }: QueueRowProps) {
 
 function Meta({ row, kind }: QueueRowProps) {
   if (kind === "working") {
-    return <span>Changes requested, round {row.round}</span>;
+    return (
+      <>
+        <span>#{row.id}</span>
+        <span>Changes requested, round {row.round}</span>
+      </>
+    );
   }
   if (kind === "approved") {
     return (
       <>
+        <span>#{row.id}</span>
         <Pill tone="approved">Approved</Pill>
         <span>Round {row.round}</span>
       </>
@@ -55,6 +61,7 @@ function Meta({ row, kind }: QueueRowProps) {
   }
   return (
     <>
+      <span>#{row.id}</span>
       <span>Round {row.round}</span>
       <span>{row.files}</span>
       <span className="counts">

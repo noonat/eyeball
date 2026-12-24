@@ -28,9 +28,9 @@ interface DocumentBodyProps {
  * and the stylesheet's rules about a passage's neighbors see the same
  * elements the template page had.
  *
- * This is the one component that inserts markup as it is. The server made it
- * with goldmark, raw HTML off, and marked the words that changed, so it is
- * trusted only for that. Nothing else in the app may set markup:
+ * This file holds the only components that insert markup as it is. The server
+ * made it with goldmark, raw HTML off, and marked the words that changed, so it
+ * is trusted only for that. Nothing else in the app may set markup:
  * `react/no-danger` is on, and .oxlintrc.json turns it off for this file
  * alone.
  */
@@ -91,4 +91,13 @@ function Passage({ passage, renderAfter, selected }: PassageProps) {
       {renderAfter?.(passage)}
     </>
   );
+}
+
+/**
+ * A comment's or a note's Markdown, as the server rendered it with the same
+ * renderer a document uses, raw HTML off. The wrapper has class `md`, which
+ * app.css styles for lists, code and links, and draws nothing of its own.
+ */
+export function Markup({ html }: { readonly html: string }) {
+  return <div className="md" dangerouslySetInnerHTML={{ __html: html }} />;
 }

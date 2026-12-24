@@ -1,4 +1,5 @@
-import type { FormEvent } from "react";
+import { useLayoutEffect, useRef, type FormEvent } from "react";
+import { bringIntoView } from "./bringIntoView";
 import type { Comment } from "../api/types";
 import { Failed } from "./CommentCard";
 import { Icon } from "./Icon";
@@ -11,6 +12,10 @@ interface CommentEditProps {
    */
   readonly text?: string | undefined;
   readonly onText?: ((text: string) => void) | undefined;
+  /** The reader tapped Edit, so the form is brought into view and focused. */
+  readonly bring?: boolean | undefined;
+  /** Called after the form was brought into view. */
+  readonly onBrought?: (() => void) | undefined;
   /** What the request to save it failed with. */
   readonly failure?: string | undefined;
   readonly onSave?: ((body: string) => void) | undefined;
@@ -22,10 +27,25 @@ export function CommentEdit({
   comment,
   text,
   onText,
+  bring,
+  onBrought,
   failure,
   onSave,
   onCancel,
 }: CommentEditProps) {
+  const form = useRef<HTMLFormElement>(null);
+  // The callback is the page's and changes on every render, and the form is
+  // brought once, as the tap opens it.
+  const brought = useRef(onBrought);
+  useLayoutEffect(() => {
+    brought.current = onBrought;
+  });
+  useLayoutEffect(() => {
+    if (bring === true && form.current !== null) {
+      bringIntoView(form.current, false);
+      brought.current?.();
+    }
+  }, [bring]);
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const field = event.currentTarget.elements.namedItem("body");
@@ -34,7 +54,12 @@ export function CommentEdit({
     }
   };
   return (
-    <form className="composer" id={`comment-${comment.id}`} onSubmit={submit}>
+    <form
+      className="composer"
+      id={`comment-${comment.id}`}
+      ref={form}
+      onSubmit={submit}
+    >
       <div className="anchor">{comment.where}</div>
       <textarea
         className="field"

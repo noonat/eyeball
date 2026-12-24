@@ -6,6 +6,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"strings"
 
 	"github.com/cockroachdb/errors"
 
@@ -42,6 +43,12 @@ func readJSON[T any](w http.ResponseWriter, r *http.Request) (T, bool) {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxWriteBytes))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&out); err != nil {
+		// A page from before verdicts lost their note sends the key, even
+		// empty, which the type refuses with a sentence that says what to do.
+		if _, verdict := any(out).(view.DecisionRequest); verdict && strings.Contains(err.Error(), `unknown field "note"`) {
+			refuseJSON(w, http.StatusBadRequest, oldVerdictPage)
+			return out, false
+		}
 		refuseJSON(w, http.StatusBadRequest, notThisForm)
 		return out, false
 	}
@@ -176,7 +183,7 @@ func (s *Server) handleDecideJSON(w http.ResponseWriter, r *http.Request) error 
 	if !ok || err != nil {
 		return err
 	}
-	rj, err := s.recordVerdict(r.Context(), review, round, store.Verdict(req.Verdict), req.Note)
+	rj, err := s.recordVerdict(r.Context(), review, round, store.Verdict(req.Verdict))
 	if err != nil {
 		return err
 	}

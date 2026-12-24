@@ -12,9 +12,7 @@
   "abandoned": false,
   "waiting": "1h",
   "decided": null,
-  "note": [
-    "The generator's output, checked in."
-  ],
+  "note": "\u003cp\u003eThe generator's output, checked in.\u003c/p\u003e\n",
   "files": "2 files",
   "added": "601",
   "removed": "1",

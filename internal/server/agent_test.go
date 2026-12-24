@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -1038,7 +1039,9 @@ func TestServer_waitsForTheVerdict(t *testing.T) {
 	g.Eventually(done, 5*time.Second).Should(Receive(&got))
 	g.Expect(got.Kind).To(Equal(api.KindVerdict))
 	g.Expect(got.Verdict).To(Equal(api.VerdictChanges))
-	g.Expect(got.Note).To(Equal("tighten it"))
+	encoded, err := json.Marshal(got)
+	g.Expect(err).NotTo(HaveOccurred())
+	g.Expect(string(encoded)).NotTo(ContainSubstring("tighten it"), "a wait carries no verdict note")
 	g.Expect(got.DecidedAt).NotTo(BeNil())
 	g.Expect(got.Comments).To(HaveLen(1))
 	g.Expect(got.Review.State).To(Equal(api.StateChangesRequested))

@@ -97,10 +97,11 @@ It returns one of three kinds:
 | `verdict`   | the latest round has a verdict                                          | 0    |
 | `comments`  | the latest round still waits, and comments arrived after an earlier one | 3    |
 
-A `verdict` carries the verdict, the person's note, every comment on that round,
-and any earlier comment not yet acknowledged. A `comments` answer means round N
-still waits: read them, then run `wait` again. A fourth kind, `still_waiting`,
-is what `--timeout` prints when it expires.
+A `verdict` carries the verdict, every comment on that round, and any earlier
+comment not yet acknowledged. The verdict has no note of its own: what the
+person has to say about the whole review is a review-level comment. A `comments`
+answer means round N still waits: read them, then run `wait` again. A fourth
+kind, `still_waiting`, is what `--timeout` prints when it expires.
 
 Under `--format`, `wait` acknowledges nothing, because it cannot know which
 comments the template printed. The same comments are handed over again until a
@@ -286,7 +287,7 @@ A refusal prints `eyeball: <message>` and `fix: <what to do>` on stderr. Under
 | `daemon_running`       | a tailnet login found a daemon or another login running                      |
 | `daemon_stopping`      | the daemon stopped while the command waited                                  |
 | `daemon_unavailable`   | no daemon could be reached or started                                        |
-| `empty_change_request` | a change request with no comment and no note                                 |
+| `empty_change_request` | a change request with no comment                                             |
 | `internal`             | a failure inside the daemon; its log says more                               |
 | `invalid_path`         | a path that is empty or names the working copy's root                        |
 | `login_failed`         | a tailnet login did not finish, or the tailnet cannot serve                  |
@@ -346,7 +347,6 @@ Each command's `--json` answer, by dotted path. A path through a list, such as
 - `review.id`, `review.title`, `review.agent`, `review.state`, `review.round`,
   `review.paths`, `review.project.name`, `review.project.root`
 - `verdict`: `approve` or `changes`, empty unless `kind` is `verdict`
-- `note`: the person's note on the whole round
 - `decided_at`: when the verdict was given, null without one
 - `comments.id`, the id `eyeball reply` takes
 - `comments.round`, the round the comment was written on
@@ -381,7 +381,8 @@ Each command's `--json` answer, by dotted path. A path through a list, such as
   `review.paths`, `review.project.name`, `review.project.root`
 - `rounds.number`, `rounds.note`, `rounds.base`
 - `rounds.verdict`: `approve` or `changes`, empty while the round waits
-- `rounds.verdict_note`: the person's note on the round's verdict
+- `rounds.verdict_note`: a note stored with the verdict before verdicts lost
+  their note. It is empty for every later round, and nothing writes it now
 - `rounds.decided_at`: null while the round waits
 - `rounds.size.files`, `rounds.size.added`, `rounds.size.removed`
 - `files.path`, `files.digest`, `files.size`, `files.in_scope`: the latest

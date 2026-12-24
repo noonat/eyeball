@@ -164,7 +164,7 @@ func cardBody(f fileView) view.CardBody {
 func viewComments(comments []commentView) []view.Comment {
 	var out []view.Comment
 	for _, c := range comments {
-		out = append(out, view.Comment{ID: c.ID, Where: c.Where, Quoted: c.Quoted, Body: c.Body, Late: c.Late})
+		out = append(out, view.Comment{ID: c.ID, Where: c.Where, Quoted: c.Quoted, Body: c.Body, HTML: c.HTML, Late: c.Late})
 	}
 	return out
 }
@@ -179,6 +179,7 @@ func viewCards(cards []cardView) []view.Comment {
 			Where:    c.Where,
 			Quoted:   c.Quoted,
 			Body:     c.Body,
+			HTML:     c.HTML,
 			Late:     c.Late,
 			Editable: c.Editable,
 		})

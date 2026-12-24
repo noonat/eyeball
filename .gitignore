@@ -16,3 +16,7 @@ __pycache__/
 # Node's packages and Storybook's build output.
 /web/node_modules/
 /web/storybook-static/
+
+# What a failed Vitest browser run leaves: attachments and failure screenshots.
+/web/.vitest-attachments/
+/web/src/**/__screenshots__/

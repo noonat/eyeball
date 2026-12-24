@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { Failed } from "./CommentCard";
+import { bringIntoView } from "./bringIntoView";
 import { composerText, type ComposerAt } from "./composerAt";
 import { Icon } from "./Icon";
 
@@ -73,24 +74,6 @@ export function Composer(props: ComposerProps) {
     );
   }
   return form;
-}
-
-/**
- * Brings a composer into view and puts the focus in its field. A composer that
- * opens in a fold opens the fold, which a draft reopened there would otherwise
- * leave shut around it. The field takes the focus without scrolling again,
- * since the scroll above has put it in view.
- */
-function bringIntoView(element: HTMLFormElement): void {
-  const fold = element.closest("details.fold");
-  if (fold instanceof HTMLDetailsElement) {
-    fold.open = true;
-  }
-  const opened = element.closest(
-    "tr.thread, .filecomposer, div[id^='thread-']",
-  );
-  (opened ?? element).scrollIntoView({ block: "nearest" });
-  element.querySelector("textarea")?.focus({ preventScroll: true });
 }
 
 function ComposerForm({

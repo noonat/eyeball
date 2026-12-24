@@ -16,6 +16,7 @@ const stored: Comment = {
   where: "line 2",
   quoted: "",
   body: "Why two?",
+  html: "<p>Why two?</p>\n",
   late: false,
   editable: true,
 };

@@ -12,9 +12,7 @@
   "abandoned": false,
   "waiting": "1h",
   "decided": null,
-  "note": [
-    "Each constant takes its number."
-  ],
+  "note": "\u003cp\u003eEach constant takes its number.\u003c/p\u003e\n",
   "files": "12 files",
   "added": "12",
   "removed": "12",

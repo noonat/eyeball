@@ -71,6 +71,10 @@ export const reviewStates: readonly ScreenState[] = [
   { id: "review-screen--earlier", caption: "reached from the current round" },
   { id: "review-screen--abandoned", caption: "withdrawn by the agent" },
   { id: "review-screen--unmeasurable", caption: "a base git cannot read" },
+  {
+    id: "review-screen--markdown",
+    caption: "Markdown in the note, comments and replies",
+  },
 ];
 
 /** The states on the sheet of large rounds and what a card holds. */
@@ -103,6 +107,8 @@ export const reviewCommentStates: readonly ScreenState[] = [
     caption: "a composer on a decided round",
   },
   { id: "review-states--editing-a-comment", caption: "a comment being edited" },
+  { id: "review-states--review-box-typed", caption: "the review box typed in" },
+  { id: "review-states--review-box-empty", caption: "the review box empty" },
   { id: "review-states--sending", caption: "a comment sending" },
   { id: "review-states--unsent", caption: "a comment not saved" },
   { id: "review-states--composer-failed", caption: "a comment refused" },
@@ -116,16 +122,13 @@ export const reviewCommentStates: readonly ScreenState[] = [
 
 /** The states on the sheet of the decision bar and the screen before its view. */
 export const reviewBarStates: readonly ScreenState[] = [
+  { id: "review-states--bar-at-rest", caption: "the count and the verdicts" },
   {
-    id: "review-states--bar-while-writing",
-    caption: "a comment being written",
+    id: "review-states--bar-refused",
+    caption: "changes requested with no comment",
   },
   { id: "review-states--bar-offline", caption: "offline" },
   { id: "review-states--bar-failed", caption: "a verdict that failed" },
-  {
-    id: "review-states--bar-refused",
-    caption: "changes requested with nothing",
-  },
   { id: "review-states--loading", caption: "before the view arrives" },
 ];
 

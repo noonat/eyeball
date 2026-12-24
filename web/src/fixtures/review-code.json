@@ -12,9 +12,7 @@
   "abandoned": false,
   "waiting": "1h",
   "decided": null,
-  "note": [
-    "The worker retries three times with backoff, then gives up and records the failure on the job."
-  ],
+  "note": "\u003cp\u003eThe worker retries three times with backoff, then gives up and records the failure on the job.\u003c/p\u003e\n",
   "files": "2 files",
   "added": "22",
   "removed": "1",
@@ -160,6 +158,7 @@
             "where": "internal/upload/backoff.go",
             "quoted": "",
             "body": "Is thirty seconds long enough for a cold connection?",
+            "html": "\u003cp\u003eIs thirty seconds long enough for a cold connection?\u003c/p\u003e\n",
             "late": false,
             "editable": true
           }
@@ -914,6 +913,7 @@
                 "where": "internal/upload/worker.go:13",
                 "quoted": "if err := w.send(ctx); err == nil {",
                 "body": "What does send return on a cancelled context?",
+                "html": "\u003cp\u003eWhat does send return on a cancelled context?\u003c/p\u003e\n",
                 "late": false,
                 "editable": true
               }
@@ -944,6 +944,7 @@
         "where": "This review",
         "quoted": "",
         "body": "Add a test for the give-up path.",
+        "html": "\u003cp\u003eAdd a test for the give-up path.\u003c/p\u003e\n",
         "late": false,
         "editable": true
       }
