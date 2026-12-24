@@ -806,48 +806,52 @@ the old line of a removed row, the comparison, its text and a submission key.
 The server still reads the quote from the round's frozen content, never from the
 request. It stores a removed row's comment at level `file` with its old line and
 the comparison it was numbered in (`old_line` and `old_base`, where a first
-round counts as the base). The round's view and the app's `placeAt` place such a
-comment under its row by one rule: the page's comparison is the one it was made
-in, and the diff has a removed row with that number. The server stores a comment
-on a round that is decided, withdrawn or followed by another as late. An added
-or edited comment is answered with the stored comment as the view sends it and
-the review's count of comments, and the app puts the comment at its anchor in
-the cached round or card body. A comment on a passage of a document, added or
-deleted, also refetches the round: whether a passage sits in a fold depends on
-whether it has a comment, which is the server's rule, and a copy of it in the
-app would have nothing checking that the two agree. A delete has no body, since
-its address names the comment, and is answered with the count. The count is the
-comments on the review's latest round, the number the bar shows. A verdict names
-its round and the verdict, and carries no note: a body that carries a `note`
-key, even an empty one, is refused 400 with a sentence saying the page is out of
-date and to reload it, so a page from before the change does not lose a note
-unseen. It is answered 204 with no body once it is stored. A request the server
-refuses, such as an empty comment or a verdict on a round no longer open, is
-answered 4xx with `Refusal`, one sentence, which the app shows beside the
-control while the text stays where it was typed. A change request with no
-comment is answered 422 with the sentence, and the bar draws its own refused
-state from the status. A body that is not declared `application/json`, is larger
-than a megabyte, holds a field the type does not, or is followed by anything
-else is refused. The type check answers 415 with a `Refusal` instead of a decode
-failure. It is a second layer behind the cross-origin check every surface
-request passes, and has no reason beyond being explicit. A write that fails in
-the store is answered 500 with `Refusal`, since a fetch is answered with plain
-text, which the app cannot parse. An edit of a comment already gone answers 404
-with `Refusal`, where it answered 500, and a delete of one answers 200 with the
-count, so a delete sent twice reports no failure. The view names the `/api`
-routes for a comment's edit and delete and for the verdict in its `href` and
-`action`, and a write to the loopback listener carries the run's token, whose
-refusal under `/api` is a `Refusal` and not the page. The app builds a comment's
-request from its anchor in `composerAt.ts`, and a Vitest test compares it with
-the hidden fields of each composer answer the template routes gave, kept as they
-last came out, each anchor read from the request that wrote the answer, which
-`composers.ts` keeps. A request sent as a level the chips chose carries only the
-fields that level takes. No answer, a timeout or a 5xx leaves a comment unsent
-with a retry that sends the same submission key, so a first try that reached the
-store and lost its answer is stored once. A 4xx leaves the text in its composer
-with the server's sentence, since it would be refused again. Form bodies, which
-the template routes took, were rejected: the app would build a form from typed
-data, and nothing generated would check it.
+round counts as the base). The round's view places such a comment under its row
+when the page's comparison is the one it was made in and the diff has a removed
+row with that number. The app's `placeAt` places a comment it has just sent by
+the row alone, and its anchor already carries the comparison: a request sent in
+one comparison is anchored to the file's list where the page has moved to the
+other, since that is where the server lists it, and a reload then draws it where
+the server does. The server stores a comment on a round that is decided,
+withdrawn or followed by another as late. An added or edited comment is answered
+with the stored comment as the view sends it and the review's count of comments,
+and the app puts the comment at its anchor in the cached round or card body. A
+comment on a passage of a document, added or deleted, also refetches the round:
+whether a passage sits in a fold depends on whether it has a comment, which is
+the server's rule, and a copy of it in the app would have nothing checking that
+the two agree. A delete has no body, since its address names the comment, and is
+answered with the count. The count is the comments on the review's latest round,
+the number the bar shows. A verdict names its round and the verdict, and carries
+no note: a body that carries a `note` key, even an empty one, is refused 400
+with a sentence saying the page is out of date and to reload it, so a page from
+before the change does not lose a note unseen. It is answered 204 with no body
+once it is stored. A request the server refuses, such as an empty comment or a
+verdict on a round no longer open, is answered 4xx with `Refusal`, one sentence,
+which the app shows beside the control while the text stays where it was typed.
+A change request with no comment is answered 422 with the sentence, and the bar
+draws its own refused state from the status. A body that is not declared
+`application/json`, is larger than a megabyte, holds a field the type does not,
+or is followed by anything else is refused. The type check answers 415 with a
+`Refusal` instead of a decode failure. It is a second layer behind the
+cross-origin check every surface request passes, and has no reason beyond being
+explicit. A write that fails in the store is answered 500 with `Refusal`, since
+a fetch is answered with plain text, which the app cannot parse. An edit of a
+comment already gone answers 404 with `Refusal`, where it answered 500, and a
+delete of one answers 200 with the count, so a delete sent twice reports no
+failure. The view names the `/api` routes for a comment's edit and delete and
+for the verdict in its `href` and `action`, and a write to the loopback listener
+carries the run's token, whose refusal under `/api` is a `Refusal` and not the
+page. The app builds a comment's request from its anchor in `composerAt.ts`, and
+a Vitest test compares it with the hidden fields of each composer answer the
+template routes gave, kept as they last came out, each anchor read from the
+request that wrote the answer, which `composers.ts` keeps. A request sent as a
+level the chips chose carries only the fields that level takes. No answer, a
+timeout or a 5xx leaves a comment unsent with a retry that sends the same
+submission key, so a first try that reached the store and lost its answer is
+stored once. A 4xx leaves the text in its composer with the server's sentence,
+since it would be refused again. Form bodies, which the template routes took,
+were rejected: the app would build a form from typed data, and nothing generated
+would check it.
 
 **Types come from Go.** The API's response structs are the source, and a
 generator writes the TypeScript types from them into a committed file.

@@ -11,6 +11,7 @@ import { DocumentBody } from "./DocumentBody";
 import { Icon } from "./Icon";
 import { ModeLine } from "./ModeLine";
 import { RenderedFile } from "./RenderedFile";
+import { drawsRemoved } from "./removedRow";
 import { composerProps, pendingAt, useReviewUi } from "./reviewUi";
 
 interface ReviewCardProps {
@@ -193,7 +194,17 @@ export function CardBodyView({ card, body }: BodyProps) {
       {body.list_id === "" ? (
         <CommentItems comments={body.comments} />
       ) : (
-        <CommentGroup id={body.list_id} comments={body.comments} at={fileAt} />
+        <CommentGroup
+          id={body.list_id}
+          comments={body.comments}
+          at={fileAt}
+          unplaced={(at) =>
+            at.level === "file" &&
+            at.path === card.path &&
+            at.oldLine !== undefined &&
+            !drawsRemoved(body, at.oldLine)
+          }
+        />
       )}
       {body.slot === "" ? null : slotOpen ? (
         <Composer {...composerProps(ui, fileAt)} id={body.slot} />

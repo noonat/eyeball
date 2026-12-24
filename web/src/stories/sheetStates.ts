@@ -100,7 +100,7 @@ export const reviewCommentStates: readonly ScreenState[] = [
   },
   {
     id: "review-states--removed-line-comment",
-    caption: "a comment under a removed line",
+    caption: "a comment under a removed line, on a decided round",
   },
   {
     id: "review-states--composer-on-removed-line-commented",
@@ -115,8 +115,8 @@ export const reviewCommentStates: readonly ScreenState[] = [
     caption: "a removed line's comment not saved",
   },
   {
-    id: "review-states--removed-line-decided",
-    caption: "a removed line's comment on a decided round",
+    id: "review-states--removed-line-unplaced",
+    caption: "a removed line's comment with no row to sit under",
   },
   {
     id: "review-states--removed-line-not-acting",

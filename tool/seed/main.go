@@ -298,6 +298,7 @@ func (s *seed) write() error {
 		{Level: store.LevelLine, Path: "internal/upload/worker.go", StartLine: 19, EndLine: 19, Quoted: "\t\tcase <-time.After(backoff(attempt)):", Body: "Cap the wait, or a long run sleeps for minutes."},
 		{Level: store.LevelFile, Path: "internal/upload/backoff.go", Body: "A table test for the first few attempts would pin the numbers."},
 		{Level: store.LevelReview, Body: "The shape is right. The numbers are the open question.\n\n- `backoff` starts at 100ms and doubles\n- the ladder is in [backoff.go](internal/upload/backoff.go)"},
+		{Level: store.LevelFile, Path: "internal/upload/worker.go", OldLine: 3, OldBase: true, Quoted: "import \"context\"", Body: "The single import is gone. Was the second one needed?"},
 	}
 	for _, c := range inProgress {
 		if _, err := s.comment(upload, c); err != nil {

@@ -52,12 +52,24 @@ interface CommentItemsProps {
    * written to leaves it out.
    */
   readonly at?: ComposerAt | undefined;
+  /**
+   * Whether the comment written at an anchor has no place of its own on the
+   * page, so it is listed here. A comment sent from a removed row is drawn
+   * under that row, and one whose row the page does not draw has nowhere else.
+   */
+  readonly unplaced?: ((at: ComposerAt) => boolean) | undefined;
 }
 
 /** Comments, one after another, the unstored ones last. */
-export function CommentItems({ comments, at }: CommentItemsProps) {
+export function CommentItems({ comments, at, unplaced }: CommentItemsProps) {
   const ui = useReviewUi();
-  const pending = at === undefined ? [] : pendingAt(ui, at);
+  const pending =
+    at === undefined
+      ? []
+      : [
+          ...pendingAt(ui, at),
+          ...(ui.pending ?? []).filter((p) => unplaced?.(p.at) === true),
+        ];
   return (
     <>
       {(comments ?? []).map((comment) => (
@@ -87,10 +99,15 @@ interface CommentGroupProps extends CommentItemsProps {
 }
 
 /** The comments at one anchor, in an element a composer's answer replaces. */
-export function CommentGroup({ id, comments, at }: CommentGroupProps) {
+export function CommentGroup({
+  id,
+  comments,
+  at,
+  unplaced,
+}: CommentGroupProps) {
   return (
     <div id={id}>
-      <CommentItems comments={comments} at={at} />
+      <CommentItems comments={comments} at={at} unplaced={unplaced} />
     </div>
   );
 }

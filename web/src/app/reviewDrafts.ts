@@ -1,5 +1,5 @@
 import { forget, recall, remember } from "../../ts/storage";
-import type { CommentRequest, CommentLevel } from "../api/types";
+import type { CommentRequest, CommentLevel, Review } from "../api/types";
 import { composerId, type ComposerAt } from "../components/composerAt";
 
 /**
@@ -283,13 +283,30 @@ export function requestOf(
   };
 }
 
-/** The anchor a comment sent as a request is drawn at, where it is stored. */
-export function requestAt(request: CommentRequest): ComposerAt {
+/** The comparison a round is read against: "base" for the whole review. */
+export function againstOf(review: Review): string {
+  return review.acting?.against === "base" ? "base" : "";
+}
+
+/**
+ * The anchor a comment sent as a request is drawn at, where it is stored.
+ * `against` is the comparison the page is read against now. A comment sent from
+ * a removed row is numbered on the side of the comparison it was sent in, so
+ * where the page has since moved to the other one, the number names another
+ * row, or none, and the server lists the comment with the file's. A comment
+ * kept for a retry can be sent after the reader changes the comparison.
+ */
+export function requestAt(
+  request: CommentRequest,
+  against: string,
+): ComposerAt {
   switch (request.level) {
     case "review":
       return { level: "review" };
     case "file":
-      return { level: "file", path: request.path };
+      return request.old_line > 0 && request.against === against
+        ? { level: "file", path: request.path, oldLine: request.old_line }
+        : { level: "file", path: request.path };
     case "line":
       return { level: "line", path: request.path, line: request.start };
     default:

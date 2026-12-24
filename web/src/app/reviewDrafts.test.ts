@@ -7,6 +7,7 @@ import {
   queryOf,
   readDrafts,
   recallDrafts,
+  requestAt,
   requestOf,
   storeDrafts,
   valuesOf,
@@ -166,5 +167,44 @@ test("the query a tap opened a composer with is the template's", () => {
   expect(queryOf({ level: "file", path: "a.txt" }, "base")).toEqual({
     level: "file",
     path: "a.txt",
+  });
+});
+
+const removedRequest = {
+  round: 2,
+  level: "file",
+  path: "a.go",
+  start: 0,
+  end: 0,
+  old_line: 3,
+  against: "",
+  body: "Why?",
+  submission: "k",
+} as const;
+
+test("a comment sent from a removed row is drawn at that row, and one sent from a file is not", () => {
+  expect(requestAt(removedRequest, "")).toEqual({
+    level: "file",
+    path: "a.go",
+    oldLine: 3,
+  });
+  expect(requestAt({ ...removedRequest, old_line: 0 }, "")).toEqual({
+    level: "file",
+    path: "a.go",
+  });
+});
+
+test("a comment sent from a removed row in the other comparison is drawn with the file's", () => {
+  const fromBase = { ...removedRequest, against: "base" };
+  // The previous round's page, which the reader moved to after sending.
+  expect(requestAt(fromBase, "")).toEqual({ level: "file", path: "a.go" });
+  expect(requestAt(removedRequest, "base")).toEqual({
+    level: "file",
+    path: "a.go",
+  });
+  expect(requestAt(fromBase, "base")).toEqual({
+    level: "file",
+    path: "a.go",
+    oldLine: 3,
   });
 });

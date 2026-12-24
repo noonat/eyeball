@@ -2,15 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import type { Comment } from "../api/types";
 import { pick } from "./must";
-import { stored, withFileComments, withRemovedThread } from "./removedThread";
 import { ReviewScreen } from "../components/ReviewScreen";
 import { ScreenLoading } from "../components/ScreenLoading";
 import {
+  reviewAnswered,
   reviewApproved,
   reviewCode,
   reviewDeferred,
   reviewDoc,
-  reviewEarlier,
   reviewFresh,
   reviewHeld,
 } from "../fixtures";
@@ -157,40 +156,32 @@ export const ComposerOnRemovedLine: Story = {
 };
 
 const worker = "internal/upload/worker.go";
+const limits = "internal/answers/limits.go";
 const removedAt = { level: "file", path: worker, oldLine: 3 } as const;
-const removedRow = (canvas: HTMLElement) => pick(canvas, "tr[data-old='3']");
+const limitsAt = { level: "file", path: limits, oldLine: 3 } as const;
 
-/** A comment stored from a removed row, in a thread under that row. */
+/**
+ * A comment stored from a removed row, in a thread under that row, on a round
+ * that was decided. The comment's actions follow its own `editable` flag,
+ * which the server clears once a round is decided.
+ */
 export const RemovedLineComment: Story = {
-  args: {
-    review: withRemovedThread(reviewCode, worker, 3, [
-      stored(
-        201,
-        `${worker}, removed line 3 of round 1`,
-        "Why was this send dropped?",
-      ),
-    ]),
-  },
+  args: { review: reviewAnswered },
   play: async ({ canvasElement }) => {
-    const thread = removedRow(canvasElement).nextElementSibling;
+    await expect(pick(canvasElement, ".brief .pill.approved")).toBeVisible();
+    const row = pick(canvasElement, "tr[data-old='3']");
+    const thread = row.nextElementSibling;
     await expect(thread).toHaveClass("thread");
-    await expect(thread).toHaveAttribute("id", "thread-6feac3716839-o3");
-    await expect(thread).toHaveTextContent("Why was this send dropped?");
+    await expect(thread).toHaveAttribute("id", "thread-3600a6e0b706-o3");
+    await expect(thread).toHaveTextContent("Was three ever measured");
+    await expect(thread).toHaveTextContent("removed line 3 of round 1");
+    await expect(thread?.querySelector(".acts")).toBeNull();
   },
 };
 
 /** A composer open under a removed row, above the comment already there. */
 export const ComposerOnRemovedLineCommented: Story = {
-  args: {
-    review: withRemovedThread(reviewCode, worker, 3, [
-      stored(
-        201,
-        `${worker}, removed line 3 of round 1`,
-        "Why was this send dropped?",
-      ),
-    ]),
-    ui: { composer: removedAt },
-  },
+  args: { review: reviewAnswered, ui: { composer: limitsAt } },
   play: async ({ canvasElement }) => {
     const thread = pick(canvasElement, "tr[data-old='3'] + tr.thread");
     const body = pick(thread, ".thread-body");
@@ -258,68 +249,75 @@ export const RemovedLineUnsent: Story = {
 };
 
 /**
- * A decided round's thread under a removed row. The comment's actions follow
- * its own `editable` flag, which the server clears once a round is decided.
+ * A comment sent from a removed row the card does not draw, which has no row to
+ * sit under, and is listed with the file's comments instead of being lost.
  */
-export const RemovedLineDecided: Story = {
+export const RemovedLineUnplaced: Story = {
   args: {
-    review: withRemovedThread(reviewApproved, "internal/approved/limit.go", 3, [
-      stored(
-        202,
-        "internal/approved/limit.go, removed line 3 of round 1",
-        "This limit was needed.",
-        false,
-      ),
-    ]),
+    review: reviewCode,
+    ui: {
+      pending: [
+        {
+          at: { level: "file", path: worker, oldLine: 99 },
+          comment: pending(
+            5,
+            `${worker}, removed line 99`,
+            "Where did this go?",
+          ),
+          state: "sending",
+        },
+      ],
+    },
   },
   play: async ({ canvasElement }) => {
-    await expect(pick(canvasElement, ".brief .pill.approved")).toBeVisible();
-    const card = pick(canvasElement, "tr[data-old='3'] + tr.thread .comment");
-    await expect(card).toHaveTextContent("This limit was needed.");
-    await expect(card.querySelector(".acts")).toBeNull();
+    await expect(canvasElement.querySelector("tr[data-old='99']")).toBeNull();
+    const card = pick(canvasElement, "#comments-6feac3716839 .comment");
+    await expect(within(card).getByText("Sending…")).toBeVisible();
   },
 };
 
 /**
- * A round that takes no comments, which has a thread patched in under a
- * removed row. Nothing is drawn under the row, as under a line.
+ * A card that takes no comments with a removed-row thread in its body, which
+ * the server never sends, so the scene's list id is cleared to prove the draw
+ * rule. Nothing is drawn under the row, as under a line.
  */
 export const RemovedLineNotActing: Story = {
   args: {
-    review: withRemovedThread(reviewEarlier, "internal/outbox/drain.go", 3, [
-      stored(205, "internal/outbox/drain.go, removed line 3", "Not drawn."),
-    ]),
+    review: {
+      ...reviewAnswered,
+      cards: (reviewAnswered.cards ?? []).map((card) =>
+        card.path === limits && card.body !== null
+          ? { ...card, body: { ...card.body, list_id: "" } }
+          : card,
+      ),
+    },
   },
   play: async ({ canvasElement }) => {
     await expect(pick(canvasElement, "tr[data-old='3']")).toBeVisible();
     await expect(canvasElement.querySelector("tr.thread")).toBeNull();
-    await expect(canvasElement).not.toHaveTextContent("Not drawn.");
+    await expect(canvasElement).not.toHaveTextContent(
+      "Was three ever measured",
+    );
   },
 };
 
 /**
- * Comments at a file's foot, a visual check of the two labels: one with its
- * removed line, and one stored before the old line was kept, which says only
- * the file. It draws the cards as given and guards no placement code.
+ * The same round's comments at the file's foot: one made against the base,
+ * labeled with its removed line, and one stored before the old line was kept,
+ * which says only the file. Neither is under the row, whose own comment is.
  */
 export const RemovedLineAtFoot: Story = {
-  args: {
-    review: withFileComments(reviewCode, worker, [
-      stored(
-        203,
-        `${worker}, removed line 3 of the base`,
-        "Read against the base, this row has no thread.",
-      ),
-      stored(204, worker, "A comment stored before the old line was kept."),
-    ]),
-  },
+  args: { review: reviewAnswered },
   play: async ({ canvasElement }) => {
-    const list = pick(canvasElement, "#comments-6feac3716839");
+    const list = pick(canvasElement, "#comments-3600a6e0b706");
     const wheres = [...list.querySelectorAll(".comment .where")].map(
       (el) => el.textContent,
     );
-    await expect(wheres).toContain(`${worker}, removed line 3 of the base`);
-    await expect(wheres).toContain(worker);
+    await expect(wheres).toEqual([
+      `${limits}, removed line 3 of the base`,
+      limits,
+    ]);
+    await expect(list.querySelector("tr.thread")).toBeNull();
   },
 };
 

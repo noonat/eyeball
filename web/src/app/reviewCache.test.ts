@@ -9,6 +9,7 @@ import {
   changeBody,
   withBodies,
 } from "./reviewCache";
+import { requestAt } from "./reviewDrafts";
 
 const stored: Comment = {
   id: "9",
@@ -103,4 +104,103 @@ test("a card that has its own body keeps it", () => {
     [card.path]: { ...card.body, mode: "changed" },
   });
   expect(merged.cards?.[0]?.body).toEqual(card.body);
+});
+
+const sent: Comment = { ...stored, id: "901" };
+
+test("a comment sent from a removed row is placed in that row's thread", () => {
+  const card = reviewCode.cards?.find((c) => c.path.endsWith("worker.go"));
+  if (card === undefined || card.body === null) {
+    throw new Error("the fixture lacks the worker card");
+  }
+  const at = { level: "file", path: card.path, oldLine: 3 } as const;
+  const once = placeComment(reviewCode, at, sent, 2);
+  const twice = placeComment(once, at, { ...sent, id: "902" }, 3);
+  const body = twice.cards?.find((c) => c.id === card.id)?.body;
+  const thread = body?.threads?.find((t) => t.old_line === 3);
+  expect(thread?.comments?.map((c) => c.id)).toEqual(["901", "902"]);
+  expect(thread?.line).toBe(0);
+  expect(thread?.id).toBe(`thread-${card.id.replace(/^file-/, "")}-o3`);
+  expect((body?.comments ?? []).map((c) => c.id)).not.toContain("901");
+  // The line threads keep their place before it.
+  expect(body?.threads?.map((t) => t.old_line)).toEqual([0, 3]);
+});
+
+test("a comment sent from a removed row the card does not draw goes to the file's list", () => {
+  const card = reviewCode.cards?.find((c) => c.path.endsWith("worker.go"));
+  if (card === undefined) {
+    throw new Error("the fixture lacks the worker card");
+  }
+  const at = { level: "file", path: card.path, oldLine: 99 } as const;
+  const body = placeComment(reviewCode, at, sent, 2).cards?.find(
+    (c) => c.id === card.id,
+  )?.body;
+  expect(body?.comments?.map((c) => c.id)).toContain("901");
+  expect(body?.threads?.some((t) => t.old_line === 99)).toBe(false);
+});
+
+test("a comment sent from the file itself is not placed in a removed row's thread", () => {
+  const card = reviewCode.cards?.find((c) => c.path.endsWith("worker.go"));
+  if (card === undefined) {
+    throw new Error("the fixture lacks the worker card");
+  }
+  const at = { level: "file", path: card.path } as const;
+  const body = placeComment(reviewCode, at, sent, 2).cards?.find(
+    (c) => c.id === card.id,
+  )?.body;
+  expect(body?.comments?.map((c) => c.id)).toContain("901");
+  expect(body?.threads?.some((t) => t.old_line > 0)).toBe(false);
+});
+
+test("threads on removed rows are kept in the order of their old lines", () => {
+  const card = reviewCode.cards?.find((c) => c.path.endsWith("worker.go"));
+  const del = card?.body?.rows?.find((row) => row.kind === "del");
+  if (card === undefined || card.body === null || del === undefined) {
+    throw new Error("the fixture lacks a removed row on the worker card");
+  }
+  const body = {
+    ...card.body,
+    rows: [...(card.body.rows ?? []), { ...del, number: 5 }],
+  };
+  const round: Review = {
+    ...reviewCode,
+    cards: (reviewCode.cards ?? []).map((c) =>
+      c.id === card.id ? { ...c, body } : c,
+    ),
+  };
+  const place = (review: Review, oldLine: number, id: string) =>
+    placeComment(
+      review,
+      { level: "file", path: card.path, oldLine },
+      { ...sent, id },
+      3,
+    );
+  const placed = place(place(round, 5, "910"), 3, "911");
+  const threads = placed.cards?.find((c) => c.id === card.id)?.body?.threads;
+  expect(threads?.map((t) => t.old_line)).toEqual([0, 3, 5]);
+});
+
+test("a comment sent from a removed row in the other comparison lands in no row's thread", () => {
+  const card = reviewCode.cards?.find((c) => c.path.endsWith("worker.go"));
+  if (card === undefined) {
+    throw new Error("the fixture lacks the worker card");
+  }
+  const request = {
+    round: 2,
+    level: "file",
+    path: card.path,
+    start: 0,
+    end: 0,
+    old_line: 3,
+    against: "base",
+    body: "Why?",
+    submission: "k",
+  } as const;
+  // The page is on the previous round, where row 3 is a different line.
+  const at = requestAt(request, "");
+  const body = placeComment(reviewCode, at, sent, 2).cards?.find(
+    (c) => c.id === card.id,
+  )?.body;
+  expect((body?.comments ?? []).map((c) => c.id)).toContain("901");
+  expect(body?.threads?.some((t) => t.old_line === 3)).toBe(false);
 });

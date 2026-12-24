@@ -19,6 +19,7 @@ import {
 } from "../components/composerAt";
 import type { Pending, ReviewUi } from "../components/reviewUi";
 import {
+  againstOf,
   anchorOf,
   queryOf,
   recallDrafts,
@@ -106,7 +107,7 @@ export function draftOf(held: Held, review: Review, against: string): Drafts {
 
 /** An unsent card as the template saved one: its form's values and its list. */
 function savedCard(item: Outbox, review: Review): SavedCard {
-  const at = requestAt(item.request);
+  const at = requestAt(item.request, againstOf(review));
   const cardId =
     at.level === "review"
       ? ""
@@ -335,7 +336,12 @@ export function useReview(
       fail(`comment:${item.id}`, undefined);
       const { comment, count } = outcome.value;
       change((view) =>
-        placeComment(view, requestAt(item.request), comment, count),
+        placeComment(
+          view,
+          requestAt(item.request, againstOf(view)),
+          comment,
+          count,
+        ),
       );
       if (item.request.level === "passage") {
         refetch(item.request.path);
@@ -677,7 +683,7 @@ export function useReview(
   );
 
   const pending: Pending[] = outbox.map((item) => ({
-    at: requestAt(item.request),
+    at: requestAt(item.request, against),
     comment: pendingComment(item),
     state: item.state,
   }));

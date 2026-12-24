@@ -8651,7 +8651,7 @@ export const reviewAnswered: Review = {
   "decided": {
     "approved": true,
     "pill": "Approved 4h ago",
-    "sentence": "The verdict went out 4 hours ago.",
+    "sentence": "3 comments and the verdict went out 4 hours ago.",
     "note": "\u003cp\u003eGood.\u003c/p\u003e\n"
   },
   "note": "\u003cp\u003eThe limit is five, the notes say what it counts, and a test covers it.\u003c/p\u003e\n",
@@ -8799,9 +8799,48 @@ export const reviewAnswered: Review = {
             "no_newline": false
           }
         ],
-        "threads": null,
+        "threads": [
+          {
+            "id": "thread-3600a6e0b706-o3",
+            "line": 0,
+            "old_line": 3,
+            "comments": [
+              {
+                "id": "21",
+                "href": "/api/reviews/12/comments/21",
+                "where": "internal/answers/limits.go, removed line 3 of round 1",
+                "quoted": "const limit = 3",
+                "body": "Was three ever measured, or was it a guess?",
+                "html": "\u003cp\u003eWas three ever measured, or was it a guess?\u003c/p\u003e\n",
+                "late": false,
+                "editable": false
+              }
+            ]
+          }
+        ],
         "list_id": "comments-3600a6e0b706",
-        "comments": null,
+        "comments": [
+          {
+            "id": "22",
+            "href": "/api/reviews/12/comments/22",
+            "where": "internal/answers/limits.go, removed line 3 of the base",
+            "quoted": "const limit = 3",
+            "body": "The same question, asked against the base.",
+            "html": "\u003cp\u003eThe same question, asked against the base.\u003c/p\u003e\n",
+            "late": false,
+            "editable": false
+          },
+          {
+            "id": "23",
+            "href": "/api/reviews/12/comments/23",
+            "where": "internal/answers/limits.go",
+            "quoted": "const limit = 3",
+            "body": "Stored before the old line was kept.",
+            "html": "\u003cp\u003eStored before the old line was kept.\u003c/p\u003e\n",
+            "late": false,
+            "editable": false
+          }
+        ],
         "slot": "slot-3600a6e0b706"
       }
     },

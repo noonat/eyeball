@@ -442,6 +442,22 @@ func seedAnswered(w *world, harbor project) error {
 	if err != nil {
 		return err
 	}
+	// Last in the world, so no id moves. Round 2 reads limit 3 as a removed
+	// row against round 1. The first comment is made on it in that comparison
+	// and sits under the row. The second was made against the base and the
+	// third is a file comment quoting the line, as one stored before the old
+	// line was kept, so both are listed at the file's foot.
+	w.ago(270 * time.Minute)
+	removed := []store.NewComment{
+		{Level: store.LevelFile, Path: "internal/answers/limits.go", OldLine: 3, Quoted: "const limit = 3", Body: "Was three ever measured, or was it a guess?"},
+		{Level: store.LevelFile, Path: "internal/answers/limits.go", OldLine: 3, OldBase: true, Quoted: "const limit = 3", Body: "The same question, asked against the base."},
+		{Level: store.LevelFile, Path: "internal/answers/limits.go", Quoted: "const limit = 3", Body: "Stored before the old line was kept."},
+	}
+	for i, nc := range removed {
+		if err := w.comment(second, fmt.Sprintf("answered-removed-%d", i+1), nc); err != nil {
+			return err
+		}
+	}
 	w.ago(4 * time.Hour)
 	return w.db.Decide(w.ctx, second.id, store.VerdictApprove, "Good.")
 }
