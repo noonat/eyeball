@@ -135,6 +135,10 @@ func (s *Server) newComment(ctx context.Context, review store.Review, round stor
 		}
 		quoted, problem, err := s.quote(ctx, review, round, path, old, old, true, in.againstBase)
 		nc.Quoted = quoted
+		nc.OldLine = old
+		// A first round has no previous round, so its removed rows are the
+		// base's whatever the page sent.
+		nc.OldBase = in.againstBase || round.Number == 1
 		return nc, problem, err
 	case store.LevelLine, store.LevelPassage:
 		if end == 0 {
@@ -341,7 +345,7 @@ func cardOf(reviewID int64, number int, current bool, c store.Comment, open bool
 	return cardView{
 		ID:       c.ID,
 		Href:     fmt.Sprintf("/api/reviews/%d/comments/%d", reviewID, c.ID),
-		Where:    where(c),
+		Where:    where(c, number),
 		Quoted:   dedent(c.Quoted),
 		Body:     c.Body,
 		HTML:     commentHTML(reviewID, number, current, c.Path, c.Body),
@@ -383,6 +387,12 @@ func pathKey(path string) string {
 // threadID is the element id of the row under a line, hashed as listID is.
 func threadID(path string, line int) string {
 	return fmt.Sprintf("thread-%s-%d", pathKey(path), line)
+}
+
+// removedThreadID is the element id of the group under a removed row, which
+// the app's composerId builds the same way.
+func removedThreadID(path string, oldLine int) string {
+	return fmt.Sprintf("thread-%s-o%d", pathKey(path), oldLine)
 }
 
 // passageID is the element id of the group under a passage.

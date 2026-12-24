@@ -167,6 +167,15 @@ func cardBody(f fileView) view.CardBody {
 		t := f.Threads[line]
 		body.Threads = append(body.Threads, view.Thread{ID: t.ID, Line: int32(line), Comments: viewCards(t.Cards)})
 	}
+	olds := make([]int, 0, len(f.RemovedThreads))
+	for old := range f.RemovedThreads {
+		olds = append(olds, old)
+	}
+	sort.Ints(olds)
+	for _, old := range olds {
+		t := f.RemovedThreads[old]
+		body.Threads = append(body.Threads, view.Thread{ID: t.ID, OldLine: int32(old), Comments: viewCards(t.Cards)})
+	}
 	return body
 }
 
