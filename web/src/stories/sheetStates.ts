@@ -182,6 +182,26 @@ export const reviewCommentStates: readonly ScreenState[] = [
     caption: "a composer on a decided round",
   },
   { id: "review-states--editing-a-comment", caption: "a comment being edited" },
+  {
+    id: "review-states--composer-grown",
+    caption: "a composer holding forty lines",
+  },
+  {
+    id: "review-states--edit-grown",
+    caption: "an edit form holding forty lines",
+  },
+  {
+    id: "review-states--edit-grown-from-body",
+    caption: "an edit form opened on a comment of forty lines",
+  },
+  {
+    id: "review-states--review-box-grown",
+    caption: "the review box holding forty lines",
+  },
+  {
+    id: "review-states--composer-short",
+    caption: "a composer holding two lines",
+  },
   { id: "review-states--review-box-typed", caption: "the review box typed in" },
   { id: "review-states--review-box-empty", caption: "the review box empty" },
   { id: "review-states--sending", caption: "a comment sending" },

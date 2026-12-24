@@ -701,6 +701,128 @@ export const EditingAComment: Story = {
   },
 };
 
+const forty = Array.from(
+  { length: 40 },
+  (_, i) => `Line ${i + 1} of a long note.`,
+).join("\n");
+
+/**
+ * The field's cap and starting height, as the play checks read them: half of
+ * the visible height, and the 64 pixels an empty field has.
+ */
+function field(root: HTMLElement, selector: string) {
+  const area = pick(root, selector);
+  const cap = Math.max(
+    64,
+    Math.floor((window.visualViewport?.height ?? window.innerHeight) / 2),
+  );
+  return { area, cap, height: area.getBoundingClientRect().height };
+}
+
+/**
+ * A field with forty lines is as tall as the cap, sized by the script (an
+ * inline height), and scrolls inside. A field the script never sized measures
+ * a little over the starting height and has `overflow-y: auto` by default, so
+ * the height is compared with the cap and not with the start.
+ */
+async function expectGrownToCap(root: HTMLElement, selector: string) {
+  const { area, cap, height } = field(root, selector);
+  await expect(area.style.height).not.toBe("");
+  await expect(Math.abs(height - cap)).toBeLessThanOrEqual(1);
+  await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
+  await expect(getComputedStyle(area).overflowY).toBe("auto");
+}
+
+/** A composer under a line holding forty lines grows to the cap. */
+export const ComposerGrown: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      composer: { level: "line", path: worker, line: 12 },
+      composerText: forty,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectGrownToCap(canvasElement, "tr.thread textarea");
+  },
+};
+
+/** An edit form opened on a comment of forty lines starts grown. */
+export const EditGrown: Story = {
+  args: {
+    review: reviewCode,
+    ui: { editing: ["5"], editText: { "5": forty } },
+  },
+  play: async ({ canvasElement }) => {
+    await expectGrownToCap(canvasElement, "form#comment-5 textarea");
+  },
+};
+
+/**
+ * An edit form whose page holds no draft, so the field is the comment's own
+ * text as its default value, on a comment of forty lines. It starts grown with
+ * nothing typed.
+ */
+export const EditGrownFromBody: Story = {
+  args: {
+    review: {
+      ...reviewCode,
+      cards: (reviewCode.cards ?? []).map((card) =>
+        card.body === null
+          ? card
+          : {
+              ...card,
+              body: {
+                ...card.body,
+                threads: (card.body.threads ?? []).map((thread) => ({
+                  ...thread,
+                  comments: (thread.comments ?? []).map((comment) =>
+                    comment.id === "5" ? { ...comment, body: forty } : comment,
+                  ),
+                })),
+              },
+            },
+      ),
+    },
+    ui: { editing: ["5"] },
+  },
+  play: async ({ canvasElement }) => {
+    const area = pick(canvasElement, "form#comment-5 textarea");
+    await expect(area).toHaveValue(forty);
+    await expectGrownToCap(canvasElement, "form#comment-5 textarea");
+  },
+};
+
+/** The review's own box holding forty lines grows to the cap. */
+export const ReviewBoxGrown: Story = {
+  args: { review: reviewCode, ui: { reviewText: forty } },
+  play: async ({ canvasElement }) => {
+    await expectGrownToCap(canvasElement, "form.composer textarea");
+  },
+};
+
+/**
+ * A composer holding two lines stays at the starting height, less the pixel
+ * border a border-box field adds to its two lines of text: two lines are 64
+ * pixels of text and padding, so the field is 66 and does not scroll.
+ */
+export const ComposerShort: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      composer: { level: "line", path: worker, line: 12 },
+      composerText: "One line.\nTwo lines.",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const { area, height } = field(canvasElement, "tr.thread textarea");
+    await expect(height).toBeLessThanOrEqual(66);
+    await expect(height).toBeGreaterThanOrEqual(64);
+    await expect(area.scrollHeight).toBeLessThanOrEqual(area.clientHeight);
+    await expect(getComputedStyle(area).overflowY).toBe("hidden");
+  },
+};
+
 /**
  * A comment the server refused stays in its composer with the server's
  * sentence at the foot of the form, and what was typed is still there.

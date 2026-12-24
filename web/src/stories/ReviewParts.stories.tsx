@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
+import { expect, userEvent } from "storybook/test";
 import type { Comment } from "../api/types";
 import { CommentCard } from "../components/CommentCard";
 import { CommentGroup, ThreadRow } from "../components/CommentList";
@@ -8,7 +9,7 @@ import { Composer } from "../components/Composer";
 import { composerId, type ComposerAt } from "../components/composerAt";
 import { Tally } from "../components/DecisionBar";
 import { reviewApproved, reviewCode, reviewDoc } from "../fixtures";
-import { must } from "./must";
+import { must, pick } from "./must";
 
 const meta = {
   title: "Review/Parts",
@@ -319,4 +320,64 @@ export const AnswerLate: Story = {
       ]}
     />
   ),
+};
+
+/**
+ * Typing in a field that is at the cap changes no scroll position. The field is
+ * measured at `height: auto`, which shortens a page that ends just below it, so
+ * the position must be put back in the same task or each key scrolls the page
+ * up by what the measure took away. The clamp queues a scroll event even when
+ * the position is put back, so the check is of `scrollY` itself.
+ */
+export const FieldTypingDoesNotScroll: Story = {
+  render: () => (
+    <>
+      <div style={{ height: 1200 }} />
+      <Composer at={at.review} id="comments-review" late={false} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    // Chromium's scroll anchoring puts the position back after the measure on
+    // its own, and WebKit has none, so it is turned off to test the code that
+    // does the same for the phone.
+    document.documentElement.style.overflowAnchor = "none";
+    const area = pick(canvasElement, "textarea");
+    await userEvent.click(area);
+    await userEvent.type(area, "Line of text.\n".repeat(30), { delay: 0 });
+    const cap = Math.floor((window.visualViewport?.height ?? innerHeight) / 2);
+    await expect(area.getBoundingClientRect().height).toBeLessThanOrEqual(cap);
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const rest = window.scrollY;
+    await userEvent.type(area, "More text.\n".repeat(5), { delay: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await expect(window.scrollY).toBe(rest);
+    document.documentElement.style.overflowAnchor = "";
+  },
+};
+
+/**
+ * Typing in a form that has room above the keyboard's edge moves the page by
+ * nothing, however far the field grows. A growth that scrolled the page on
+ * each line would fail here at the first key.
+ */
+export const FieldGrowthMidPageDoesNotScroll: Story = {
+  render: () => (
+    <>
+      <div style={{ height: 600 }} />
+      <Composer at={at.review} id="comments-review" late={false} />
+      <div style={{ height: 3000 }} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const area = pick(canvasElement, "textarea");
+    window.scrollTo(0, area.getBoundingClientRect().top + scrollY - 100);
+    const rest = window.scrollY;
+    await userEvent.click(area);
+    await expect(window.scrollY).toBe(rest);
+    await userEvent.type(area, "Line of text.\n".repeat(30), { delay: 0 });
+    // Thirty lines are 720 pixels of text, so a field that grew at all is
+    // well past the 66 an empty one measures.
+    await expect(area.getBoundingClientRect().height).toBeGreaterThan(150);
+    await expect(window.scrollY).toBe(rest);
+  },
 };

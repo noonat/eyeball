@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type FormEvent } from "react";
 import { bringIntoView } from "./bringIntoView";
 import type { Comment } from "../api/types";
 import { Failed } from "./CommentCard";
+import { GrowField } from "./GrowField";
 import { Icon } from "./Icon";
 
 interface CommentEditProps {
@@ -61,8 +62,7 @@ export function CommentEdit({
       onSubmit={submit}
     >
       <div className="anchor">{comment.where}</div>
-      <textarea
-        className="field"
+      <GrowField
         name="body"
         aria-label="Edit comment"
         {...(text === undefined
