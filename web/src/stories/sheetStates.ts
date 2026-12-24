@@ -93,6 +93,52 @@ export const largeReviewStates: readonly ScreenState[] = [
 
 /** The states on the sheet of comments and composers. */
 export const reviewCommentStates: readonly ScreenState[] = [
+  {
+    id: "review-states--quote-under-line",
+    caption: "a line's comment, no quote",
+  },
+  {
+    id: "review-states--quote-under-passage",
+    caption: "a passage's comment, no quote",
+  },
+  {
+    id: "review-states--quote-under-composer",
+    caption: "a line's composer over its comment, no quote",
+  },
+  {
+    id: "review-states--quote-under-passage-composer",
+    caption: "a passage's composer over its comment, no quote",
+  },
+  {
+    id: "review-states--quote-in-list-line",
+    caption: "the line's comment in the file's list",
+  },
+  {
+    id: "review-states--quote-in-list-passage",
+    caption: "the passage's comment in the file's list",
+  },
+  {
+    id: "review-states--quote-cut",
+    caption: "a long quote, cut to three lines",
+  },
+  { id: "review-states--quote-opened", caption: "the long quote opened" },
+  { id: "review-states--quote-short", caption: "a short quote, no button" },
+  {
+    id: "review-states--quote-rewrapped",
+    caption: "a quote after a narrower box",
+  },
+  {
+    id: "review-states--quote-in-answered",
+    caption: "quotes in the answered section",
+  },
+  {
+    id: "review-states--quote-at-foot",
+    caption: "a quote at the file's foot",
+  },
+  {
+    id: "review-states--quote-thread-pending",
+    caption: "sending and unsent cards in a thread, no quote",
+  },
   { id: "review-states--composer-on-line", caption: "a composer under a line" },
   {
     id: "review-states--composer-on-removed-line",

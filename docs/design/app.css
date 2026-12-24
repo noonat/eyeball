@@ -2178,6 +2178,34 @@ tr.del.sel {
   overflow-wrap: anywhere;
 }
 
+/* The cut is on the inner box and the padding stays on the blockquote, since a
+ * clamp on the blockquote paints the top of line four in its padding. */
+.comment blockquote.quoted .text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.comment blockquote.quoted.open .text {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.comment blockquote.quoted .more {
+  margin: 4px 0 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-family: var(--prose);
+  font-size: var(--t-xs);
+  color: var(--accent);
+  white-space: normal;
+  cursor: pointer;
+}
+
 .comment p {
   margin: 0;
   font-size: var(--t-sm);

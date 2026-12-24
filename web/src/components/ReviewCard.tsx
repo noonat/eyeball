@@ -268,7 +268,11 @@ export function CardDocument({ card, body }: BodyProps) {
         };
         const id = passage.thread?.id ?? composerId(at, card.id);
         const cards = (
-          <CommentItems comments={passage.thread?.comments ?? null} at={at} />
+          <CommentItems
+            comments={passage.thread?.comments ?? null}
+            at={at}
+            under
+          />
         );
         if (ui.composer !== undefined && sameAnchor(ui.composer, at)) {
           return <Composer {...composerProps(ui, at)} id={id} cards={cards} />;
@@ -279,6 +283,7 @@ export function CardDocument({ card, body }: BodyProps) {
             id={id}
             comments={passage.thread?.comments ?? null}
             at={at}
+            under
           />
         );
       }}
@@ -320,7 +325,7 @@ function CardRows({ card, body }: BodyProps) {
       };
       const thread = removed.get(row.number);
       const cards = (
-        <CommentItems comments={thread?.comments ?? null} at={at} />
+        <CommentItems comments={thread?.comments ?? null} at={at} under />
       );
       const id = thread?.id ?? composerId(at, card.id);
       if (open !== undefined && sameAnchor(open, at)) {
@@ -336,7 +341,9 @@ function CardRows({ card, body }: BodyProps) {
     }
     const at: ComposerAt = { level: "line", path: card.path, line: row.number };
     const thread = threads.get(row.number);
-    const cards = <CommentItems comments={thread?.comments ?? null} at={at} />;
+    const cards = (
+      <CommentItems comments={thread?.comments ?? null} at={at} under />
+    );
     if (open !== undefined && sameAnchor(open, at)) {
       return (
         <Composer

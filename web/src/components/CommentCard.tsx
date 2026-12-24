@@ -1,4 +1,10 @@
-import type { KeyboardEvent, MouseEvent } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import type { Comment } from "../api/types";
 import { Markup } from "./DocumentBody";
 import { Icon } from "./Icon";
@@ -14,6 +20,13 @@ export type CommentState = "sending" | "unsent";
 interface CommentCardProps {
   readonly comment: Comment;
   readonly state?: CommentState | undefined;
+  /**
+   * Whether the card is drawn directly under the line or passage it quotes,
+   * where that text is on screen above it and the quote would repeat it. The
+   * default keeps the quote, so a container that forgets the flag shows a
+   * redundant quote and loses nothing.
+   */
+  readonly under?: boolean | undefined;
   /** What a request for one of its actions failed with, shown after them. */
   readonly failure?: string | undefined;
   readonly onEdit?: (() => void) | undefined;
@@ -30,6 +43,7 @@ interface CommentCardProps {
 export function CommentCard({
   comment,
   state,
+  under,
   failure,
   onEdit,
   onDelete,
@@ -49,8 +63,8 @@ export function CommentCard({
         {comment.late ? <span>after the verdict</span> : null}
         {state === "sending" ? <span>Sending…</span> : null}
       </div>
-      {comment.quoted === "" ? null : (
-        <blockquote className="quoted">{comment.quoted}</blockquote>
+      {comment.quoted === "" || under === true ? null : (
+        <Quote key={comment.quoted} text={comment.quoted} />
       )}
       {comment.html === "" ? (
         <p>{comment.body}</p>
@@ -78,6 +92,58 @@ export function CommentCard({
       ) : null}
       {failure === undefined ? null : <Failed text={failure} />}
     </div>
+  );
+}
+
+/**
+ * The text a comment quotes, cut to three lines. The cut is by height, since a
+ * wrapped line is as long as the box is wide, and it is on an inner element so
+ * that the blockquote's padding stays outside the clamp: a clamp on the
+ * blockquote paints the top of line four in its padding. The button is drawn
+ * only when the clamp hides something, measured while the quote is clamped and
+ * again when the box is resized, since a turned phone rewraps the text. An
+ * opened quote keeps its button, to close it, and is not measured because it
+ * cannot overflow. The expansion is state of the card and is lost when the
+ * card remounts. The caller keys it by the text, so new text is measured
+ * afresh and starts closed.
+ */
+function Quote({ text }: { readonly text: string }) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  useLayoutEffect(() => {
+    const element = inner.current;
+    if (element === null || open) {
+      return undefined;
+    }
+    const measure = (): void => {
+      setOverflows(element.scrollHeight > element.clientHeight);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [open]);
+  return (
+    <blockquote className={open ? "quoted open" : "quoted"}>
+      <div className="text" ref={inner}>
+        {text}
+      </div>
+      {open || overflows ? (
+        <button
+          type="button"
+          className="more"
+          aria-expanded={open}
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          {open ? "Show less" : "Show more"}
+        </button>
+      ) : null}
+    </blockquote>
   );
 }
 
