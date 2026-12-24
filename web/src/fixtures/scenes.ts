@@ -4525,6 +4525,33 @@ export const reviewDoc: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": {
+    "round": 1,
+    "items": [
+      {
+        "comment": {
+          "id": "1",
+          "href": "",
+          "where": "This review",
+          "quoted": "",
+          "body": "The widening section reads as a list of buttons. Say what the reader is trying to do.",
+          "html": "\u003cp\u003eThe widening section reads as a list of buttons. Say what the reader is trying to do.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        },
+        "reply": {
+          "id": "0",
+          "href": "",
+          "where": "",
+          "quoted": "",
+          "body": "The section now opens with the reader's goal.",
+          "html": "\u003cp\u003eThe section now opens with the reader's goal.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        }
+      }
+    ]
+  },
   "earlier": [
     {
       "href": "/reviews/1/rounds/1",
@@ -4741,6 +4768,33 @@ export const reviewDocWhole: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": {
+    "round": 1,
+    "items": [
+      {
+        "comment": {
+          "id": "1",
+          "href": "",
+          "where": "This review",
+          "quoted": "",
+          "body": "The widening section reads as a list of buttons. Say what the reader is trying to do.",
+          "html": "\u003cp\u003eThe widening section reads as a list of buttons. Say what the reader is trying to do.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        },
+        "reply": {
+          "id": "0",
+          "href": "",
+          "where": "",
+          "quoted": "",
+          "body": "The section now opens with the reader's goal.",
+          "html": "\u003cp\u003eThe section now opens with the reader's goal.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        }
+      }
+    ]
+  },
   "earlier": [
     {
       "href": "/reviews/1/rounds/1",
@@ -4976,6 +5030,7 @@ export const reviewDocRound1: Review = {
       "editable": false
     }
   ],
+  "answered": null,
   "earlier": null,
   "closed": "Closed 6 hours ago. Round 2 is the current one.",
   "all_files": "/reviews/1/rounds/1/files/",
@@ -5918,6 +5973,7 @@ export const reviewCode: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/2/files/",
@@ -6099,6 +6155,7 @@ export const reviewApproved: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/3/files/",
@@ -6199,6 +6256,7 @@ export const reviewDeferred: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/4/files/",
@@ -6275,6 +6333,7 @@ export const reviewHeld: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/5/files/",
@@ -6511,6 +6570,7 @@ export const reviewListed: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/6/files/",
@@ -6622,6 +6682,7 @@ export const reviewFresh: Review = {
   "fresh": true,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/10/files/",
@@ -6744,6 +6805,7 @@ export const reviewUnmeasurable: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/9/files/",
@@ -6885,6 +6947,7 @@ export const reviewAbandoned: Review = {
     }
   ],
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/7/files/",
@@ -7082,6 +7145,7 @@ export const reviewMarkdown: Review = {
       "editable": false
     }
   ],
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/11/files/",
@@ -7310,6 +7374,7 @@ export const reviewCards: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/4/files/",
@@ -7546,6 +7611,7 @@ export const reviewEarlier: Review = {
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "Closed 40 minutes ago. Round 2 is the current one.",
   "all_files": "/reviews/1/rounds/1/files/",
@@ -7553,5 +7619,352 @@ export const reviewEarlier: Review = {
   "stream": "/events?review=1",
   "stamp": "8772333d52f7e57b",
   "place": "1:1:",
+  "unmeasurable": ""
+};
+
+export const reviewAnswered: Review = {
+  "title": "Limits and the notes on them",
+  "back": "/",
+  "back_label": "Queue",
+  "waiting_count": 8,
+  "id": "12",
+  "round": 2,
+  "review_title": "Limits and the notes on them",
+  "project": "harbor",
+  "project_href": "/projects/1",
+  "agent": "feat/answers",
+  "abandoned": false,
+  "waiting": "5h",
+  "decided": {
+    "approved": true,
+    "pill": "Approved 4h ago",
+    "sentence": "The verdict went out 4 hours ago.",
+    "note": "\u003cp\u003eGood.\u003c/p\u003e\n"
+  },
+  "note": "\u003cp\u003eThe limit is five, the notes say what it counts, and a test covers it.\u003c/p\u003e\n",
+  "files": "2 files",
+  "added": "2",
+  "removed": "2",
+  "against": {
+    "previous": "Since round 1",
+    "base": false
+  },
+  "cards": [
+    {
+      "path": "internal/answers/limits.go",
+      "id": "file-3600a6e0b706",
+      "added": "1",
+      "removed": "1",
+      "unmeasured": false,
+      "whole": "/reviews/12/files/internal/answers/limits.go",
+      "raw_diff": "",
+      "held": "",
+      "held_hint": "",
+      "deferred": false,
+      "body_href": "/api/reviews/12/rounds/2/cards/internal/answers/limits.go",
+      "skeleton_hunks": 1,
+      "skeleton_lines": 6,
+      "body": {
+        "kind": "rows",
+        "mode": "",
+        "rendered": null,
+        "passages": null,
+        "rows": [
+          {
+            "kind": "hunk",
+            "header": "@@ -1,5 +1,5 @@",
+            "number": 0,
+            "sign": "",
+            "tokens": null,
+            "no_newline": false
+          },
+          {
+            "kind": "context",
+            "header": "",
+            "number": 1,
+            "sign": "",
+            "tokens": [
+              {
+                "text": "package",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": " answers",
+                "role": "plain",
+                "mark": false
+              }
+            ],
+            "no_newline": false
+          },
+          {
+            "kind": "context",
+            "header": "",
+            "number": 2,
+            "sign": "",
+            "tokens": null,
+            "no_newline": false
+          },
+          {
+            "kind": "del",
+            "header": "",
+            "number": 3,
+            "sign": "−",
+            "tokens": [
+              {
+                "text": "const",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": " limit = ",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "3",
+                "role": "number",
+                "mark": true
+              }
+            ],
+            "no_newline": false
+          },
+          {
+            "kind": "add",
+            "header": "",
+            "number": 3,
+            "sign": "+",
+            "tokens": [
+              {
+                "text": "const",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": " limit = ",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "5",
+                "role": "number",
+                "mark": true
+              }
+            ],
+            "no_newline": false
+          },
+          {
+            "kind": "context",
+            "header": "",
+            "number": 4,
+            "sign": "",
+            "tokens": null,
+            "no_newline": false
+          },
+          {
+            "kind": "context",
+            "header": "",
+            "number": 5,
+            "sign": "",
+            "tokens": [
+              {
+                "text": "const",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": " wait = ",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "10",
+                "role": "number",
+                "mark": false
+              }
+            ],
+            "no_newline": false
+          }
+        ],
+        "threads": null,
+        "list_id": "comments-3600a6e0b706",
+        "comments": null,
+        "slot": "slot-3600a6e0b706"
+      }
+    },
+    {
+      "path": "internal/answers/limits.md",
+      "id": "file-9a133d9cdb97",
+      "added": "1",
+      "removed": "1",
+      "unmeasured": false,
+      "whole": "/reviews/12/files/internal/answers/limits.md",
+      "raw_diff": "/reviews/12/files/internal/answers/limits.md?view=source",
+      "held": "",
+      "held_hint": "",
+      "deferred": false,
+      "body_href": "/api/reviews/12/rounds/2/cards/internal/answers/limits.md",
+      "skeleton_hunks": 0,
+      "skeleton_lines": 0,
+      "body": {
+        "kind": "document",
+        "mode": "",
+        "rendered": null,
+        "passages": [
+          {
+            "passage": {
+              "html": "\u003ch1\u003eAnswers\u003c/h1\u003e",
+              "first": 1,
+              "last": 1,
+              "changed": false,
+              "thread": null
+            },
+            "fold": null
+          },
+          {
+            "passage": {
+              "html": "\u003ch2\u003eLimits\u003c/h2\u003e",
+              "first": 3,
+              "last": 3,
+              "changed": false,
+              "thread": null
+            },
+            "fold": null
+          },
+          {
+            "passage": {
+              "html": "\u003cp\u003eThe limit is \u003cdel\u003ethree\u003c/del\u003e\u003cins\u003efive, and a retry waits ten seconds\u003c/ins\u003e.\u003c/p\u003e",
+              "first": 5,
+              "last": 5,
+              "changed": true,
+              "thread": null
+            },
+            "fold": null
+          }
+        ],
+        "rows": null,
+        "threads": null,
+        "list_id": "comments-9a133d9cdb97",
+        "comments": null,
+        "slot": "slot-9a133d9cdb97"
+      }
+    }
+  ],
+  "listed": false,
+  "fresh": false,
+  "comments": null,
+  "replies": null,
+  "answered": {
+    "round": 1,
+    "items": [
+      {
+        "comment": {
+          "id": "18",
+          "href": "",
+          "where": "internal/answers/limits.go",
+          "quoted": "",
+          "body": "Name the wait's unit, see [the notes](limits.md).",
+          "html": "\u003cp\u003eName the wait's unit, see \u003ca href=\"/reviews/12/rounds/1/files/internal/answers/limits.md\"\u003ethe notes\u003c/a\u003e.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        },
+        "reply": {
+          "id": "0",
+          "href": "",
+          "where": "",
+          "quoted": "",
+          "body": "The wait is in seconds, and the constant says so in its name.",
+          "html": "\u003cp\u003eThe wait is in seconds, and the constant says so in its name.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        }
+      },
+      {
+        "comment": {
+          "id": "16",
+          "href": "",
+          "where": "internal/answers/limits.go:3",
+          "quoted": "const limit = 3",
+          "body": "Three is low for a cold connection. Why not five?",
+          "html": "\u003cp\u003eThree is low for a cold connection. Why not five?\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        },
+        "reply": {
+          "id": "0",
+          "href": "",
+          "where": "",
+          "quoted": "",
+          "body": "The limit is **five** now. Three failed on a cold connection in the logs.",
+          "html": "\u003cp\u003eThe limit is \u003cstrong\u003efive\u003c/strong\u003e now. Three failed on a cold connection in the logs.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        }
+      },
+      {
+        "comment": {
+          "id": "17",
+          "href": "",
+          "where": "internal/answers/limits.md:5",
+          "quoted": "The limit is three.",
+          "body": "Say what the limit counts.",
+          "html": "\u003cp\u003eSay what the limit counts.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        },
+        "reply": {
+          "id": "0",
+          "href": "",
+          "where": "",
+          "quoted": "",
+          "body": "The note says the limit counts attempts, and it links the [code](limits.go).",
+          "html": "\u003cp\u003eThe note says the limit counts attempts, and it links the \u003ca href=\"/reviews/12/files/internal/answers/limits.go\"\u003ecode\u003c/a\u003e.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        }
+      },
+      {
+        "comment": {
+          "id": "19",
+          "href": "",
+          "where": "This review",
+          "quoted": "",
+          "body": "Add a test for the new limit.",
+          "html": "\u003cp\u003eAdd a test for the new limit.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        },
+        "reply": {
+          "id": "0",
+          "href": "",
+          "where": "",
+          "quoted": "",
+          "body": "Added `TestLimit`, which fails at three attempts.",
+          "html": "\u003cp\u003eAdded \u003ccode\u003eTestLimit\u003c/code\u003e, which fails at three attempts.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        }
+      }
+    ]
+  },
+  "earlier": [
+    {
+      "href": "/reviews/12/rounds/1",
+      "label": "Round 1 · changes requested",
+      "age": "7h ago"
+    }
+  ],
+  "closed": "",
+  "all_files": "/reviews/12/files/",
+  "acting": {
+    "state": "late",
+    "against": "",
+    "list_id": "comments-review",
+    "comments": null,
+    "bar": null
+  },
+  "stream": "/events?review=12",
+  "stamp": "f4faf754b7f0d22b",
+  "place": "12:2:",
   "unmeasurable": ""
 };

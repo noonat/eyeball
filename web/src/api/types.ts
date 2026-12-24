@@ -43,6 +43,38 @@ export interface Against {
 }
 
 /**
+ * Answered is the section of a round that shows the answers to the round
+ * before it. It is part of the round's view, so it is sent whatever the cards
+ * hold.
+ */
+export interface Answered {
+  /**
+   * Round is the earlier round's number.
+   */
+  round: number;
+  /**
+   * Items are the answered comments, in the order the earlier round lists
+   * its comments.
+   */
+  items: AnsweredItem[] | null;
+}
+
+/**
+ * AnsweredItem is one comment of the earlier round with the agent's reply.
+ */
+export interface AnsweredItem {
+  /**
+   * Comment is the reviewer's comment. It has no Href and is not Editable,
+   * since its round is released.
+   */
+  comment: Comment;
+  /**
+   * Reply is the agent's answer, which holds only Body and HTML.
+   */
+  reply: Comment;
+}
+
+/**
  * Bar is the decision bar on an open current round.
  */
 export interface Bar {
@@ -901,6 +933,11 @@ export interface Review {
    * Replies are the comments the agent has answered, each with its answer.
    */
   replies: Comment[] | null;
+  /**
+   * Answered is the previous round's comments the agent replied to, each with
+   * its reply, and is null on a first round and where none was answered.
+   */
+  answered: Answered | null;
   /**
    * Earlier lists the rounds before this one, on the current round only.
    */
