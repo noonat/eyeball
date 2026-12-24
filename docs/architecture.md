@@ -454,12 +454,12 @@ pins the current answer, so a version bump that changes it is noticed.
 **A document is compared passage by passage.** Each passage is keyed by a hash
 of its rendering, and the two lists of keys are compared as lines, so a passage
 rewrapped without a word changed is not a change. A passage is a top-level
-block, or one item of a top-level list. goldmark renders a list item on its own
-as the same `<li>` it writes inside its list, and keeps an ordered list's first
-number. Measured with goldmark 1.8.6 on 2026-10-23. An ordered item's key leaves
-out its number, so an item added near the top of a list marks only itself. The
-list element stays in the key, so bullets turned to numbers still mark every
-item.
+block, one item of a top-level list, or the header or one row of a top-level
+table. goldmark renders a list item on its own as the same `<li>` it writes
+inside its list, and keeps an ordered list's first number. Measured with
+goldmark 1.8.6 on 2026-10-23. An ordered item's key leaves out its number, so an
+item added near the top of a list marks only itself. The list element stays in
+the key, so bullets turned to numbers still mark every item.
 
 **Each list item is written as a list of its own.** A passage is a `.blk`
 element carrying its source lines, which the composer finds a tapped passage by,
@@ -468,6 +468,37 @@ so an item is written as a one-item `<ul>`, or `<ol start>` with its own number,
 inside its own `.blk`, and the stylesheet spaces consecutive one-item lists as
 one list. The alternative, the `.blk` and its source lines on the `<li>` itself,
 leaves comments with nowhere valid to go between two items.
+
+**Each row of a table, and its header, is a passage, written as a one-row
+table.** Rendered alone, goldmark's header ends with the open tag of a `<tbody>`
+that the first row would have filled, and the last row ends with its close tag,
+so each is trimmed only where present, since a header-only table has no
+`<tbody>`. A row's table is the header's `<thead>` or a `<tbody>` of one `<tr>`.
+A row's key is its own rendering, which includes each cell's `align`, since
+goldmark writes it on every cell and a change to alignment is otherwise a change
+with no word and no sign. The cost is a rule beside every row when a column's
+alignment changes. A column added or removed rewrites every row, each with its
+old cells struck above it. A table-level rewrite was rejected, since it would
+need the cut to depend on both sides, and a column change in a long table is
+rare. A table inside a list item or a block quote stays whole, as a nested list
+does.
+
+**A row's columns line up through a `colgroup` every row of its table shares.**
+A browser sizes each table by its own cells, so four one-row tables put their
+second column at four different places. Each row's table carries a `colgroup` of
+percentages and is laid out with `table-layout: fixed` at the full width. The
+widths come from the longest cell text in each column of the whole table, kept
+between 4 and 40 characters, so every row of one table has the same `colgroup`.
+It is written after word marking and is no part of a row's key, since a new
+longest cell would otherwise mark every row. The tradeoff is that a table no
+longer scrolls sideways: a wide table wraps its cells, with long words broken
+anywhere. A grid with subgrid on the document was rejected, since a comment and
+a fold sit between passages as siblings, and aligning columns with script was
+rejected because it runs after paint. A shown row brings its table's header into
+a folded document, as a shown passage brings its heading, so a row is never
+shown without its column names. A comment on a row anchors to the row's line,
+and quotes that line alone. A removed row is struck text with no line, and takes
+no comment.
 
 **Changed words are found in the rendered HTML, not in the markdown.** Both
 passages are rendered, cut into tags and text, and only the text is compared,
@@ -490,9 +521,9 @@ measured:
   a lone space cut "gives up" against "records the failure on the job" into two
   pairs of marks.
 - Words are marked only where the two passages have the same block tags in the
-  same order, such as the same rows and cells of a table. Removed text is
-  written where it was removed, and in a table that lost a cell that point is
-  between two cells, where text is not valid.
+  same order, such as the same cells of a table's row. Removed text is written
+  where it was removed, and in a table that lost a cell that point is between
+  two cells, where text is not valid.
 - A task item's box is a token, `[ ]` or `[x]`. It renders as an `<input>` tag
   and no text, so ticking a box changed no word and marked nothing. The new box
   is wrapped in `<ins>`, and the box it replaced is not written, since struck
@@ -1067,9 +1098,10 @@ rebuilt for utilities.
 
 **The tearouts are Storybook stories of these components.** Every state a screen
 has is a story on fixture data, and the fixtures are views the Go server
-produced from `tool/seed`, so a story shows what the API really sends. How they
-are judged on the phone is in [docs/design/README.md](design/README.md).
-Storybook, and the Node it needs, are development dependencies only.
+produced from `tool/fixtures`, which reads the world it builds and not
+`tool/seed`, so a story shows what the API really sends. How they are judged on
+the phone is in [docs/design/README.md](design/README.md). Storybook, and the
+Node it needs, are development dependencies only.
 
 ### Client state
 
