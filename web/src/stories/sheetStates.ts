@@ -107,6 +107,8 @@ export const reviewCommentStates: readonly ScreenState[] = [
     caption: "a composer on a decided round",
   },
   { id: "review-states--editing-a-comment", caption: "a comment being edited" },
+  { id: "review-states--review-box-typed", caption: "the review box typed in" },
+  { id: "review-states--review-box-empty", caption: "the review box empty" },
   { id: "review-states--sending", caption: "a comment sending" },
   { id: "review-states--unsent", caption: "a comment not saved" },
   { id: "review-states--composer-failed", caption: "a comment refused" },

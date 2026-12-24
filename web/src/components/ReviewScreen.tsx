@@ -57,6 +57,15 @@ export function ReviewScreen({
   const cards = review.cards ?? [];
   const fresh = review.fresh ? cards[0] : undefined;
   const reviewAt: ComposerAt = { level: "review" };
+  // The bar steps aside while a comment is written, for the screen's height
+  // with the keyboard up. Any open composer or edit form counts, empty or not,
+  // and so does text in the review's own box, which is always open. The
+  // verdict is held back while any of them holds text, so the hidden bar
+  // removes nothing the reader could use.
+  const writing =
+    state.composer !== undefined ||
+    (state.editing?.length ?? 0) > 0 ||
+    (state.reviewText ?? "").trim() !== "";
   return (
     <ReviewUiContext.Provider value={state}>
       <Screen
@@ -67,7 +76,7 @@ export function ReviewScreen({
         {...notices}
         acting={acting?.state}
         footer={
-          acting?.bar == null ? null : (
+          acting?.bar == null || writing ? null : (
             <DecisionBar
               count={acting.bar.count}
               onDecide={onDecide}

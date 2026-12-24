@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import type { Comment, Review } from "../api/types";
+import type { Comment } from "../api/types";
 import { pick } from "./must";
 import { ReviewScreen } from "../components/ReviewScreen";
 import { ScreenLoading } from "../components/ScreenLoading";
@@ -119,12 +119,13 @@ export const Unsent: Story = {
 /** A composer open under a line, which has no comment yet. */
 export const ComposerOnLine: Story = {
   args: {
-    review: withoutBar(reviewCode),
+    review: reviewCode,
     ui: {
       composer: { level: "line", path: "internal/upload/worker.go", line: 12 },
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     const row = canvasElement.querySelector("tr.thread .composer");
     await expect(row).not.toBeNull();
     await expect(
@@ -136,7 +137,7 @@ export const ComposerOnLine: Story = {
 /** A composer open on a removed line, which comments on the file and quotes it. */
 export const ComposerOnRemovedLine: Story = {
   args: {
-    review: withoutBar(reviewCode),
+    review: reviewCode,
     ui: {
       composer: {
         level: "file",
@@ -146,6 +147,7 @@ export const ComposerOnRemovedLine: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     await expect(
       canvasElement.querySelector("tr.thread .composer .anchor"),
     ).toHaveTextContent("internal/upload/worker.go, removed line 3");
@@ -155,7 +157,7 @@ export const ComposerOnRemovedLine: Story = {
 /** A composer open on a passage that has no comment yet. */
 export const ComposerOnPassage: Story = {
   args: {
-    review: withoutBar(reviewDoc),
+    review: reviewDoc,
     ui: {
       composer: {
         level: "passage",
@@ -166,6 +168,7 @@ export const ComposerOnPassage: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     await expect(
       canvasElement.querySelector(".prose .composer .anchor"),
     ).toHaveTextContent("docs/product.md:9–9");
@@ -175,12 +178,13 @@ export const ComposerOnPassage: Story = {
 /** A composer open in a file's own slot, under its comments. */
 export const ComposerOnFile: Story = {
   args: {
-    review: withoutBar(reviewCode),
+    review: reviewCode,
     ui: {
       composer: { level: "file", path: "internal/upload/backoff.go" },
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     await expect(
       canvasElement.querySelector(".filecomposer .composer"),
     ).not.toBeNull();
@@ -204,24 +208,30 @@ export const ComposerOnDecidedRound: Story = {
   },
 };
 
-/**
- * The review as it draws once the bar steps aside: a round with a composer or
- * an edit form open. The bar is the one part of the page that changes, and the
- * real screen hides it by the same rule in Iteration 5.
- */
-function withoutBar(review: Review): Review {
-  return review.acting === null
-    ? review
-    : { ...review, acting: { ...review.acting, bar: null } };
-}
+/** Text in the review's own box, which is always open, steps the bar aside. */
+export const ReviewBoxTyped: Story = {
+  args: { review: reviewCode, ui: { reviewText: "Half a thought" } },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
+  },
+};
+
+/** The review's own box with nothing in it is not a comment being written. */
+export const ReviewBoxEmpty: Story = {
+  args: { review: reviewCode, ui: { reviewText: "" } },
+  play: async ({ canvasElement }) => {
+    await expect(pick(canvasElement, ".decide")).toBeVisible();
+  },
+};
 
 /** A comment shown as the field it is edited in. */
 export const EditingAComment: Story = {
   args: {
-    review: withoutBar(reviewCode),
+    review: reviewCode,
     ui: { editing: ["5"] },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     await expect(
       canvasElement.querySelector(
         "tr.thread form.composer #comment-5, tr.thread form#comment-5",
@@ -236,7 +246,7 @@ export const EditingAComment: Story = {
  */
 export const ComposerFailed: Story = {
   args: {
-    review: withoutBar(reviewCode),
+    review: reviewCode,
     ui: {
       composer: { level: "line", path: "internal/upload/worker.go", line: 12 },
       composerText: "   ",
@@ -244,6 +254,7 @@ export const ComposerFailed: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     const composer = pick(canvasElement, "tr.thread .composer");
     await expect(within(composer).getByRole("alert")).toHaveTextContent(
       "A comment needs some text.",
@@ -255,7 +266,7 @@ export const ComposerFailed: Story = {
 /** A save that reached no server says so in the edit form, which keeps its text. */
 export const EditFailed: Story = {
   args: {
-    review: withoutBar(reviewCode),
+    review: reviewCode,
     ui: {
       editing: ["5"],
       editText: { "5": "A sharper note." },
@@ -263,6 +274,7 @@ export const EditFailed: Story = {
     },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
     const form = pick(canvasElement, "form#comment-5");
     await expect(within(form).getByRole("alert")).toHaveTextContent(
       "Cannot reach Eyeball.",
@@ -274,7 +286,7 @@ export const EditFailed: Story = {
 /** A delete that got no answer in time says so after the comment's actions. */
 export const CommentActionsFailed: Story = {
   args: {
-    review: withoutBar(reviewCode),
+    review: reviewCode,
     ui: {
       failures: {
         "comment:5":

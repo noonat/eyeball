@@ -1,4 +1,9 @@
-import { clearBrought, editOpenedFor, type Tapped } from "./editOpened";
+import {
+  clearBrought,
+  editOpenedFor,
+  pruneEdits,
+  type Tapped,
+} from "./editOpened";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -521,6 +526,7 @@ export function useReview(
   const offline = stream.connection.offline;
   // What holds a verdict back: text not stored, a comment that did not save, or
   // no way to reach the daemon.
+  // Typed text also takes the bar away, so `unsaved` is a second guard behind it.
   const blocked = unsaved || unsent > 0 || offline;
   // What holds a refetch back, and the screen's change to what it fetched: all
   // of that.
@@ -622,6 +628,19 @@ export function useReview(
   // nothing holds it.
   if (latest !== shown && !holding && !deciding) {
     setShown(latest);
+    // A newer round may have no place for a form left open, and only text holds
+    // the round back, so any form open now is empty. It is dropped, or the
+    // decision bar, which steps aside for a form, would stay hidden with none
+    // on screen. An edit form also goes when its comment was deleted from
+    // another client, in the same round.
+    if (latest.round !== shown.round) {
+      setComposer(undefined);
+      setComposerLevel(undefined);
+      setComposerTyped("");
+    }
+    setEdits((all) =>
+      pruneEdits(all, (id) => findComment(latest, id) !== undefined),
+    );
   }
 
   // A round that moved makes the bodies held stale: after a verdict given

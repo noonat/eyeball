@@ -105,10 +105,11 @@ func TestServer_Surface_browserActing(t *testing.T) {
 	b.eval(g, line2+`.click()`)
 	b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
 	b.typeInto(g, "tr.thread form.composer textarea", "Never mind")
-	b.waitFor(g, `!!document.getElementById("unsaved")`)
+	b.waitFor(g, `!document.querySelector("#bar")`)
 	b.eval(g, `document.querySelector("tr.thread form.composer .btn.ghost").click()`)
 	b.waitFor(g, `document.querySelectorAll("tr.thread").length === 0`)
 	g.Expect(b.eval(g, `document.querySelectorAll("tr.sel").length`)).To(BeEquivalentTo(0))
+	b.waitFor(g, `!!document.querySelector("#bar")`)
 	g.Expect(b.eval(g, `document.getElementById("unsaved")`)).To(BeNil())
 
 	// The chips move the same text to the file without a request, and the
@@ -136,11 +137,11 @@ func TestServer_Surface_browserActing(t *testing.T) {
 	b.waitFor(g, `document.querySelectorAll("#comments-review .comment").length === 1`)
 	g.Expect(b.eval(g, `document.querySelector(".page > form.composer textarea").value`)).To(Equal(""))
 
-	// Text still being written is said in the bar.
+	// Text still being written takes the bar away, and clearing it brings it back.
 	b.typeInto(g, ".page > form.composer textarea", "Half a thought")
-	b.waitFor(g, `!!document.getElementById("unsaved")`)
+	b.waitFor(g, `!document.querySelector("#bar")`)
 	b.typeInto(g, ".page > form.composer textarea", "")
-	b.waitFor(g, `!document.getElementById("unsaved")`)
+	b.waitFor(g, `!!document.querySelector("#bar")`)
 }
 
 // A verdict on the app's page: text still being written holds it back, a comment
@@ -179,19 +180,20 @@ func TestServer_Surface_browserActingVerdict(t *testing.T) {
 		g.Expect(err).To(MatchError(store.ErrNotFound), why)
 	}
 
-	// Text still being written holds the verdict back.
+	// Text still being written takes the bar away, so there is no verdict to
+	// send.
 	b.typeInto(g, ".page > form.composer textarea", "Half a thought")
-	b.waitFor(g, `!!document.getElementById("unsaved")`)
-	g.Expect(b.eval(g, approve+`.getAttribute("aria-disabled")`)).To(Equal("true"))
-	b.eval(g, approve+`.click()`)
+	b.waitFor(g, `!document.querySelector("#bar")`)
 	waitNoVerdict("a verdict went out while a comment was being written")
 	g.Expect(b.eval(g, `location.pathname`)).To(Equal("/reviews/" + itoa(id)))
 
 	// A comment on its way holds it back as well, since its text was in the form
-	// until the answer came.
+	// until the answer came. The form is empty again, so the bar is back with
+	// its notice.
 	hold.Store(true)
 	b.eval(g, `document.querySelector(".page > form.composer button[type=submit]").click()`)
 	b.waitFor(g, `!!document.querySelector("#comments-review .comment[data-sending]")`)
+	b.waitFor(g, `!!document.querySelector("#bar")`)
 	g.Expect(b.eval(g, `document.querySelector(".page > form.composer textarea").value`)).To(Equal(""))
 	g.Expect(b.eval(g, `!!document.getElementById("unsaved")`)).To(BeTrue(), "a comment on its way was not counted")
 	b.eval(g, approve+`.click()`)
@@ -726,7 +728,8 @@ func TestServer_Surface_browserBodiesFocus(t *testing.T) {
 	time.Sleep(1500 * time.Millisecond)
 	g.Expect(reads()).To(Equal(before), "a focus read the body outside the hold")
 	g.Expect(b.eval(g, acts)).To(BeEquivalentTo(1), "the comment took the decided state under a bar")
-	g.Expect(b.eval(g, `!!document.querySelector("#bar")`)).To(BeTrue())
+	g.Expect(b.eval(g, `!!document.querySelector("#bar")`)).To(BeFalse(), "the bar was drawn beside the text being written")
+	g.Expect(b.eval(g, `document.querySelector(".page").dataset.acting`)).To(Equal("open"))
 }
 
 // A comment written on a body the app fetched is kept with it, and a round that
@@ -1157,7 +1160,7 @@ func TestServer_Surface_browserDrafts(t *testing.T) {
 	g.Expect(b.eval(g, `document.querySelector("tr.thread form.composer textarea").value`)).To(Equal("About line two"))
 	g.Expect(b.eval(g, `document.querySelector("tr.thread").previousElementSibling.dataset.line`)).To(Equal("2"))
 	g.Expect(b.eval(g, `document.querySelector("#comments-review form.composer textarea").value`)).To(Equal("Existing, edited."))
-	g.Expect(b.eval(g, `!!document.getElementById("unsaved")`)).To(BeTrue(), "text kept is text not yet stored")
+	g.Expect(b.eval(g, `!!document.querySelector("#bar")`)).To(BeFalse(), "text kept is text being written, so the bar is away")
 
 	// A draft clears once its text is stored.
 	b.eval(g, `document.querySelector(".page > form.composer button[type=submit]").click()`)
@@ -2465,7 +2468,7 @@ func TestServer_Surface_browserStream(t *testing.T) {
 	b.typeInto(g, ".page > form.composer textarea", "Half written")
 	f.decide(g, t, other, store.VerdictApprove, "")
 	time.Sleep(500 * time.Millisecond)
-	g.Expect(b.eval(g, bar)).To(BeTrue(), "the bar went with text in the review's box")
+	g.Expect(b.eval(g, `document.querySelector(".page").dataset.acting`)).To(Equal("open"), "the round changed under text in the review's box")
 	g.Expect(b.eval(g, `document.querySelector(".page > form.composer textarea").value`)).To(Equal("Half written"))
 	b.typeInto(g, ".page > form.composer textarea", "")
 	b.waitFor(g, `!document.querySelector("#bar")`)
@@ -2482,7 +2485,7 @@ func TestServer_Surface_browserStream(t *testing.T) {
 	g.Expect(b.eval(g, `document.querySelector("tr.thread form.composer textarea").value`)).To(Equal("About line two"))
 	g.Expect(b.eval(g, `document.querySelector("tr.thread form.composer").textContent.includes("Sends immediately")`)).To(BeFalse(), "the composer turned late under the reader")
 	time.Sleep(300 * time.Millisecond)
-	g.Expect(b.eval(g, bar)).To(BeTrue(), "the bar went while the composer held text")
+	g.Expect(b.eval(g, `document.querySelector(".page").dataset.acting`)).To(Equal("open"), "the round changed while the composer held text")
 	// Sent, the comment is stored as the late one it is, and the round changes
 	// once nothing is held.
 	b.eval(g, `document.querySelector("tr.thread form.composer button[type=submit]").click()`)

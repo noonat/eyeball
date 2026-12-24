@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -17,25 +18,107 @@ import (
 	"github.com/noonat/eyeball/internal/store"
 )
 
-// phone sizes the page as the owner's phone does.
-func (b *browser) phone(g *WithT) {
-	g.THelper()
-	b.call(g, "Emulation.setDeviceMetricsOverride", map[string]any{
-		"width": 390, "height": 800, "deviceScaleFactor": 2, "mobile": true,
-	})
-}
+// form, the bar must not stay hidden for a form that is no longer drawn.
+func TestServer_Surface_browserBarReturnsWhenTheFormIsGone(t *testing.T) {
+	cases := []string{"an empty composer", "an empty edit form"}
+	for _, name := range cases {
+		t.Run(name, func(t *testing.T) {
+			g := NewWithT(t)
+			f := newFixture(g, t)
+			repo := gitRepo(g, filepath.Join(t.TempDir(), "harbor"))
+			me := api.Caller{Dir: repo}
+			write(g, repo, "b.txt", "gone\nsoon\n")
+			id := f.request(g, t, api.RequestBody{Caller: me, Paths: []string{"a.txt", "b.txt"}, Note: "first"}).Review.ID
+			round := f.latestRound(g, t, id)
+			existing := f.addComment(g, t, store.NewComment{RoundID: round, Level: store.LevelLine, Path: "a.txt", StartLine: 2, EndLine: 2, Quoted: "two", Body: "Why two?"})
+			srv := httptest.NewServer(f.s.LoopbackSurface(browserToken))
+			t.Cleanup(srv.Close)
+			b := openBrowser(g, t)
+			b.phone(g)
+			b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
+			b.waitFor(g, `!!document.querySelector("#root #bar")`)
+			if name == "an empty composer" {
+				b.eval(g, `document.querySelector("details.file[data-path='b.txt'] tr[data-line='1']").click(), true`)
+				b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
+			} else {
+				b.eval(g, `document.querySelector("#comment-`+itoa(existing.ID)+` .acts a").click(), true`)
+				b.waitFor(g, `!!document.querySelector("#comment-`+itoa(existing.ID)+` textarea")`)
+				// The form holds the comment's own text, so it is emptied.
+				b.typeInto(g, "#comment-"+itoa(existing.ID)+" textarea", "")
+			}
+			b.waitFor(g, `!document.querySelector("#bar")`)
 
-// longBody is a comment of many paragraphs, which makes its card much taller
-// than the edit form that replaces it.
-func longBody(n int) string {
-	var parts []string
-	for i := range n {
-		parts = append(parts, fmt.Sprintf("Paragraph %d of a long comment that says something at length.", i+1))
+			// The verdict goes out elsewhere, and the agent asks for a round in
+			// which b.txt, the file the composer was on, is gone.
+			f.decide(g, t, id, store.VerdictChanges, "")
+			g.Expect(os.Remove(filepath.Join(repo, "b.txt"))).To(Succeed())
+			f.request(g, t, api.RequestBody{Caller: me, Review: id, Note: "second"})
+			b.waitFor(g, `document.querySelector(".page")?.dataset.acting === "open" && !!document.querySelector(".brief")`)
+			time.Sleep(700 * time.Millisecond)
+			g.Expect(b.eval(g, `!!document.querySelector("#bar")`)).To(BeTrue(), "the bar stayed hidden with no form on screen")
+		})
 	}
-	return strings.Join(parts, "\n\n")
 }
 
-// A form the tap opened is brought into view once. A round fetched again,
+// text in it or not, and comes back when it closes by Cancel or by sending.
+func TestServer_Surface_browserBarStepsAside(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	id := actingReview(g, t, f)
+	existing := f.addComment(g, t, store.NewComment{RoundID: f.latestRound(g, t, id), Level: store.LevelReview, Body: "Existing."})
+	srv := httptest.NewServer(f.s.LoopbackSurface(browserToken))
+	t.Cleanup(srv.Close)
+	b := openBrowser(g, t)
+	b.phone(g)
+	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
+	b.waitFor(g, `!!document.querySelector("#root #bar")`)
+	bar := `!!document.querySelector("#bar")`
+	steps := func(what string) {
+		g.THelper()
+		b.waitFor(g, `!document.querySelector("#bar")`)
+		g.Expect(b.eval(g, bar)).To(BeFalse(), what)
+	}
+	returns := func(what string) {
+		g.THelper()
+		b.waitFor(g, bar)
+		g.Expect(b.eval(g, bar)).To(BeTrue(), what)
+	}
+
+	// An anchored composer, empty: the bar is gone, and Cancel brings it back.
+	b.eval(g, `document.querySelector("details.file tr[data-line='2']").click(), true`)
+	b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
+	steps("an empty composer left the bar")
+	b.eval(g, `document.querySelector("tr.thread form.composer .btn.ghost").click(), true`)
+	returns("Cancel did not bring the bar back")
+
+	// The same composer, sent: the bar is back once the comment is stored.
+	b.eval(g, `document.querySelector("details.file tr[data-line='2']").click(), true`)
+	b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
+	b.typeInto(g, "tr.thread form.composer textarea", "Why two?")
+	steps("a composer with text left the bar")
+	b.eval(g, `document.querySelector("tr.thread form.composer button[type=submit]").click(), true`)
+	returns("sending did not bring the bar back")
+
+	// An edit form, empty of changes: gone, and back on Cancel.
+	b.eval(g, `document.querySelector("#comment-`+itoa(existing.ID)+` .acts a").click(), true`)
+	steps("an edit form left the bar")
+	b.eval(g, `document.querySelector("#comment-`+itoa(existing.ID)+` .btn.ghost").click(), true`)
+	returns("Cancel on an edit did not bring the bar back")
+
+	// An edit saved.
+	b.eval(g, `document.querySelector("#comment-`+itoa(existing.ID)+` .acts a").click(), true`)
+	steps("an edit form left the bar")
+	b.typeInto(g, "#comment-"+itoa(existing.ID)+" textarea", "Edited.")
+	b.eval(g, `document.querySelector("#comment-`+itoa(existing.ID)+` button[type=submit]").click(), true`)
+	returns("saving did not bring the bar back")
+
+	// Text in the review's own box, which is always open, and its sending.
+	b.typeInto(g, ".page > form.composer textarea", "About the whole review.")
+	steps("text in the review's box left the bar")
+	b.eval(g, `document.querySelector(".page > form.composer button[type=submit]").click(), true`)
+	returns("sending the review's box did not bring the bar back")
+}
+
 // with the form open or after it closed, scrolls nothing and moves no focus.
 func TestServer_Surface_browserEditBringsOnce(t *testing.T) {
 	g := NewWithT(t)
@@ -82,7 +165,6 @@ func TestServer_Surface_browserEditBringsOnce(t *testing.T) {
 	g.Expect(b.eval(g, `!!document.querySelector("`+sel+` textarea")`)).To(BeFalse())
 }
 
-// Tapping Edit on a comment keeps the comment on screen. The edit form is
 // shorter than the card it replaces.
 func TestServer_Surface_browserEditKeepsComment(t *testing.T) {
 	g := NewWithT(t)
@@ -129,7 +211,7 @@ func TestServer_Surface_browserEditKeepsComment(t *testing.T) {
 	}
 	for _, c := range cases {
 		sel := fmt.Sprintf("#comment-%d", c.comment.ID)
-		measure := `(() => { const e = document.querySelector("` + sel + `"); const bar = document.querySelector("#bar"); const r = e.getBoundingClientRect(); return JSON.stringify({y: Math.round(scrollY), top: Math.round(r.top), bottom: Math.round(r.bottom), bar: Math.round(bar.getBoundingClientRect().height), docH: document.documentElement.scrollHeight}); })()`
+		measure := `(() => { const e = document.querySelector("` + sel + `"); const r = e.getBoundingClientRect(); return JSON.stringify({y: Math.round(scrollY), top: Math.round(r.top), bottom: Math.round(r.bottom), docH: document.documentElement.scrollHeight}); })()`
 		b.eval(g, fmt.Sprintf(`window.scrollTo(0, scrollY + document.querySelector("%s .acts a").getBoundingClientRect().top - %d), true`, sel, c.at))
 		time.Sleep(300 * time.Millisecond)
 		before := b.eval(g, measure)
@@ -138,13 +220,14 @@ func TestServer_Surface_browserEditKeepsComment(t *testing.T) {
 		after := b.eval(g, measure)
 		t.Logf("%s\n  before %v\n  after  %v", c.name, before, after)
 		// The form is on screen, whole: its top at or below the header and its
-		// bottom above the bar. The card it replaced was longer, and its Edit
+		// bottom on the screen. The card it replaced was longer, and its Edit
 		// link was at its foot, so a card whose head was already above the
 		// screen left a form wholly above it.
-		var got struct{ Top, Bottom, Bar int }
+		var got struct{ Top, Bottom int }
 		g.Expect(json.Unmarshal([]byte(after.(string)), &got)).To(Succeed())
 		g.Expect(got.Top).To(BeNumerically(">=", 51), c.name+": the form's top is under the header")
-		g.Expect(got.Bottom).To(BeNumerically("<=", 800-got.Bar), c.name+": the form's bottom is under the bar")
+		g.Expect(got.Bottom).To(BeNumerically("<=", 800), c.name+": the form's bottom is below the screen")
+		g.Expect(b.eval(g, `!!document.querySelector("#bar")`)).To(BeFalse(), c.name+": the bar is drawn beside the form")
 		g.Expect(b.eval(g, `document.activeElement.tagName`)).To(Equal("TEXTAREA"), c.name+": the field has the focus")
 		// Cancel puts the longer card back, and its top stays where the form's was.
 		b.tap(g, sel+" .btn.ghost")
@@ -152,10 +235,34 @@ func TestServer_Surface_browserEditKeepsComment(t *testing.T) {
 		back := b.eval(g, measure)
 		g.Expect(json.Unmarshal([]byte(back.(string)), &got)).To(Succeed())
 		g.Expect(got.Top).To(BeNumerically(">=", 51), c.name+": the card's top is under the header after Cancel")
-		g.Expect(got.Top).To(BeNumerically("<", 800-got.Bar), c.name+": the card is below the bar after Cancel")
+		g.Expect(got.Top).To(BeNumerically("<", 800), c.name+": the card is below the screen after Cancel")
+		g.Expect(b.eval(g, `!!document.querySelector("#bar")`)).To(BeTrue(), c.name+": the bar did not come back after Cancel")
 	}
 }
 
+// phone sizes the page as the owner's phone does.
+func (b *browser) phone(g *WithT) {
+	g.THelper()
+	b.call(g, "Emulation.setDeviceMetricsOverride", map[string]any{
+		"width": 390, "height": 800, "deviceScaleFactor": 2, "mobile": true,
+	})
+}
+
+// longBody is a comment of many paragraphs, which makes its card much taller
+// than the edit form that replaces it.
+func longBody(n int) string {
+	var parts []string
+	for i := range n {
+		parts = append(parts, fmt.Sprintf("Paragraph %d of a long comment that says something at length.", i+1))
+	}
+	return strings.Join(parts, "\n\n")
+}
+
+// The decision bar steps aside while a composer or an edit form is open, with
+// A newer round arrives while an empty composer or an empty edit form is open.
+// Neither holds the round back, so it is taken up. If it has no place for the
+// A form the tap opened is brought into view once. A round fetched again,
+// Tapping Edit on a comment keeps the comment on screen. The edit form is
 // tap touches the middle of an element, as a finger does.
 func (b *browser) tap(g *WithT, selector string) {
 	g.THelper()

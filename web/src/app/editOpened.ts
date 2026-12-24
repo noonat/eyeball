@@ -25,3 +25,15 @@ export function clearBrought(
 ): Tapped | undefined {
   return tapped?.id === id ? undefined : tapped;
 }
+
+/**
+ * The edit forms left once a round is taken up: those of comments it still has.
+ * An emptied form for a comment another client deleted would otherwise hide the
+ * decision bar with no form drawn.
+ */
+export function pruneEdits(
+  edits: Readonly<Record<string, string>>,
+  has: (id: string) => boolean,
+): Readonly<Record<string, string>> {
+  return Object.fromEntries(Object.entries(edits).filter(([id]) => has(id)));
+}
