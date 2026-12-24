@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { MouseEvent } from "react";
-import type { Card, Comment, Review } from "../api/types";
+import type { Answered, Card, Comment, Review } from "../api/types";
 import { AppLink } from "./AppLink";
+import { CommentCard } from "./CommentCard";
 import { CommentGroup, CommentItems } from "./CommentList";
 import { Composer } from "./Composer";
 import type { ComposerAt } from "./composerAt";
@@ -89,6 +90,7 @@ export function ReviewScreen({
         <Brief review={review} />
         <Earlier review={review} />
         <Verdict review={review} />
+        <AnsweredSection answered={review.answered} />
         {review.closed === "" ? null : <Discussion review={review} />}
         {review.decided === null || review.decided.note === "" ? null : (
           <VerdictNote note={review.decided.note} />
@@ -229,6 +231,43 @@ function Verdict({ review }: { readonly review: Review }) {
         </Notice>
       )}
     </>
+  );
+}
+
+/**
+ * The comments of the round before this one that the agent answered, each with
+ * its reply under it. The cards are read-only: their round is released, so they
+ * have no Edit, Delete or address, and nothing here opens a composer. The reader
+ * answers a reply by commenting on this round. An item is keyed by the comment's
+ * id, since a reply has none.
+ */
+function AnsweredSection({ answered }: { readonly answered: Answered | null }) {
+  const items = answered?.items ?? [];
+  if (answered === null || items.length === 0) {
+    return null;
+  }
+  return (
+    <div className="section answered">
+      <h2>
+        Answered from round {answered.round}{" "}
+        <span className="count">{items.length}</span>
+      </h2>
+      <div>
+        {items.map((item) => (
+          <div key={item.comment.id} className="answered-item">
+            <CommentCard comment={item.comment} />
+            <div className="note reply">
+              <span className="from">The agent&rsquo;s reply</span>
+              {item.reply.html === "" ? (
+                <p>{item.reply.body}</p>
+              ) : (
+                <Markup html={item.reply.html} />
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 

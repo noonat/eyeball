@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, userEvent } from "storybook/test";
 import { ReviewScreen } from "../components/ReviewScreen";
 import {
   reviewAbandoned,
+  reviewAnswered,
   reviewApproved,
   reviewCards,
   reviewCode,
@@ -54,6 +55,43 @@ export const WholeReview: Story = {
 /** An earlier round of a document, closed, with the replies to its comments. */
 export const RoundOneClosed: Story = {
   args: { review: reviewDocRound1 },
+  play: async ({ canvasElement }) => {
+    // The answers are on the round after it, and its own page lists them
+    // under "What was done".
+    await expect(canvasElement.querySelector(".answered")).toBeNull();
+  },
+};
+
+/**
+ * Round 2 of a review whose round 1 comments the agent answered: the section
+ * draws each earlier comment with the reply under it, read-only.
+ */
+export const Answered: Story = {
+  args: { review: reviewAnswered },
+  play: async ({ canvasElement }) => {
+    const section = pick(canvasElement, ".answered");
+    const cards = section.querySelectorAll(".answered-item .comment");
+    await expect(cards).toHaveLength(4);
+    const replies = section.querySelectorAll<HTMLElement>(".note.reply");
+    await expect(replies).toHaveLength(4);
+    for (const reply of replies) {
+      await expect(reply).toBeVisible();
+      await expect(pick(reply, ".md")).toHaveTextContent(/\S/);
+    }
+    const count = pick(section, "h2 .count");
+    await expect(count).toHaveTextContent(String(cards.length));
+    await expect(section.querySelector(".acts")).toBeNull();
+    await expect(section.querySelector("[id^='comment-']")).toBeNull();
+    const composers = canvasElement.querySelectorAll("textarea").length;
+    for (const card of cards) {
+      await userEvent.click(card);
+      await userEvent.click(pick(card, ".where"));
+    }
+    await expect(canvasElement.querySelectorAll("textarea")).toHaveLength(
+      composers,
+    );
+    await expect(canvasElement.querySelector(".answered .composer")).toBeNull();
+  },
 };
 
 /** A code review waiting, with a comment at each level. */
