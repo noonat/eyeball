@@ -366,6 +366,36 @@ func Test_schemaRejectsBadRows(t *testing.T) {
 			want: "CHECK",
 		},
 		{
+			name: "old line of zero",
+			sql:  "INSERT INTO comments (round_id, level, path, body, created, updated, old_line) VALUES (:round, 'file', 'a.md', 'a point', :at, :at, 0)",
+			want: "CHECK",
+		},
+		{
+			name: "old line below zero",
+			sql:  "INSERT INTO comments (round_id, level, path, body, created, updated, old_line) VALUES (:round, 'file', 'a.md', 'a point', :at, :at, -2)",
+			want: "CHECK",
+		},
+		{
+			name: "old line on a line comment",
+			sql:  "INSERT INTO comments (round_id, level, path, start_line, end_line, quoted, body, created, updated, old_line) VALUES (:round, 'line', 'a.md', 1, 1, 'x', 'a point', :at, :at, 3)",
+			want: "CHECK",
+		},
+		{
+			name: "old line on a review-level comment",
+			sql:  "INSERT INTO comments (round_id, level, body, created, updated, old_line) VALUES (:round, 'review', 'a point', :at, :at, 3)",
+			want: "CHECK",
+		},
+		{
+			name: "base flag that is neither 0 nor 1",
+			sql:  "INSERT INTO comments (round_id, level, path, body, created, updated, old_line, old_base) VALUES (:round, 'file', 'a.md', 'a point', :at, :at, 3, 2)",
+			want: "CHECK",
+		},
+		{
+			name: "base flag with no old line",
+			sql:  "INSERT INTO comments (round_id, level, path, body, created, updated, old_base) VALUES (:round, 'file', 'a.md', 'a point', :at, :at, 1)",
+			want: "CHECK",
+		},
+		{
 			name: "a second comment with one submission key",
 			sql:  "INSERT INTO comments (round_id, level, body, created, updated, submission) VALUES (:round, 'review', 'once', :at, :at, 'k'), (:round, 'review', 'again', :at, :at, 'k')",
 			want: "UNIQUE",

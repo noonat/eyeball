@@ -2,7 +2,10 @@ package store
 
 import (
 	"database/sql"
+	"fmt"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"testing/fstest"
@@ -170,6 +173,99 @@ func Test_migrateKeepsCommentsThroughTheRebuild(t *testing.T) {
 	g.Expect(reply).To(Equal("done"))
 	g.Expect(sub).To(BeEmpty())
 	g.Expect([]int{start, end}).To(Equal([]int{3, 4}))
+}
+
+// 0011 adds the old line and its side to comments with ALTER TABLE. A comment
+// written before it, at any level, reads back unchanged with no old line, since
+// the old line of a removed-row comment was never stored. The daemon applies
+// this to a database that already holds reviews.
+func Test_migrateKeepsCommentsWithNoOldLine(t *testing.T) {
+	g := NewWithT(t)
+	db := openDB(g, t)
+	all, err := readMigrations(migrationFS())
+	g.Expect(err).NotTo(HaveOccurred())
+	before := fstest.MapFS{}
+	for _, m := range all {
+		if m.Name < "0011" {
+			before[m.Name] = &fstest.MapFile{Data: []byte(m.SQL)}
+		}
+	}
+	g.Expect(before).To(HaveKey("0010_working_copies.sql"))
+	g.Expect(migrate(t.Context(), db, before, fixedClock())).To(Succeed())
+	at := "2026-08-26T04:05:06.000Z"
+	comment := func(id int, level, path, start, end, quoted string) string {
+		return fmt.Sprintf(
+			"INSERT INTO comments (id, round_id, level, path, start_line, end_line, quoted, body, created, updated, reply, delivered, submission) VALUES (%d, 1, '%s', %s, %s, %s, %s, 'point %d', '%s', '%s', 'done', '%s', 'k%d')",
+			id,
+			level,
+			path,
+			start,
+			end,
+			quoted,
+			id,
+			at,
+			at,
+			at,
+			id,
+		)
+	}
+	rows := []string{
+		"INSERT INTO projects (id, root, name, created) VALUES (1, '/tmp/p', 'p', '" + at + "')",
+		"INSERT INTO reviews (id, project_id, agent, title, state, created, updated) VALUES (1, 1, 'a', 't', 'open', '" + at + "', '" + at + "')",
+		"INSERT INTO working_copies (id, project_id, root, created) VALUES (1, 1, '/tmp/p', '" + at + "')",
+		"INSERT INTO rounds (id, review_id, number, note, base_commit, created, working_copy_id) VALUES (1, 1, 1, 'n', '', '" + at + "', 1)",
+		comment(1, "review", "NULL", "NULL", "NULL", "NULL"),
+		comment(2, "file", "'a.go'", "NULL", "NULL", "NULL"),
+		comment(3, "line", "'a.go'", "3", "4", "'x'"),
+		comment(4, "passage", "'a.md'", "5", "9", "'a passage'"),
+		comment(100, "file", "'a.go'", "NULL", "NULL", "'\treturn nil'"),
+	}
+	for _, q := range rows {
+		_, err = db.ExecContext(t.Context(), q)
+		g.Expect(err).NotTo(HaveOccurred(), q)
+	}
+	g.Expect(migrate(t.Context(), db, migrationFS(), fixedClock())).To(Succeed())
+
+	query := `SELECT id, level, coalesce(path, ''), coalesce(start_line, 0), coalesce(end_line, 0),
+		coalesce(quoted, ''), body, reply, delivered, submission, old_line IS NULL, old_base
+		FROM comments ORDER BY id`
+	found, err := db.QueryContext(t.Context(), query)
+	g.Expect(err).NotTo(HaveOccurred())
+	defer func() { _ = found.Close() }()
+	var got []string
+	for found.Next() {
+		var (
+			id                                                  int
+			level, path, quoted, body, reply, delivered, submit string
+			start, end, base                                    int
+			noOldLine                                           bool
+		)
+		g.Expect(found.Scan(&id, &level, &path, &start, &end, &quoted, &body, &reply, &delivered, &submit, &noOldLine, &base)).To(Succeed())
+		g.Expect(noOldLine).To(BeTrue(), "comment %d", id)
+		g.Expect(base).To(BeZero(), "comment %d", id)
+		g.Expect(reply).To(Equal("done"))
+		g.Expect(delivered).To(Equal(at))
+		g.Expect(submit).To(Equal("k" + strconv.Itoa(id)))
+		g.Expect(body).To(Equal("point " + strconv.Itoa(id)))
+		got = append(got, strings.Join([]string{level, path, strconv.Itoa(start), strconv.Itoa(end), quoted}, "|"))
+	}
+	g.Expect(found.Err()).NotTo(HaveOccurred())
+	g.Expect(got).To(Equal([]string{
+		"review||0|0|",
+		"file|a.go|0|0|",
+		"line|a.go|3|4|x",
+		"passage|a.md|5|9|a passage",
+		"file|a.go|0|0|\treturn nil",
+	}))
+
+	// The columns are usable on the migrated database, and the constraints
+	// are in force there as on a new one.
+	stored := "INSERT INTO comments (round_id, level, path, body, created, updated, old_line, old_base) VALUES (1, 'file', 'a.go', 'new', '" + at + "', '" + at + "', 7, 1)"
+	_, err = db.ExecContext(t.Context(), stored)
+	g.Expect(err).NotTo(HaveOccurred())
+	refused := "INSERT INTO comments (round_id, level, path, body, created, updated, old_base) VALUES (1, 'file', 'a.go', 'new', '" + at + "', '" + at + "', 1)"
+	_, err = db.ExecContext(t.Context(), refused)
+	g.Expect(err).To(HaveOccurred())
 }
 
 func Test_migrateLeavesAnExistingProjectUnflagged(t *testing.T) {
