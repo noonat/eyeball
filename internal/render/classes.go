@@ -1,8 +1,9 @@
 package render
 
-// The classes render chooses at runtime. A template prints them through an
-// action, which no check over the markup reads, so this table is what a test
-// holds to app.css instead.
+// The classes render chooses at runtime and writes into the HTML it sends,
+// which the app draws as it is. The source holds no literal for them, so
+// component-classes cannot read them. This table is what a test holds to
+// app.css, and rendered-classes holds the ones a story draws.
 const (
 	// classAdd and classDel are an added and a removed row.
 	classAdd = "add"

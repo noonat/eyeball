@@ -170,7 +170,9 @@ holds every sheet as it was judged, under spec 013's commits.
 - **Prose never repeats an identifier the page already displays.** A note that
   says the verdict went to a named agent is a second copy of a name shown three
   lines above it, and the two drift the moment either changes. They did.
-  `make check` fails on an agent name appearing anywhere outside its own span.
+  `make check` fails on an agent name written into the text of a story outside
+  its own span, apart from a file's content, a comment's or a note's Markdown,
+  and a code table, which say what the file or the person wrote.
 
 - **Labels are sentence case. Identifiers keep their own case.** A status pill
   reads `Waiting`, a hint reads `Saved as you type`. A project name, an agent
@@ -249,10 +251,11 @@ until the page is deleted.
 Everything else here is judged rather than asserted. There is no test that says
 a screen looks right.
 
-**The scaffolding is Go, except Storybook itself.** The checker is
-`internal/convention`, run by `make check`. The generator is `tool/icons`. The
-server is `tool/tearout`, which builds Storybook with Node and serves the
-result.
+**The scaffolding is Go and TypeScript.** The rules over what a story draws are
+`web/src/stories/rendered.ts`, run by `make stories` as part of `make check`.
+`internal/convention` holds the source, `app.css` and `foundations.html` to
+theirs, also in `make check`. The generator is `tool/icons`. The server is
+`tool/tearout`, which builds Storybook with Node and serves the result.
 
 The split is the same one that decides where anything goes: a check that must
 pass before work closes is a test, and a generator or a server that runs when a

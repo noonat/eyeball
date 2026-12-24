@@ -326,8 +326,7 @@ interface CompareLinkProps {
  * One setting of the comparison. The link keeps the query alone as its address,
  * which the browser resolves against the page it is on, and a plain click moves
  * the router to the same address, so the round is fetched and drawn with no
- * page load. A router link here would write the resolved address into the
- * markup, which differs from the approved page's.
+ * page load.
  */
 function CompareLink({ against, current, children }: CompareLinkProps) {
   const navigate = useNavigate();
@@ -364,10 +363,10 @@ function plainClick(event: MouseEvent): boolean {
  * A list of the files, each a link to its card, for a round past ten. A plain
  * `#` anchor pushes a history entry the router files under the key of the
  * first page the app loaded, and its scroll then restores that page's place,
- * which is the queue's after a move from a scrolled queue. The link keeps its
- * address as the markup the stories compare and moves the router to it, which
- * scrolls to the card as it does to any hash. The query stays, since a
- * comparison is part of the address.
+ * which is the queue's after a move from a scrolled queue. The link keeps the
+ * hash as its address and moves the router to it, which scrolls to the card as
+ * it does to any hash. The query stays, since a comparison is part of the
+ * address.
  */
 function FileList({ cards }: { readonly cards: readonly Card[] }) {
   const navigate = useNavigate();

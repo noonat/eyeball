@@ -161,8 +161,7 @@ export const ComposerPassageCommented: Story = {
 
 /**
  * A removed row's composer on the whole-review comparison. The comparison is in
- * a hidden field, which the markup comparison leaves out, and the request test
- * holds it.
+ * a hidden field, which the request test holds.
  */
 export const ComposerRemovedWhole: Story = {
   render: () => (
