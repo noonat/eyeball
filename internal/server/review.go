@@ -549,6 +549,17 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 
 	batched := 0
 	for _, c := range comments {
+		// A reply is listed with its round's replies even where the comment is
+		// drawn at its passage. A reply written after the verdict is read on
+		// the current round before the next one is asked for.
+		if c.Reply != "" && placed[c.ID] {
+			view.Replies = append(view.Replies, commentView{
+				ID:    c.ID,
+				Where: where(c),
+				Body:  c.Reply,
+				HTML:  commentHTML(review.ID, round.Number, current, c.Path, c.Reply),
+			})
+		}
 		if placed[c.ID] {
 			if decided && c.Created.After(decision.Decided) {
 				continue
