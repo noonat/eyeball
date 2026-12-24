@@ -53,6 +53,11 @@ func TestDocument_tableColgroup(t *testing.T) {
 			md:   "| a | b |\n|---|---|\n| [ok](https://example.com/a/very/long/address) | 2 |\n",
 			want: `<colgroup><col width="50%"><col width="50%"></colgroup>`,
 		},
+		{
+			name: "an entity counts as one character",
+			md:   "| a | b |\n|---|---|\n| &&&&&&&& | 2 |\n",
+			want: `<colgroup><col width="67%"><col width="33%"></colgroup>`,
+		},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -79,6 +84,12 @@ func TestDocument_tableColgroup(t *testing.T) {
 		g.Expect(cols.FindString(string(part.Passage.HTML))).To(Equal(first))
 	}
 	g.Expect(first).NotTo(Equal(cols.FindString(string(Document(nil, []byte(stock), testPage())[0].Passage.HTML))))
+
+	// A column added rewrites every row whole, and each keeps the new colgroup.
+	wider := "| Item | Qty | Bin |\n|---|---|---|\n| a | 1 | x |\n| b | 2 | y |\n| c | 3 | z |\n"
+	for _, part := range Document([]byte(stock), []byte(wider), testPage()) {
+		g.Expect(strings.Count(cols.FindString(string(part.Passage.HTML)), "<col ")).To(Equal(3))
+	}
 }
 
 // A fold shows a table's header with any row it shows, which a row alone

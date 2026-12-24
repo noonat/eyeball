@@ -2693,6 +2693,33 @@ func TestServer_Surface_browserTableRowComment(t *testing.T) {
 	g.Expect(b.eval(g, row+`.nextElementSibling.nextElementSibling.dataset.lines`)).To(Equal("8-8"), "the next row follows the thread")
 }
 
+// Two tables with only a blank line between them keep the prose gap, where the
+// rows of one table sit flush, so the second table's header does not read as a
+// row of the first. The second table is new, so its header is drawn whole and
+// shows the tint rather than the header's own panel color.
+func TestServer_Surface_browserTablesApart(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	repo := gitRepo(g, filepath.Join(t.TempDir(), "notes"))
+	write(g, repo, "a.txt", "one\n")
+	first := "# Stock\n\n| Item | Qty |\n|---|---|\n| bolts | 10 |\n| nuts | 20 |\n"
+	commitFile(g, repo, "stock.md", first)
+	write(g, repo, "stock.md", first+"\n| Bin | Shelf | Note |\n|---|---|---|\n| A1 | 2 | top |\n")
+	id := f.request(g, t, api.RequestBody{Caller: api.Caller{Dir: repo}, Paths: []string{"stock.md"}, Note: "stock"}).Review.ID
+	srv := httptest.NewServer(f.s.LoopbackSurface(browserToken))
+	t.Cleanup(srv.Close)
+	b := openBrowser(g, t)
+	b.call(g, "Emulation.setDeviceMetricsOverride", map[string]any{"width": 390, "height": 800, "deviceScaleFactor": 1, "mobile": false})
+	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
+	b.waitFor(g, `!!document.querySelector("#root .prose .blk ins.whole > table")`)
+	row := func(lines string) string {
+		return `document.querySelector(".prose > .blk[data-lines='` + lines + `'] table").getBoundingClientRect()`
+	}
+	g.Expect(b.eval(g, row("6-6")+`.top - `+row("5-5")+`.bottom`)).To(BeNumerically("<=", 0), "the rows of one table have a gap between them")
+	g.Expect(b.eval(g, row("8-8")+`.top - `+row("6-6")+`.bottom`)).To(BeNumerically(">", 4), "the second table's header sits against the first table")
+	g.Expect(b.eval(g, `getComputedStyle(document.querySelector(".prose > .blk[data-lines='8-8'] th")).backgroundColor`)).To(Equal("rgba(0, 0, 0, 0)"), "the new header covers its tint")
+}
+
 // loadWorkerInPage runs the real worker script in the page's own scope, with
 // a fake of the clients the tap sees: one window the worker does not control,
 // whose navigate is refused as Chromium refuses it, which keeps what is posted

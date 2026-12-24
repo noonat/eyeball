@@ -1583,18 +1583,24 @@ tr.del.sel {
  * tinted row has its tint on a box that holds the table and nothing else, so
  * it has no padding to push the next row away. A row that replaced a row of
  * another shape starts with its struck text, so it keeps its gap. A comment
- * between two rows breaks the pair. An opened fold's own margin on its
- * passages loses to this rule by specificity, since the :has() arguments
- * count. */
+ * between two rows breaks the pair. Only a passage with a tbody is a row: a
+ * header has none, so two tables with only a blank line between them keep
+ * their gap. The test reaches into the tbody, since one :has() cannot hold
+ * another and a nested one drops the whole rule. An opened fold's own margin
+ * on its passages loses to this rule by specificity, since the :has()
+ * arguments count. */
 .blk:has(> table, > ins.whole > table):has(
-    + .blk > table,
-    + .blk > ins.whole:first-child > table
+    + .blk > table > tbody,
+    + .blk > ins.whole:first-child > table > tbody
   ) {
   margin-bottom: 0;
 }
 
-.blk:has(> table, > ins.whole > table) + .blk > table,
-.blk:has(> table, > ins.whole > table) + .blk > ins.whole:first-child > table {
+.blk:has(> table, > ins.whole > table) + .blk > table:has(> tbody),
+.blk:has(> table, > ins.whole > table)
+  + .blk
+  > ins.whole:first-child
+  > table:has(> tbody) {
   margin-top: -1px;
 }
 
@@ -1753,6 +1759,12 @@ tr.del.sel {
 
 .prose ins.whole:has(> table) {
   padding: 0;
+}
+
+/* A header drawn whole shows the tint, which its own panel color would cover
+ * now that the tinted box has no padding around the table. */
+.prose ins.whole th {
+  background: transparent;
 }
 
 .prose ins.whole > :first-child {

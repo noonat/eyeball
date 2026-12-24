@@ -477,11 +477,14 @@ so each is trimmed only where present, since a header-only table has no
 A row's key is its own rendering, which includes each cell's `align`, since
 goldmark writes it on every cell and a change to alignment is otherwise a change
 with no word and no sign. The cost is a rule beside every row when a column's
-alignment changes. A column added or removed rewrites every row, each with its
-old cells struck above it. A table-level rewrite was rejected, since it would
-need the cut to depend on both sides, and a column change in a long table is
-rare. A table inside a list item or a block quote stays whole, as a nested list
-does.
+alignment changes. A column added or removed rewrites every row. When the row
+count is unchanged, each row pairs one to one and has its old cells struck above
+it. When rows were also added or removed, the line diff pairs no run one to one,
+so the whole old table is struck above the new header and the new rows are
+tinted with nothing struck above them. A table-level rewrite was rejected, since
+it would need the cut to depend on both sides, and a column change in a long
+table is rare. A table inside a list item or a block quote stays whole, as a
+nested list does.
 
 **A row's columns line up through a `colgroup` every row of its table shares.**
 A browser sizes each table by its own cells, so four one-row tables put their
