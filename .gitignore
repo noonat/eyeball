@@ -12,6 +12,8 @@ __pycache__/
 /cmd/eyeball/eyeball
 /tool/icons/icons
 /tool/tearout/tearout
+/tearout
+/seed
 
 # Node's packages and Storybook's build output.
 /web/node_modules/
