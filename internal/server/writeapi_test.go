@@ -479,15 +479,21 @@ func TestServer_decideJSON(t *testing.T) {
 	res := decide(1, view.VerdictChanges)
 	g.Expect(res.Code).To(Equal(http.StatusUnprocessableEntity))
 	g.Expect(readRefusal(g, res).Message).To(Equal("Requesting changes needs a comment. Add one on a line, a file or the review."))
-	// A note sent with it is not read, so a note alone cannot pass: the route
-	// refuses the body, so a page from before the change does not lose its
-	// note unseen.
+	// A body that carries a note key is refused, with a sentence saying the
+	// page is out of date, so a page from before the change does not lose its
+	// note unseen. An empty note is refused too, since that page sends the key
+	// with every verdict.
 	verdicts := []string{"changes", "approve"}
+	notes := []string{`"Fix it."`, `""`}
 	for _, verdict := range verdicts {
-		res = sendRaw(f.s.Surface(), http.MethodPost, path, "application/json", `{"round":1,"verdict":"`+verdict+`","note":"Fix it."}`)
-		g.Expect(res.Code).To(Equal(http.StatusBadRequest), verdict)
-		g.Expect(readRefusal(g, res).Message).To(Equal(notThisForm))
+		for _, note := range notes {
+			res = sendRaw(f.s.Surface(), http.MethodPost, path, "application/json", `{"round":1,"verdict":"`+verdict+`","note":`+note+`}`)
+			g.Expect(res.Code).To(Equal(http.StatusBadRequest), verdict+note)
+			g.Expect(readRefusal(g, res).Message).To(Equal("This page is out of date: a verdict no longer takes a note. Reload it and try again."), verdict+note)
+		}
 	}
+	res = sendRaw(f.s.Surface(), http.MethodPost, path, "application/json", `{"round":1,"verdict":"approve","other":1}`)
+	g.Expect(readRefusal(g, res).Message).To(Equal(notThisForm), "any other unknown key keeps the general sentence")
 	g.Expect(decide(1, "maybe").Code).To(Equal(http.StatusBadRequest))
 	g.Expect(decide(4, view.VerdictApprove).Code).To(Equal(http.StatusNotFound))
 	g.Expect(sendRaw(f.s.Surface(), http.MethodPost, path, "text/plain", `{"round":1,"verdict":"approve"}`).Code).To(Equal(http.StatusUnsupportedMediaType))

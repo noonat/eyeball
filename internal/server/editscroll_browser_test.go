@@ -274,6 +274,62 @@ func TestServer_Surface_browserEditKeepsComment(t *testing.T) {
 	}
 }
 
+// app holds, not in the view alone.
+func TestServer_Surface_browserEditSurvivesATakeUpInAFetchedCard(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	repo := gitRepo(g, filepath.Join(t.TempDir(), "harbor"))
+	write(g, repo, "a.txt", "one\n")
+	for i := range 12 {
+		write(g, repo, fmt.Sprintf("d/%02d.txt", i), strings.Repeat("line\n", 40))
+	}
+	id := f.request(g, t, api.RequestBody{Caller: api.Caller{Dir: repo}, Paths: []string{"d"}, Note: "many"}).Review.ID
+	round := f.latestRound(g, t, id)
+	c := f.addComment(g, t, store.NewComment{RoundID: round, Level: store.LevelFile, Path: "d/05.txt", Body: "Keep the old name."})
+	srv := httptest.NewServer(f.s.LoopbackSurface(browserToken))
+	t.Cleanup(srv.Close)
+	b := openBrowser(g, t)
+	b.phone(g)
+	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
+	b.waitFor(g, `!!document.querySelector("#root details.file")`)
+	sel := fmt.Sprintf("#comment-%d", c.ID)
+	b.eval(g, `document.querySelector("details.file[data-path='d/05.txt']").scrollIntoView(), true`)
+	b.waitFor(g, `!!document.querySelector("`+sel+` .acts a")`)
+	b.eval(g, `document.querySelector("`+sel+` .acts a").click(), true`)
+	b.waitFor(g, `!!document.querySelector("`+sel+` textarea")`)
+	b.typeInto(g, sel+" textarea", "")
+
+	// A verdict elsewhere makes a newer view of the same round. The empty form
+	// does not hold it back, and its comment is still there to edit.
+	f.decide(g, t, id, store.VerdictChanges, "")
+	b.waitFor(g, `document.querySelector(".page").dataset.acting === "late"`)
+	time.Sleep(500 * time.Millisecond)
+	g.Expect(b.eval(g, `!!document.querySelector("`+sel+` textarea")`)).To(BeTrue(), "the edit form of a comment in a fetched card was closed")
+}
+
+// stored, so the bar does not bring it back when it returns.
+func TestServer_Surface_browserRefusalGoesWithAComment(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	id := actingReview(g, t, f)
+	srv := httptest.NewServer(f.s.LoopbackSurface(browserToken))
+	t.Cleanup(srv.Close)
+	b := openBrowser(g, t)
+	b.phone(g)
+	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
+	b.waitFor(g, `!!document.querySelector("#root #bar")`)
+	b.eval(g, `document.querySelector("#bar button[value=changes]").click(), true`)
+	b.waitFor(g, `!!document.querySelector("#bar .notice.warn")`)
+
+	b.typeInto(g, ".page > form.composer textarea", "Say what the control is.")
+	b.waitFor(g, `!document.querySelector("#bar")`)
+	b.eval(g, `document.querySelector(".page > form.composer button[type=submit]").click(), true`)
+	b.waitFor(g, `!!document.querySelector("#bar")`)
+	b.waitFor(g, `document.querySelectorAll("#comments-review .comment:not([data-sending])").length === 1`)
+	time.Sleep(300 * time.Millisecond)
+	g.Expect(b.eval(g, `!!document.querySelector("#bar .notice.warn")`)).To(BeFalse(), "the refusal came back with the bar")
+}
+
 // phone sizes the page as the owner's phone does.
 func (b *browser) phone(g *WithT) {
 	g.THelper()
@@ -301,6 +357,9 @@ func longBody(n int) string {
 // the keyboard comes up: the form is scrolled to the foot of the screen first,
 // A form the tap opened is brought into view once. A round fetched again,
 // Tapping Edit on a comment keeps the comment on screen. The edit form is
+// An emptied edit form on a comment in a card whose body was fetched later
+// survives a newer view of the same round: the comment is in the card body the
+// A refusal of a change request with no comment is gone once a comment is
 // tap touches the middle of an element, as a finger does.
 func (b *browser) tap(g *WithT, selector string) {
 	g.THelper()

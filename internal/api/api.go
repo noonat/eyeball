@@ -426,7 +426,8 @@ type Round struct {
 	Base string `json:"base"`
 	// Verdict is the decision on the round, empty while it waits.
 	Verdict Verdict `json:"verdict"`
-	// VerdictNote is the reviewer's note on the round, empty if none.
+	// VerdictNote is a note stored with the verdict before verdicts lost their
+	// note, and is empty for every later one. Nothing writes it now.
 	VerdictNote string `json:"verdict_note"`
 	// DecidedAt is when it was decided, and null while it waits.
 	DecidedAt *time.Time `json:"decided_at"`

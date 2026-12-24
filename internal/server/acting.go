@@ -18,11 +18,14 @@ import (
 // The sentences a write answers with. Each is shown beside the control that
 // made the request, so it says what happened in the reviewer's terms.
 const (
-	failedWrite     = "Eyeball could not do that. The daemon's log says why."
-	noRound         = "That round is not part of this review."
-	noComment       = "That comment is not part of this review."
-	noReview        = "There is no such review."
-	notThisForm     = "This page could not have sent that. Reload it and try again."
+	failedWrite = "Eyeball could not do that. The daemon's log says why."
+	noRound     = "That round is not part of this review."
+	noComment   = "That comment is not part of this review."
+	noReview    = "There is no such review."
+	notThisForm = "This page could not have sent that. Reload it and try again."
+	// oldVerdictPage is the sentence for a verdict that carries a note, which a
+	// page loaded before verdicts lost their note sends.
+	oldVerdictPage  = "This page is out of date: a verdict no longer takes a note. Reload it and try again."
 	emptyComment    = "A comment needs some text."
 	staleVerdict    = "This round was decided or withdrawn since the page loaded. The page reloads once nothing on it is unsaved."
 	releasedComment = "This comment went out with the verdict, so it can no longer change."

@@ -532,7 +532,12 @@ export function useReview(
   // of that.
   const holding = unsaved || outbox.length > 0;
 
-  const [barRefused, setBarRefused] = useState(false);
+  // The refusal is the answer to a change request made when the round held
+  // this many comments. A comment stored since makes it stale, and the bar,
+  // hidden while the comment was written, must not bring it back.
+  const [refusedAt, setRefusedAt] = useState<number | undefined>();
+  const commentCount = review.acting?.bar?.count ?? 0;
+  const barRefused = refusedAt === commentCount;
   const [barFailure, setBarFailure] = useState<string | undefined>();
   const [deciding, setDeciding] = useState(false);
 
@@ -541,7 +546,7 @@ export function useReview(
     if (blocked || deciding || action === undefined) {
       return;
     }
-    setBarRefused(false);
+    setRefusedAt(undefined);
     setBarFailure(undefined);
     // Both verdicts lower the waiting count, so both blink. The mark is set as
     // the verdict is sent, for the queue the router moves to, and cleared when
@@ -563,9 +568,8 @@ export function useReview(
         // would is a guess, so it is dropped.
         client.removeQueries({ queryKey: queueKey });
         // Back to this review must draw the round the verdict decided, fetched
-        // fresh. The cached open round would draw a bar and take up the
-        // round's draft, which would then hold the fetched round, so a
-        // second verdict would be sent for a round already decided.
+        // fresh. The cached open round would show the bar and Edit again,
+        // and a second verdict sent from it would be refused as stale.
         storeDrafts(review.id, review.round, {});
         // The round is cached at /reviews/N and at /reviews/N/rounds/R, with
         // each comparison, and opening either would draw it open.
@@ -582,7 +586,7 @@ export function useReview(
       clearBlinkMark();
       setDeciding(false);
       if (outcome.kind === "refused" && outcome.status === 422) {
-        setBarRefused(true);
+        setRefusedAt(commentCount);
       } else {
         setBarFailure(outcome.message);
       }
@@ -639,7 +643,10 @@ export function useReview(
       setComposerTyped("");
     }
     setEdits((all) =>
-      pruneEdits(all, (id) => findComment(latest, id) !== undefined),
+      pruneEdits(
+        all,
+        (id) => findComment(withBodies(latest, bodies.data), id) !== undefined,
+      ),
     );
   }
 

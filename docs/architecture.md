@@ -778,13 +778,14 @@ server's rule, and a copy of it in the app would have nothing checking that the
 two agree. A delete has no body, since its address names the comment, and is
 answered with the count. The count is the comments on the review's latest round,
 the number the bar shows. A verdict names its round and the verdict, and carries
-no note: a body that holds a note is refused 400, so a page from before the
-change does not lose one unseen. It is answered 204 with no body once it is
-stored. A request the server refuses, such as an empty comment or a verdict on a
-round no longer open, is answered 4xx with `Refusal`, one sentence, which the
-app shows beside the control while the text stays where it was typed. A change
-request with no comment is answered 422 with the sentence, and the bar draws its
-own refused state from the status. A body that is not declared
+no note: a body that carries a `note` key, even an empty one, is refused 400
+with a sentence saying the page is out of date and to reload it, so a page from
+before the change does not lose a note unseen. It is answered 204 with no body
+once it is stored. A request the server refuses, such as an empty comment or a
+verdict on a round no longer open, is answered 4xx with `Refusal`, one sentence,
+which the app shows beside the control while the text stays where it was typed.
+A change request with no comment is answered 422 with the sentence, and the bar
+draws its own refused state from the status. A body that is not declared
 `application/json`, is larger than a megabyte, holds a field the type does not,
 or is followed by anything else is refused. The type check answers 415 with a
 `Refusal` instead of a decode failure. It is a second layer behind the
@@ -1083,15 +1084,15 @@ and four rules keep the copy correct.
   finds what was missed. A change refetches the round and the card bodies the
   app asked for. It leaves comments out, since the reader's own comments reach
   the cache from the server's answers. A verdict given elsewhere takes the bar
-  and its note away and turns an open composer late, so the change waits for
-  what the template's reload waited for: the round is not fetched while text in
-  a composer, an edit form, the review's box or the note is held, a comment is
-  on its way or one did not save, and a round that was fetched is not shown
-  until none is. The reader's own writes are put in what is shown at once, and a
-  write's answer cancels a fetch of the round already in flight and fetches
-  again, since that fetch may have read the store before the write. A stamp
-  whose fetch failed or was lost with the connection is asked for again when the
-  stream returns, which sends the same stamp.
+  away and turns an open composer late, so the change waits for what the
+  template's reload waited for: the round is not fetched while text in a
+  composer, an edit form or the review's box is held, a comment is on its way or
+  one did not save, and a round that was fetched is not shown until none is. The
+  reader's own writes are put in what is shown at once, and a write's answer
+  cancels a fetch of the round already in flight and fetches again, since that
+  fetch may have read the store before the write. A stamp whose fetch failed or
+  was lost with the connection is asked for again when the stream returns, which
+  sends the same stamp.
 - **A refetch never takes typed text away.** The text of a composer, of each
   open edit form and of the review's box is the screen's state and not the
   element's, so a refetch that redraws a card keeps it. The screen is keyed by
@@ -1113,9 +1114,8 @@ and four rules keep the copy correct.
   to the queue, which reads the mark when it mounts, as it does after a page
   load. The round's cached view and bodies and its draft are forgotten first.
   Back to the review then fetches the decided round. The cached open round would
-  draw the bar again, and the note restored from the draft would hold the
-  fetched round back, so the decided round would never be taken up and a second
-  verdict would be refused as stale.
+  draw the bar and Edit again, and a second verdict sent from it would be
+  refused as stale.
 - **What only this device knows stays on this device.** Drafts, the reader's
   place and folded cards stay in `localStorage`, as they are today. The app
   reads them through `web/ts/storage.ts`, which prefixes each key and wraps each
