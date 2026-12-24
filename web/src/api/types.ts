@@ -234,6 +234,11 @@ export interface Comment {
    */
   body: string;
   /**
+   * HTML is Body as the HTML its Markdown renders to. It is empty where the
+   * server rendered nothing, and the app then shows Body as plain text.
+   */
+  html: string;
+  /**
    * Late says it was written after the verdict, or on a round that can no
    * longer be decided.
    */
@@ -353,9 +358,10 @@ export interface Decided {
    */
   sentence: string;
   /**
-   * Note is the verdict note, a paragraph to an entry.
+   * Note is the verdict note, as the HTML its Markdown renders to, and is
+   * empty for none.
    */
-  note: string[] | null;
+  note: string;
 }
 
 /**
@@ -855,9 +861,9 @@ export interface Review {
    */
   decided: Decided | null;
   /**
-   * Note is the agent's brief, a paragraph to an entry.
+   * Note is the agent's brief, as the HTML its Markdown renders to.
    */
-  note: string[] | null;
+  note: string;
   /**
    * Files is the count of files shown, written out, and is empty where nothing
    * could be compared. Added and Removed are the lines each way.

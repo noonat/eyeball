@@ -12,9 +12,7 @@
   "abandoned": false,
   "waiting": "40m",
   "decided": null,
-  "note": [
-    "A status page for uploads, its icon redrawn, a chime, a demo clip and the policy as a PDF."
-  ],
+  "note": "\u003cp\u003eA status page for uploads, its icon redrawn, a chime, a demo clip and the policy as a PDF.\u003c/p\u003e\n",
   "files": "11 files",
   "added": "53",
   "removed": "2",

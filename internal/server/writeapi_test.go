@@ -193,14 +193,15 @@ func TestServer_addCommentJSON(t *testing.T) {
 			f := newFixture(g, t)
 			id := actingReview(g, t, f)
 			c.req.Round = 1
-			c.req.Body = "A point."
+			c.req.Body = "A *point*."
 			res := sendJSON(f.s.Surface(), http.MethodPost, commentsAPI(id), c.req)
 			stored := readStored(g, res)
 			g.Expect(stored.Count).To(BeEquivalentTo(1))
 			got := stored.Comment
 			g.Expect(got.Where).To(Equal(c.where))
 			g.Expect(got.Quoted).To(Equal(c.quoted))
-			g.Expect(got.Body).To(Equal("A point."))
+			g.Expect(got.Body).To(Equal("A *point*."))
+			g.Expect(got.HTML).To(Equal("<p>A <em>point</em>.</p>\n"))
 			g.Expect(got.Editable).To(BeTrue(), "an open round's comment can still change")
 			g.Expect(got.Late).To(BeFalse())
 			g.Expect(got.Href).To(Equal("/api/reviews/" + itoa(id) + "/comments/" + strconv.FormatInt(got.ID, 10)))
@@ -566,6 +567,7 @@ func TestServer_editCommentJSON(t *testing.T) {
 
 	stored := readStored(g, sendJSON(f.s.Surface(), http.MethodPut, path, view.CommentEdit{Body: "Edited."}))
 	g.Expect(stored.Comment.Body).To(Equal("Edited."))
+	g.Expect(stored.Comment.HTML).To(Equal("<p>Edited.</p>\n"), "the edit answers with the new HTML")
 	g.Expect(stored.Comment.ID).To(Equal(c.ID))
 	g.Expect(stored.Count).To(BeEquivalentTo(2))
 	g.Expect(held()).To(Equal(map[int64]string{c.ID: "Edited.", other.ID: "Second."}), "the edit changed one comment")

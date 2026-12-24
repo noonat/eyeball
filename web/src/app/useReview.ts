@@ -142,6 +142,7 @@ function pendingComment(item: Outbox): Comment {
     where: item.where,
     quoted: "",
     body: item.request.body,
+    html: "",
     late: false,
     editable: false,
   };

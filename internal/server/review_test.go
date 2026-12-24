@@ -162,7 +162,7 @@ func TestServer_Surface_review(t *testing.T) {
 	g.Expect(round.ProjectHref).To(Equal(projectHref(review.ProjectID)))
 	f.page(g, round.ProjectHref, http.StatusOK)
 	g.Expect(round.ReviewTitle).To(Equal("Upload worker and its retry ladder"))
-	g.Expect(round.Note).To(Equal([]string{"Upload worker and its retry ladder", "The second paragraph says what to look at."}))
+	g.Expect(round.Note).To(Equal("<p>Upload worker and its retry ladder</p>\n<p>The second paragraph says what to look at.</p>\n"))
 	g.Expect([]string{round.Files, round.Added, round.Removed}).To(Equal([]string{"1 file", "1", "0"}))
 	g.Expect(round.Against).To(BeNil(), "a first round has only its base")
 	g.Expect(round.Acting).NotTo(BeNil())
@@ -224,7 +224,7 @@ func TestServer_Surface_reviewChangesRequested(t *testing.T) {
 		Approved: false,
 		Pill:     "Changes requested just now",
 		Sentence: "The verdict went out just now.",
-		Note:     []string{"Redo it."},
+		Note:     "<p>Redo it.</p>\n",
 	}))
 }
 
@@ -248,7 +248,7 @@ func TestServer_Surface_reviewComments(t *testing.T) {
 		Approved: true,
 		Pill:     "Approved just now",
 		Sentence: "3 comments and the verdict went out just now.",
-		Note:     []string{"Good.", "Ship it."},
+		Note:     "<p>Good.</p>\n<p>Ship it.</p>\n",
 	}), "the late comment went out on its own")
 	g.Expect(round.Acting.Bar).To(BeNil(), "a decided round has no decision bar")
 	g.Expect(round.Acting.State).To(Equal("late"), "a decided round keeps one box, for a late comment")
@@ -281,7 +281,7 @@ func TestServer_Surface_reviewComments(t *testing.T) {
 	g.Expect(f.store.Reply(t.Context(), comments[0].ID, "Renamed it.")).To(Succeed())
 	round = f.roundAt(g, "/reviews/"+itoa(id))
 	g.Expect(round.Replies).To(HaveLen(1))
-	g.Expect([]string{round.Replies[0].Where, round.Replies[0].Body}).To(Equal([]string{"a.txt:1–2", "Renamed it."}))
+	g.Expect([]string{round.Replies[0].Where, round.Replies[0].Body, round.Replies[0].HTML}).To(Equal([]string{"a.txt:1–2", "Renamed it.", "<p>Renamed it.</p>\n"}))
 }
 
 func TestServer_Surface_reviewDocument(t *testing.T) {

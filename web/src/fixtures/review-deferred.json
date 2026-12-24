@@ -12,9 +12,7 @@
   "abandoned": false,
   "waiting": "1h",
   "decided": null,
-  "note": [
-    "A long file of steps, a guide that says how to run them and a rename."
-  ],
+  "note": "\u003cp\u003eA long file of steps, a guide that says how to run them and a rename.\u003c/p\u003e\n",
   "files": "3 files",
   "added": "322",
   "removed": "2",

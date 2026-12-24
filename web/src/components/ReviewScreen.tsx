@@ -8,7 +8,7 @@ import { Composer } from "./Composer";
 import type { ComposerAt } from "./composerAt";
 import { Counts } from "./Counts";
 import { DecisionBar, type BarGuard } from "./DecisionBar";
-import { DocumentBody } from "./DocumentBody";
+import { DocumentBody, Markup } from "./DocumentBody";
 import { Icon } from "./Icon";
 import { Notice } from "./Notice";
 import { Pill } from "./Pill";
@@ -85,7 +85,7 @@ export function ReviewScreen({
         <Earlier review={review} />
         <Verdict review={review} />
         {review.closed === "" ? null : <Discussion review={review} />}
-        {review.decided === null || review.decided.note === null ? null : (
+        {review.decided === null || review.decided.note === "" ? null : (
           <VerdictNote note={review.decided.note} />
         )}
         {acting === null ? null : (
@@ -134,15 +134,15 @@ export function ReviewScreen({
 
 /** The agent's note, signed with the agent. */
 function Letter({ review }: { readonly review: Review }) {
+  const agent = review.agent
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
   return (
-    <div className="note letter">
-      {(review.note ?? []).map((paragraph, i) => (
-        <p key={i}>{paragraph}</p>
-      ))}
-      <span className="sig">
-        <span className="agent">{review.agent}</span>
-      </span>
-    </div>
+    <Markup
+      className="note letter"
+      html={`${review.note}<span class="sig"><span class="agent">${agent}</span></span>`}
+    />
   );
 }
 
@@ -229,14 +229,12 @@ function Verdict({ review }: { readonly review: Review }) {
 }
 
 /** The note that went out with the verdict. */
-function VerdictNote({ note }: { readonly note: readonly string[] }) {
+function VerdictNote({ note }: { readonly note: string }) {
   return (
-    <div className="note">
-      <span className="from">Verdict note</span>
-      {note.map((paragraph, i) => (
-        <p key={i}>{paragraph}</p>
-      ))}
-    </div>
+    <Markup
+      className="note"
+      html={`<span class="from">Verdict note</span>${note}`}
+    />
   );
 }
 

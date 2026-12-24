@@ -38,8 +38,9 @@ type cardView struct {
 	ID int64
 	// Href is the comment's own address, which Edit and Delete act on.
 	Href string
-	// Where, Quoted and Body are what the card shows.
-	Where, Quoted, Body string
+	// Where, Quoted and Body are what the card shows, and HTML is Body
+	// rendered from its Markdown.
+	Where, Quoted, Body, HTML string
 	// Late says it was written after its round's verdict, or on a round that
 	// can no longer be decided, so it went out on its own.
 	Late bool
@@ -311,7 +312,7 @@ func (s *Server) card(ctx context.Context, review store.Review, id int64) (cardV
 	if err != nil {
 		return cardView{}, err
 	}
-	return cardOf(review.ID, c, open, decided), nil
+	return cardOf(review.ID, number, number == review.LatestRound, c, open, decided), nil
 }
 
 // roundOpen says whether a round can still be decided, and when it was
@@ -330,7 +331,7 @@ func (s *Server) roundOpen(ctx context.Context, review store.Review, round store
 // cardOf is a comment's card on a round that is open or not. A comment on a
 // round that can no longer be decided went out on its own: after the verdict,
 // or on a round withdrawn before one.
-func cardOf(reviewID int64, c store.Comment, open bool, decided *store.Decision) cardView {
+func cardOf(reviewID int64, number int, current bool, c store.Comment, open bool, decided *store.Decision) cardView {
 	late := !open && (decided == nil || c.Created.After(decided.Decided))
 	return cardView{
 		ID:       c.ID,
@@ -338,6 +339,7 @@ func cardOf(reviewID int64, c store.Comment, open bool, decided *store.Decision)
 		Where:    where(c),
 		Quoted:   dedent(c.Quoted),
 		Body:     c.Body,
+		HTML:     commentHTML(reviewID, number, current, c.Path, c.Body),
 		Late:     late,
 		Editable: open,
 	}

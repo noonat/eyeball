@@ -46,6 +46,7 @@ function pending(
     where,
     quoted,
     body,
+    html: "",
     late: false,
     editable: false,
   };

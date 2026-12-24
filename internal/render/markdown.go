@@ -81,6 +81,23 @@ func shownMarkdown(p Page) goldmark.Markdown {
 	)
 }
 
+// Comment renders a comment's or a note's Markdown as one block of HTML, with
+// the renderer documents use and the same restrictions: raw HTML is omitted and
+// a link goes through the allowlist. Page.Path is the file the comment is on,
+// or empty for the project's root. A comment has no Source view, so an HTML
+// block's placeholder links nowhere.
+//
+// It returns an empty string if rendering fails, and the app then shows the
+// text plain. Writing to a buffer does not fail, so this is not expected.
+func Comment(body string, p Page) string {
+	p.SourceHref = ""
+	var b strings.Builder
+	if err := shownMarkdown(p).Convert([]byte(body), &b); err != nil {
+		return ""
+	}
+	return b.String()
+}
+
 // keyMarkdown parses and renders a block for its key, which is hashed and
 // never sent anywhere. So it writes raw HTML and every destination as the
 // source wrote it, where the rendering shown would write the same comment or

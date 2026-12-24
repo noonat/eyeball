@@ -12,9 +12,7 @@
   "abandoned": false,
   "waiting": "15m",
   "decided": null,
-  "note": [
-    "The repository moved."
-  ],
+  "note": "\u003cp\u003eThe repository moved.\u003c/p\u003e\n",
   "files": "1 file",
   "added": "",
   "removed": "",

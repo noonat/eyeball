@@ -91,6 +91,7 @@ function comment(
     where,
     quoted,
     body,
+    html: `<p>${body}</p>\n`,
     late,
     editable: !late,
   };
