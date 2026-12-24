@@ -27,11 +27,10 @@ type pageState struct {
 	untemplated bool
 }
 
-// reviewPages are the states of the review page. The frames of
-// docs/design/review.html each have one, or are the same page in another
-// theme or with a control opened in the browser: a fold opened, a line selected,
-// the composer open and the review box are the page of one of these with
-// script on it.
+// reviewPages are the states of the review page. Each frame of the review
+// sheet has one, or is the same page in another theme or with a control opened
+// in the browser: a fold opened, a line selected, the composer open and the
+// review box are the page of one of these with script on it.
 var reviewPages = []pageState{
 	// The frames "a second round", "a fold opened", "a changed list item" and
 	// "what words cannot mark" are documents folded to what changed.

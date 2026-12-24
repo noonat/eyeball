@@ -1,6 +1,6 @@
 // Command tearout builds Storybook and serves it on the tailnet beside the
-// static design sheets, so they open on a real phone rather than in a desktop
-// browser narrowed to 390 pixels.
+// foundations sheet in docs/design, so both open on a real phone rather than in
+// a desktop browser narrowed to 390 pixels.
 //
 // Cache-Control: no-store is the reason this exists rather than any static file
 // server. A server that sends only Last-Modified leaves iOS Safari showing a

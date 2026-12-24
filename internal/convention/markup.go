@@ -1,7 +1,6 @@
 package convention
 
 import (
-	"regexp"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -12,6 +11,9 @@ import (
 //
 // A browser repairs all three and renders something plausible, so the fault
 // stays invisible until a later edit lands inside the wrong element.
+//
+// It reads foundations.html alone and retires with it. The rendered stories
+// hold the same rule through rendered-nesting.
 func tearoutNesting(t Tearout) []Finding {
 	var out []Finding
 	for _, page := range t.Pages {
@@ -58,6 +60,9 @@ func tearoutNesting(t Tearout) []Finding {
 //
 // The element still renders, unstyled, so the page looks close enough to right
 // that nobody goes looking for the missing rule.
+//
+// It reads foundations.html alone and retires with it. The rendered stories
+// hold the same rule through rendered-classes.
 func tearoutClasses(t Tearout) []Finding {
 	defined := map[string]struct{}{}
 	for _, m := range cssClass.FindAllStringSubmatch(t.CSS, -1) {
@@ -86,53 +91,13 @@ func tearoutClasses(t Tearout) []Finding {
 	return out
 }
 
-// templateAction matches a template action, which is not markup.
-var templateAction = regexp.MustCompile(`(?s)\{\{.*?\}\}`)
-
-// templateClasses reports a class a surface template uses that app.css does not
-// define.
-//
-// It is held to app.css alone, not to tearout.css as well, because the tearouts'
-// own chrome is not shipped. A template action is removed before the markup is
-// read, so class="row {{.State}}" checks row and leaves the action's value to
-// the render package's own table of classes it chooses, which a test there
-// holds to app.css. An action is replaced by its newlines alone, so a finding
-// keeps its line number.
-func templateClasses(t Tearout) []Finding {
-	defined := map[string]struct{}{}
-	for _, m := range cssClass.FindAllStringSubmatch(t.AppCSS, -1) {
-		defined[m[1]] = struct{}{}
-	}
-	var out []Finding
-	for _, page := range t.Templates {
-		body := templateAction.ReplaceAllStringFunc(page.Body, func(action string) string {
-			return strings.Repeat("\n", strings.Count(action, "\n"))
-		})
-		seen := map[string]struct{}{}
-		for _, m := range tokens(body) {
-			for _, name := range m.classes() {
-				if _, ok := defined[name]; ok {
-					continue
-				}
-				if _, ok := seen[name]; ok {
-					continue
-				}
-				seen[name] = struct{}{}
-				out = append(out, Finding{
-					At:    tearoutAt(page, m.Line),
-					Check: "template-classes",
-					What:  "class ." + name + " is used in a template but app.css does not define it",
-				})
-			}
-		}
-	}
-	return out
-}
-
 // tearoutFragments reports a fragment link pointing at an id the page lacks.
 //
 // The tearouts expand with :target, so a link to a missing id is a control that
 // does nothing at all when it is tapped.
+//
+// It reads foundations.html alone and retires with it. The rendered stories
+// hold the same rule through rendered-fragments.
 func tearoutFragments(t Tearout) []Finding {
 	var out []Finding
 	for _, page := range t.Pages {
@@ -172,6 +137,9 @@ func tearoutFragments(t Tearout) []Finding {
 // carrying i with no i-<name> draws nothing at all, and text inside one renders
 // beside the glyph rather than instead of it. Both look plausible until the page
 // is opened in an engine that renders them.
+//
+// It reads foundations.html alone and retires with it. The rendered stories
+// hold the same rule through rendered-icons.
 func tearoutIcons(t Tearout) []Finding {
 	var out []Finding
 	for _, page := range t.Pages {
@@ -216,6 +184,9 @@ func hasGlyph(m markup) bool {
 //
 // The displayed copy comes from an .agent span. A second copy in a sentence is
 // not kept in step with it, so renaming the agent leaves the sentence behind.
+//
+// It reads foundations.html alone and retires with it. The rendered stories
+// hold the same rule through rendered-agents.
 func tearoutAgents(t Tearout) []Finding {
 	shown := map[string]struct{}{}
 	for _, page := range t.Pages {

@@ -47,8 +47,8 @@ export const States: Story = {
         <>
           <b>Rows are in the order the API sends them.</b> Waiting lists the
           longest wait first, which is what the template page draws, and the
-          owner approved it so. The static frames in queue.html draw the newest
-          first, and the component does not follow them.
+          owner approved it so. The static frames the sheet replaced drew the
+          newest first, and the component does not follow them.
         </>,
         <>
           <b>

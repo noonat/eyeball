@@ -37,8 +37,8 @@ var worlds = map[string]func(ctx context.Context) (*world, error){
 // time.
 var worldOrder = []string{"week", "worktrees", "worktrees-committed", "review"}
 
-// The frames of docs/design/project.html and docs/design/widening.html that a
-// working store can draw, each by the state it shows.
+// The frames of the project and widening sheets that a working store can draw,
+// each by the state it shows.
 var scenes = []scene{
 	{file: "project-populated", world: "week", address: projectAt("harbor")},
 	{file: "project-clean", world: "week", address: projectAt("field-notes")},

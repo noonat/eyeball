@@ -1,8 +1,8 @@
 package render
 
 // The classes render chooses at runtime. A template prints them through an
-// action, which the template-classes check strips, so this table is what a
-// test holds to app.css instead.
+// action, which no check over the markup reads, so this table is what a test
+// holds to app.css instead.
 const (
 	// classAdd and classDel are an added and a removed row.
 	classAdd = "add"

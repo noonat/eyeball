@@ -59,18 +59,14 @@ copy of itself. Open it before calling a tearout done.
 
 ## The tearouts
 
-| Tearout                                  | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`foundations.html`](./foundations.html) | The shell, type scale, palette in both themes, and every reused primitive: state pills and rows, the eye, the highlighter and the letter, the unified diff with word marks and its five syntax roles, rendered prose with changed-passage rules, word marks and folds, comment cards and the composer, level chips, buttons, the decision bar, notices, empty state, first-run steps, the icon badge                                                                                                                                                                                                                                               |
-| [`queue.html`](./queue.html)             | The home screen: populated across three projects, as it reads after a verdict, nothing waiting, not installed yet, installed with notifications not yet allowed, a lapsed subscription, and the awkward week that breaks it                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| [`review.html`](./review.html)           | The review page: a second round of a long document folded to what changed, a fold opened, a changed list item, a rewrite, a removal, a ticked box and a changed HTML block, a large change with every file open under a list of them, one folded and one deferred, with a comment being written, a first round against an empty base, a refused verdict, a round already decided, a line tapped on a decided round, Approve and the queue it returns to, a passage selected for a comment, the review box, a verdict that could not be sent, rendered files in their cards, files that changed mode, and an earlier round with the agent's replies |
-| [`widening.html`](./widening.html)       | Three steps out from a hunk: the whole file with the change still marked, a document's own page whole and marked, any file in the project at that round, the tree, a file too big to render, a page in its sandboxed frame, a changed image before over after, a file that changed mode, and new and deleted images, SVG, video, audio and a PDF                                                                                                                                                                                                                                                                                                   |
-| [`project.html`](./project.html)         | One project: its open reviews over its live working copy, a main checkout beside a worktree, a clean tree, and a directory git cannot see                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Tearout                                  | Covers                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`foundations.html`](./foundations.html) | The shell, type scale, palette in both themes, and every reused primitive: state pills and rows, the eye, the highlighter and the letter, the unified diff with word marks and its five syntax roles, rendered prose with changed-passage rules, word marks and folds, comment cards and the composer, level chips, buttons, the decision bar, notices, empty state, first-run steps, the icon badge |
 
-These are the static sheets every screen was approved against. They are the
-reference while the surface moves to React. A screen's sheet is deleted once its
-stories are approved against it on the phone, and the stories are the tearout
-from then on. A new screen gets stories before it gets code.
+`foundations.html` is the one static sheet left. The queue, project, review and
+widening sheets are deleted, and their stories are the tearout. The page goes
+when every primitive it shows has an approved story. A new screen gets stories
+before it gets code.
 
 ## The visual direction
 
@@ -241,12 +237,14 @@ holds every sheet as it was judged, under spec 013's commits.
 make check
 ```
 
-`internal/convention` reads the remaining static sheets and holds them to the
-rules under Tearouts in [docs/conventions.md](../conventions.md). Each story
-runs as a test in a real browser, through Storybook's Vitest add-on: its
-interaction test, if it has one, and an accessibility audit. The checks the
-static sheets have, such as a class no stylesheet defines or an icon with no
-glyph, move to the rendered stories as the sheets go.
+`make stories` runs every story as a test in a real browser, through Storybook's
+Vitest add-on: its interaction test, if it has one, an accessibility audit, and
+the rendered rules under Tearouts in [docs/conventions.md](../conventions.md).
+An undefined class, a fragment link with no id, an icon with no glyph, an
+agent's name written into prose beside the span that shows it, and markup React
+reports as invalid nesting each fail the story that draws them.
+`internal/convention` holds `foundations.html` to the Go versions of those rules
+until the page is deleted.
 
 Everything else here is judged rather than asserted. There is no test that says
 a screen looks right.

@@ -35,7 +35,8 @@ type TearoutPage struct {
 // Tearout is docs/design read once: the pages, the stylesheets they share, and
 // the icon list the stylesheet is generated from.
 type Tearout struct {
-	// Pages are the tearouts, in name order.
+	// Pages are the tearouts, in name order. Only foundations.html is left, and
+	// the five tearout checks that read it retire with it.
 	Pages []TearoutPage
 	// CSS is every stylesheet in the directory joined, with comments removed.
 	CSS string
@@ -44,16 +45,11 @@ type Tearout struct {
 	// AppCSS is app.css alone, with comments removed: the stylesheet the
 	// surface ships, without the tearouts' own chrome.
 	AppCSS string
-	// Templates are the surface's templates, in name order.
-	Templates []TearoutPage
 	// Components are the React sources under web/src, in name order.
 	Components []TearoutPage
 	// SrcCSS is every stylesheet under web/src joined, with comments removed.
 	SrcCSS string
 }
-
-// templateDir is where the surface's templates live, relative to the root.
-const templateDir = "web/templates"
 
 // TearoutCheck is one rule over the design tearouts, named for its entry in
 // docs/conventions.md.
@@ -79,7 +75,6 @@ var TearoutChecks = []TearoutCheck{
 	{Name: "tearout-fragments", Run: tearoutFragments},
 	{Name: "tearout-icons", Run: tearoutIcons},
 	{Name: "tearout-nesting", Run: tearoutNesting},
-	{Name: "template-classes", Run: templateClasses},
 }
 
 // LoadTearout reads the tearout directory under the repository root.
@@ -92,31 +87,8 @@ func LoadTearout() (Tearout, error) {
 	if err != nil {
 		return out, err
 	}
-	out.Templates, err = readPages(filepath.Join(root, templateDir), templateDir)
-	if err != nil {
-		return out, err
-	}
 	out.Components, out.SrcCSS, err = readComponents(filepath.Join(root, componentDir), componentDir)
 	return out, err
-}
-
-// readPages reads every .html file in a directory, named under a label. A
-// directory that does not exist holds no pages.
-func readPages(dir, label string) ([]TearoutPage, error) {
-	paths, err := filepath.Glob(filepath.Join(dir, "*.html"))
-	if err != nil {
-		return nil, errors.Wrapf(err, "list %s", dir)
-	}
-	sort.Strings(paths)
-	var out []TearoutPage
-	for _, path := range paths {
-		body, err := os.ReadFile(path)
-		if err != nil {
-			return nil, errors.Wrapf(err, "read %s", path)
-		}
-		out = append(out, TearoutPage{Name: filepath.ToSlash(filepath.Join(label, filepath.Base(path))), Body: string(body)})
-	}
-	return out, nil
 }
 
 // ReadTearout reads one directory of tearouts, naming findings under a label.
@@ -157,13 +129,6 @@ func ReadTearout(dir string, label string) (Tearout, error) {
 			out.AppCSS = css
 		}
 	}
-	// A fixture keeps its templates beside its stylesheet. The repository's
-	// own are read by LoadTearout from web/templates.
-	templates, err := readPages(filepath.Join(dir, "templates"), filepath.ToSlash(filepath.Join(label, "templates")))
-	if err != nil {
-		return out, err
-	}
-	out.Templates = templates
 	// A fixture keeps its components in a directory of that name.
 	out.Components, out.SrcCSS, err = readComponents(filepath.Join(dir, "components"), filepath.ToSlash(filepath.Join(label, "components")))
 	if err != nil {
