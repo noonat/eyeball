@@ -777,12 +777,13 @@ passage sits in a fold depends on whether it has a comment, which is the
 server's rule, and a copy of it in the app would have nothing checking that the
 two agree. A delete has no body, since its address names the comment, and is
 answered with the count. The count is the comments on the review's latest round,
-the number the bar shows. A verdict names its round, the verdict and its note,
-and is answered 204 with no body once it is stored. A request the server
-refuses, such as an empty comment or a verdict on a round no longer open, is
-answered 4xx with `Refusal`, one sentence, which the app shows beside the
-control while the text stays where it was typed. A change request with no
-comments and no note is answered 422 with the sentence, and the bar draws its
+the number the bar shows. A verdict names its round and the verdict, and carries
+no note: a body that holds a note is refused 400, so a page from before the
+change does not lose one unseen. It is answered 204 with no body once it is
+stored. A request the server refuses, such as an empty comment or a verdict on a
+round no longer open, is answered 4xx with `Refusal`, one sentence, which the
+app shows beside the control while the text stays where it was typed. A change
+request with no comment is answered 422 with the sentence, and the bar draws its
 own refused state from the status. A body that is not declared
 `application/json`, is larger than a megabyte, holds a field the type does not,
 or is followed by anything else is refused. The type check answers 415 with a
@@ -1092,19 +1093,18 @@ and four rules keep the copy correct.
   whose fetch failed or was lost with the connection is asked for again when the
   stream returns, which sends the same stamp.
 - **A refetch never takes typed text away.** The text of a composer, of each
-  open edit form, of the review's box and of the verdict's note is the screen's
-  state and not the element's, so a refetch that redraws a card keeps it. The
-  screen is keyed by the address it draws, so a newer round at the same address
-  reaches the screen as a newer view and is taken up through the hold, never by
-  drawing the screen again. A key that held the round's number would have
-  dropped the text the first time a refetch returned a new round. Browser tests
-  type into a composer, move the stamp, bring the app to the foreground, drop
-  and restore the connection, and add a comment on a passage after a verdict
-  elsewhere and a new round, and read the text back. A composer is keyed by
-  where it opened, a line, a passage, a file or the review, and a tap on another
-  place moves it there with what was typed, as the template page's did. A second
-  composer for each tap would scatter half-written comments through a long
-  review.
+  open edit form and of the review's box is the screen's state and not the
+  element's, so a refetch that redraws a card keeps it. The screen is keyed by
+  the address it draws, so a newer round at the same address reaches the screen
+  as a newer view and is taken up through the hold, never by drawing the screen
+  again. A key that held the round's number would have dropped the text the
+  first time a refetch returned a new round. Browser tests type into a composer,
+  move the stamp, bring the app to the foreground, drop and restore the
+  connection, and add a comment on a passage after a verdict elsewhere and a new
+  round, and read the text back. A composer is keyed by where it opened, a line,
+  a passage, a file or the review, and a tap on another place moves it there
+  with what was typed, as the template page's did. A second composer for each
+  tap would scatter half-written comments through a long review.
 - **A write updates the cache from the server's answer**, never from a guess. A
   verdict shows as decided only once the server has said so. A comment shows as
   sending until its answer arrives, and as unsent with its text and a retry if
@@ -1122,11 +1122,12 @@ and four rules keep the copy correct.
   value with the time it was saved, under the keys and in the shapes the
   template page saved, `drafts:R:N` and `place:R:N:against`, so text typed on
   the template page before the switch is there after it. A draft keeps the
-  template's five parts key for key: the verdict's note, the review's box, the
-  composer with the query that opened it, each open edit form by its comment's
-  id, and each unsent card with its form's action, target and values. A decided
-  round keeps none, and the app prunes entries past thirty days as the template
-  bundle does when it opens.
+  template's parts key for key, less the verdict's note, which the app no longer
+  keeps and drops when it reads an old draft: the review's box, the composer
+  with the query that opened it, each open edit form by its comment's id, and
+  each unsent card with its form's action, target and values. A decided round
+  keeps none, and the app prunes entries past thirty days as the template bundle
+  does when it opens.
 
 **Each screen holds its own stream**, for the build and connection notices and
 for the stamps it follows. The queue opens `/events?queue=1`, and a screen with
