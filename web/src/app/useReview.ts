@@ -711,6 +711,7 @@ export function useReview(
     held,
     ui,
     bar: {
+      withNote: true,
       note,
       onNote: setNote,
       unsaved,

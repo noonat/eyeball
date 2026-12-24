@@ -119,7 +119,7 @@ export const Unsent: Story = {
 /** A composer open under a line, which has no comment yet. */
 export const ComposerOnLine: Story = {
   args: {
-    review: reviewCode,
+    review: withoutBar(reviewCode),
     ui: {
       composer: { level: "line", path: "internal/upload/worker.go", line: 12 },
     },
@@ -136,7 +136,7 @@ export const ComposerOnLine: Story = {
 /** A composer open on a removed line, which comments on the file and quotes it. */
 export const ComposerOnRemovedLine: Story = {
   args: {
-    review: reviewCode,
+    review: withoutBar(reviewCode),
     ui: {
       composer: {
         level: "file",
@@ -155,7 +155,7 @@ export const ComposerOnRemovedLine: Story = {
 /** A composer open on a passage that has no comment yet. */
 export const ComposerOnPassage: Story = {
   args: {
-    review: reviewDoc,
+    review: withoutBar(reviewDoc),
     ui: {
       composer: {
         level: "passage",
@@ -175,7 +175,7 @@ export const ComposerOnPassage: Story = {
 /** A composer open in a file's own slot, under its comments. */
 export const ComposerOnFile: Story = {
   args: {
-    review: reviewCode,
+    review: withoutBar(reviewCode),
     ui: {
       composer: { level: "file", path: "internal/upload/backoff.go" },
     },
@@ -215,41 +215,10 @@ function withoutBar(review: Review): Review {
     : { ...review, acting: { ...review.acting, bar: null } };
 }
 
-/** A composer open and nothing pinned to the foot of the screen. */
-export const ComposerWithoutBar: Story = {
-  args: {
-    review: withoutBar(reviewCode),
-    ui: {
-      composer: { level: "line", path: "internal/upload/worker.go", line: 12 },
-      composerText: "Why is this",
-    },
-  },
-  play: async ({ canvasElement }) => {
-    await expect(
-      pick(canvasElement, "tr.thread .composer textarea"),
-    ).toHaveValue("Why is this");
-    await expect(canvasElement.querySelector(".decide")).toBeNull();
-  },
-};
-
-/** A comment being edited and nothing pinned to the foot of the screen. */
-export const EditWithoutBar: Story = {
-  args: {
-    review: withoutBar(reviewCode),
-    ui: { editing: ["5"] },
-  },
-  play: async ({ canvasElement }) => {
-    await expect(
-      pick(canvasElement, "tr.thread form#comment-5 textarea"),
-    ).toBeVisible();
-    await expect(canvasElement.querySelector(".decide")).toBeNull();
-  },
-};
-
 /** A comment shown as the field it is edited in. */
 export const EditingAComment: Story = {
   args: {
-    review: reviewCode,
+    review: withoutBar(reviewCode),
     ui: { editing: ["5"] },
   },
   play: async ({ canvasElement }) => {
@@ -267,7 +236,7 @@ export const EditingAComment: Story = {
  */
 export const ComposerFailed: Story = {
   args: {
-    review: reviewCode,
+    review: withoutBar(reviewCode),
     ui: {
       composer: { level: "line", path: "internal/upload/worker.go", line: 12 },
       composerText: "   ",
@@ -286,7 +255,7 @@ export const ComposerFailed: Story = {
 /** A save that reached no server says so in the edit form, which keeps its text. */
 export const EditFailed: Story = {
   args: {
-    review: reviewCode,
+    review: withoutBar(reviewCode),
     ui: {
       editing: ["5"],
       editText: { "5": "A sharper note." },
@@ -305,7 +274,7 @@ export const EditFailed: Story = {
 /** A delete that got no answer in time says so after the comment's actions. */
 export const CommentActionsFailed: Story = {
   args: {
-    review: reviewCode,
+    review: withoutBar(reviewCode),
     ui: {
       failures: {
         "comment:5":
@@ -405,18 +374,6 @@ export const UnsentFailed: Story = {
   },
 };
 
-/** A comment is still being written, so the verdict waits. */
-export const BarWhileWriting: Story = {
-  args: { review: reviewCode, bar: { unsaved: true, held: true } },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(pick(canvasElement, ".decide")).getByText(
-        "A comment is still being written.",
-      ),
-    ).toBeVisible();
-  },
-};
-
 /** The stream is down, so a verdict could not be sent. */
 export const BarOffline: Story = {
   args: { review: reviewCode, bar: { offline: true, held: true } },
@@ -429,9 +386,9 @@ export const BarOffline: Story = {
   },
 };
 
-/** The bar with no note field: the count and the two verdicts. */
-export const BarWithoutNote: Story = {
-  args: { review: reviewCode, bar: { withNote: false } },
+/** The bar at rest: the count and the two verdicts, with no note field. */
+export const BarAtRest: Story = {
+  args: { review: reviewCode },
   play: async ({ canvasElement }) => {
     const bar = pick(canvasElement, ".decide");
     await expect(bar.querySelector("textarea")).toBeNull();
@@ -440,8 +397,8 @@ export const BarWithoutNote: Story = {
 };
 
 /** A request for changes with no comment is refused, and the bar says why. */
-export const BarRefusedWithoutNote: Story = {
-  args: { review: reviewFresh, bar: { withNote: false, refused: true } },
+export const BarRefused: Story = {
+  args: { review: reviewFresh, bar: { refused: true } },
   play: async ({ canvasElement }) => {
     const bar = pick(canvasElement, ".decide");
     await expect(
@@ -451,33 +408,18 @@ export const BarRefusedWithoutNote: Story = {
   },
 };
 
-/** A request for changes with nothing to act on is refused, with the note kept. */
-export const BarRefused: Story = {
-  args: {
-    review: reviewFresh,
-    bar: { refused: true, note: "" },
-  },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(pick(canvasElement, ".decide")).getByText(
-        "Requesting changes needs something to act on.",
-      ),
-    ).toBeVisible();
-  },
-};
-
-/** A verdict that could not be sent says so at the foot of the bar, note kept. */
+/** A verdict that could not be sent says so at the foot of the bar. */
 export const BarFailed: Story = {
   args: {
     review: reviewCode,
-    bar: { failure: "Cannot reach Eyeball.", note: "Close it out." },
+    bar: { failure: "Cannot reach Eyeball." },
   },
   play: async ({ canvasElement }) => {
     const bar = pick(canvasElement, ".decide");
     await expect(within(bar).getByRole("alert")).toHaveTextContent(
       "Cannot reach Eyeball.",
     );
-    await expect(bar.querySelector("textarea")).toHaveValue("Close it out.");
+    await expect(bar.querySelector("textarea")).toBeNull();
   },
 };
 

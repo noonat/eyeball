@@ -39,10 +39,13 @@ export const States: Story = {
       title="Review, the decision bar and the screen before its view"
       intro={
         <>
-          The bar says what stands between the reader and a verdict: a comment
-          still being written, a stream that is down, or a request for changes
-          that has nothing to act on. The last frame is the screen before its
-          view arrives, with the wordmark where the title will be.
+          The bar holds the count and the two verdicts, with no note field. It
+          says what stands between the reader and a verdict: a stream that is
+          down, a verdict that could not be sent, or a request for changes with
+          no comment. It is not drawn while a comment is being written, so the
+          composer and edit frames on the comments sheet have none. The last
+          frame is the screen before its view arrives, with the wordmark where
+          the title will be.
         </>
       }
       entries={all}

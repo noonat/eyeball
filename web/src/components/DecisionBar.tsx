@@ -41,9 +41,9 @@ export interface BarGuard {
 interface DecisionBarProps extends BarGuard {
   readonly count: number;
   /**
-   * Whether the bar has a field for a note. A story draws the bar without
-   * one, as it will be once the verdict takes none, and the live screen keeps
-   * the field until then.
+   * Whether the bar has a field for a note. The bar has none, as it will be
+   * once the verdict takes none. The live screen asks for the field until
+   * then.
    */
   readonly withNote?: boolean | undefined;
   /** The verdict note as typed. */
@@ -79,7 +79,7 @@ interface DecisionBarProps extends BarGuard {
  */
 export function DecisionBar({
   count,
-  withNote = true,
+  withNote = false,
   note,
   onNote,
   held,

@@ -71,3 +71,40 @@ export const EveryStateIsOnASheet: Story = {
     ).toEqual([]);
   },
 };
+
+/**
+ * The owner approved the review screen with no note field, and with no bar
+ * while a comment is written or edited. A story that drew either would show a
+ * state the screen no longer has, so this fails with its id.
+ */
+export const NoStoryShowsTheOldBar: Story = {
+  render: () => <p>No story shows a note field or a bar beside a form.</p>,
+  play: async () => {
+    const withNote: string[] = [];
+    const besideForm: string[] = [];
+    const modules = { review, states: reviewStatesModule };
+    for (const [group, mod] of Object.entries(modules)) {
+      for (const [name, story] of Object.entries(mod)) {
+        if (name === "default" || Array.isArray(story) || !("args" in story)) {
+          continue;
+        }
+        const args = story.args;
+        if (args === undefined) {
+          continue;
+        }
+        const id = `${group}.${name}`;
+        if (args.bar?.withNote === true || args.bar?.note !== undefined) {
+          withNote.push(id);
+        }
+        const writing =
+          args.ui?.composer !== undefined ||
+          (args.ui?.editing ?? []).length > 0;
+        if (writing && args.review.acting?.bar != null) {
+          besideForm.push(id);
+        }
+      }
+    }
+    await expect(withNote).toEqual([]);
+    await expect(besideForm).toEqual([]);
+  },
+};
