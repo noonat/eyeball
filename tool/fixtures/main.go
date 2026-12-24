@@ -4,12 +4,12 @@
 // A queue state is built in a store of its own. The project view, the tree and
 // the file pages are read from a few worlds of real repositories, and the files
 // their views point at are read through the raw route. The markup files beside
-// the views, which a story compares its component with, and the answers the
-// template routes gave for a composer, a comment, the decision bar and the other
-// writes, review-*.html and review-*.txt, are kept as they last came out, from
-// template pages and routes that no longer exist, and are not written or
-// checked here. composers.ts, the query each composer answer was asked for, is
-// kept the same way.
+// the views, which a story compares its component with, are kept as they last
+// came out, from template pages that no longer exist, and are not written or
+// checked here. The composer answers, review-composer-*.html, are kept the same
+// way for composerAt.test.ts, which reads their hidden fields as the oracle for
+// the app's request. composers.ts, the query each composer answer was asked
+// for, is kept with them.
 //
 // Every state is built through the server's own handlers, on a fixed clock, so
 // a review's id and a row's age are the same on every run.
@@ -202,10 +202,8 @@ func readScenes(ctx context.Context, key string, out map[string][]byte) error {
 }
 
 // readPage reads a review page's view and the raw files its cards point at. The
-// page's template markup, review-*.html, is frozen as the other template pages'
-// are: the review routes answer the shell, so no route draws the template page
-// any more, and the files stay as they last came out. A story still compares
-// its component with each one.
+// page's template markup is not written: the review routes answer the shell, so
+// no route draws the template page any more.
 func readPage(w *world, ps pageState, out map[string][]byte) error {
 	address := ps.address(w.ids)
 	body, err := w.get("/api" + address)

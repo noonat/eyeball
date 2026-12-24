@@ -65,7 +65,7 @@ internal/server/      HTTP: routes, handlers, middleware
 internal/store/       SQLite: reviews, rounds, comments, decisions
 internal/tailnet/     the tsnet node behind an interface, and the goroutine owning it
 internal/view/        the surface API's JSON views, which web/src/api/types.ts is generated from
-internal/viewdoc/     draws a view as the template pages drew it, for tests that read a screen's content. They prove what the views carry, and the stories compared with the frozen .html files prove what the app draws
+internal/viewdoc/     draws a view as the template pages drew it, for tests that read a screen's content. They prove what the views carry, and the stories prove what the app draws, and the queue, project, tree and file stories are also compared with frozen .html files
 tool/apitypes/        writes web/src/api/types.ts from internal/view, and fails when the committed file differs
 tool/appicon/         renders the installed page's icons, committed under web/static/icons
 tool/fixtures/        writes the views of seeded states, and the files they point at, into web/src/fixtures, and fails when they differ

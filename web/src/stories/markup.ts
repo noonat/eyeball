@@ -18,39 +18,6 @@ function keepsSpace(text: Node): boolean {
 }
 
 /**
- * Attributes the template pages carry for the script that drove them and the
- * app has no use for: the hx- ones, the hooks its script found elements by, and the
- * facts a page printed for its own script to read. A component draws none of
- * them, and none changes what a page looks like.
- */
-const scriptAttributes = new Set([
-  "data-level",
-  "data-target",
-  "data-cancel",
-  "data-retry",
-  "data-discard",
-  "data-body",
-  "data-path",
-  "data-stream",
-  "data-stamp",
-  "data-place",
-  "data-review",
-  "data-round",
-  "data-against",
-]);
-
-/** Whether an attribute is one of the script's, which is not compared. */
-function isScriptAttribute(node: Element, name: string): boolean {
-  return (
-    name.startsWith("hx-") ||
-    scriptAttributes.has(name) ||
-    // The app sets a skeleton's size as properties, where the page's script
-    // did through the same properties from its data attributes.
-    (name === "style" && node.classList.contains("skeleton"))
-  );
-}
-
-/**
  * Elements that draw nothing: a hidden one, a template a script clones, and the
  * hidden fields of a form whose values a component keeps as props.
  */
@@ -81,7 +48,6 @@ export function normalize(node: Node): string {
     return "";
   }
   const attrs = [...node.attributes]
-    .filter((attr) => !isScriptAttribute(node, attr.name))
     // The code table is focusable so a keyboard can scroll it. The template
     // page's table was not, and the approved markup is otherwise unchanged.
     .filter(
@@ -97,11 +63,6 @@ export function normalize(node: Node): string {
     .toSorted()
     .join(" ");
   const inside = [...node.childNodes].map(normalize).join("");
-  // The wrapper a comment's or a note's Markdown is drawn in has no style of
-  // its own, so the markup the template drew without it is the same markup.
-  if (node.tagName === "DIV" && node.classList.contains("md")) {
-    return inside;
-  }
   return `<${node.tagName.toLowerCase()}${attrs === "" ? "" : ` ${attrs}`}>${inside}</${node.tagName.toLowerCase()}>`;
 }
 
@@ -129,26 +90,4 @@ export function approvedMarkup(html: string): string[] {
   const holder = document.createElement("div");
   holder.innerHTML = html;
   return screenMarkup(holder);
-}
-
-/**
- * A fragment a template route answered with, normalized one top-level element
- * at a time. It is parsed as a template's content, which accepts a table row
- * with no table around it.
- */
-export function fragmentParts(html: string): string[] {
-  const holder = document.createElement("template");
-  holder.innerHTML = html;
-  return partsOf(holder.content);
-}
-
-/** The top-level elements of a drawn fragment, normalized the same way. */
-export function drawnParts(root: Node): string[] {
-  const copy = root.cloneNode(true);
-  copy.normalize();
-  return partsOf(copy);
-}
-
-function partsOf(root: Node): string[] {
-  return [...root.childNodes].map(normalize).filter((part) => part !== "");
 }
