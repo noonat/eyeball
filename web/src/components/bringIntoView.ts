@@ -1,3 +1,5 @@
+import { keepAboveKeyboard } from "./keyboardScroll";
+
 /**
  * Brings a form into view and puts the focus in its field. A form that opens in
  * a fold opens the fold, which a draft reopened there would otherwise leave
@@ -19,4 +21,7 @@ export function bringIntoView(element: HTMLFormElement, whole = true): void {
     : null;
   (opened ?? element).scrollIntoView({ block: "nearest" });
   element.querySelector("textarea")?.focus({ preventScroll: true });
+  // The scroll above puts the form at the screen's edge, where the keyboard
+  // the focus brings up on a phone would cover it.
+  keepAboveKeyboard(element);
 }

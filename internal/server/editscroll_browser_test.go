@@ -119,6 +119,40 @@ func TestServer_Surface_browserBarStepsAside(t *testing.T) {
 	returns("sending the review's box did not bring the bar back")
 }
 
+// and the keyboard then covers it unless the page scrolls it clear.
+func TestServer_Surface_browserComposerClearsKeyboard(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	repo := gitRepo(g, filepath.Join(t.TempDir(), "harbor"))
+	write(g, repo, "a.txt", "one\n")
+	for i := range 6 {
+		write(g, repo, fmt.Sprintf("d/%02d.txt", i), strings.Repeat("line\n", 40))
+	}
+	id := f.request(g, t, api.RequestBody{Caller: api.Caller{Dir: repo}, Paths: []string{"d"}, Note: "many"}).Review.ID
+	srv := httptest.NewServer(f.s.LoopbackSurface(browserToken))
+	t.Cleanup(srv.Close)
+	b := openBrowser(g, t)
+	b.phone(g)
+	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
+	b.waitFor(g, `document.querySelectorAll("details.file .src").length > 100`)
+	row := `document.querySelector("details.file[data-path='d/02.txt'] tr[data-line='20']")`
+	b.eval(g, `window.scrollTo(0, scrollY + `+row+`.getBoundingClientRect().top - 700), true`)
+	time.Sleep(300 * time.Millisecond)
+	b.eval(g, row+`.click(), true`)
+	b.waitFor(g, `!!document.querySelector("tr.thread form.composer textarea")`)
+	time.Sleep(300 * time.Millisecond)
+	form := `document.querySelector("tr.thread form.composer").getBoundingClientRect()`
+	g.Expect(b.eval(g, `Math.round(`+form+`.bottom)`)).To(BeNumerically(">", 480), "the form was not at the foot of the screen to begin with")
+
+	// The keyboard comes up: the screen above it is 464 high.
+	b.call(g, "Emulation.setDeviceMetricsOverride", map[string]any{
+		"width": 390, "height": 464, "deviceScaleFactor": 2, "mobile": true,
+	})
+	time.Sleep(700 * time.Millisecond)
+	g.Expect(b.eval(g, `Math.round(`+form+`.bottom)`)).To(BeNumerically("<=", 464), "the form is under the keyboard")
+	g.Expect(b.eval(g, `Math.round(`+form+`.top)`)).To(BeNumerically(">=", 51), "the form is under the header")
+}
+
 // with the form open or after it closed, scrolls nothing and moves no focus.
 func TestServer_Surface_browserEditBringsOnce(t *testing.T) {
 	g := NewWithT(t)
@@ -261,6 +295,10 @@ func longBody(n int) string {
 // The decision bar steps aside while a composer or an edit form is open, with
 // A newer round arrives while an empty composer or an empty edit form is open.
 // Neither holds the round back, so it is taken up. If it has no place for the
+// A composer opened low on the screen ends above the keyboard. Headless
+// Chromium has no keyboard, so the visual viewport is shrunk to what a phone
+// leaves above one after the field has the focus, which is what iOS does when
+// the keyboard comes up: the form is scrolled to the foot of the screen first,
 // A form the tap opened is brought into view once. A round fetched again,
 // Tapping Edit on a comment keeps the comment on screen. The edit form is
 // tap touches the middle of an element, as a finger does.
