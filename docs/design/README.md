@@ -68,6 +68,12 @@ widening sheets are deleted, and their stories are the tearout. The page goes
 when every primitive it shows has an approved story. A new screen gets stories
 before it gets code.
 
+The comment cards and fields on `foundations.html` are specimens of the
+primitives. They draw every card with its quote and every field at its starting
+height, and the app differs in two places: a card under its line or passage has
+no quote, and a field grows with its text. The stories of `ReviewStates` show
+both, and they are the reference.
+
 ## The visual direction
 
 The visual language is the reading desk, with the agent's note as a letter. Spec
