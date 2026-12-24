@@ -182,12 +182,13 @@ func TestServer_Surface_answeredPassageOnCurrentRound(t *testing.T) {
 	g.Expect(round.Replies).To(HaveLen(4))
 	var lines []string
 	for _, r := range round.Replies {
-		lines = append(lines, r.Where+" | "+r.Body)
+		lines = append(lines, r.Where+" | "+r.Body+" | "+r.HTML)
 	}
+	files := "/reviews/" + itoa(a.id) + "/files/"
 	g.Expect(lines).To(ConsistOf(
-		"a.txt:2 | Line reply [y](c.txt)",
-		"d/g.md:3 | Passage reply [y](i.md)",
-		"d/g.md | File reply [y](i.md)",
-		"This review | Review reply [y](d/g.md)",
+		"a.txt:2 | Line reply [y](c.txt) | <p>Line reply <a href=\""+files+"c.txt\">y</a></p>\n",
+		"d/g.md:3 | Passage reply [y](i.md) | <p>Passage reply <a href=\""+files+"d/i.md\">y</a></p>\n",
+		"d/g.md | File reply [y](i.md) | <p>File reply <a href=\""+files+"d/i.md\">y</a></p>\n",
+		"This review | Review reply [y](d/g.md) | <p>Review reply <a href=\""+files+"d/g.md\">y</a></p>\n",
 	))
 }
