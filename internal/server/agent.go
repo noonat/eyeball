@@ -717,7 +717,6 @@ func (s *Server) waitState(ctx context.Context, reviewID int64) (api.WaitResult,
 	case decision != nil:
 		result.Kind = api.KindVerdict
 		result.Verdict = api.Verdict(decision.Verdict)
-		result.Note = decision.Note
 		decided := decision.Decided
 		result.DecidedAt = &decided
 		result.Comments = pick(released, func(c store.ReleasedComment) bool {

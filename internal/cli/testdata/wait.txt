@@ -1,5 +1,4 @@
 review 1, round 1: changes requested
-note: Close.
 
 comment 1 on a.txt line 2 (round 1)
   > two

@@ -165,7 +165,7 @@ var mappings = []mapping{
 		err:    store.ErrEmptyChangeRequest,
 		status: http.StatusBadRequest,
 		code:   api.CodeEmptyChangeRequest,
-		fix:    "write a comment or add a note saying what to change",
+		fix:    "write a comment saying what to change",
 	},
 	{
 		name:   "store.ErrInvalidPath",

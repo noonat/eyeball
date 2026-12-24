@@ -80,7 +80,6 @@ export const EveryStateIsOnASheet: Story = {
 export const NoStoryShowsTheOldBar: Story = {
   render: () => <p>No story shows a note field or a bar beside a form.</p>,
   play: async () => {
-    const withNote: string[] = [];
     const besideForm: string[] = [];
     const modules = { review, states: reviewStatesModule };
     for (const [group, mod] of Object.entries(modules)) {
@@ -93,9 +92,6 @@ export const NoStoryShowsTheOldBar: Story = {
           continue;
         }
         const id = `${group}.${name}`;
-        if (args.bar?.withNote === true || args.bar?.note !== undefined) {
-          withNote.push(id);
-        }
         const writing =
           args.ui?.composer !== undefined ||
           (args.ui?.editing ?? []).length > 0;
@@ -104,7 +100,6 @@ export const NoStoryShowsTheOldBar: Story = {
         }
       }
     }
-    await expect(withNote).toEqual([]);
     await expect(besideForm).toEqual([]);
   },
 };

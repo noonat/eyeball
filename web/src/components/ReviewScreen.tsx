@@ -21,20 +21,15 @@ interface ReviewScreenProps {
   readonly review: Review;
   /** The page's own state: the open composer, a comment being edited. */
   readonly ui?: Partial<ReviewUi> | undefined;
-  /** The verdict note as typed, and what stands between the reader and a verdict. */
+  /** What stands between the reader and a verdict. */
   readonly bar?:
     | (BarGuard & {
-        withNote?: boolean;
-        note?: string;
-        onNote?: (note: string) => void;
         held?: boolean;
         refused?: boolean;
         failure?: string;
       })
     | undefined;
-  readonly onDecide?:
-    | ((verdict: "changes" | "approve", note: string) => void)
-    | undefined;
+  readonly onDecide?: ((verdict: "changes" | "approve") => void) | undefined;
   readonly offline?: boolean | undefined;
   readonly updateReady?: boolean | undefined;
   readonly onRetry?: (() => void) | undefined;

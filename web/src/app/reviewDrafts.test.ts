@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 // What the template page saved for one round, as its script wrote it: the
-// verdict's note, the review's box, the composer with the query it was opened
+// verdict's note, which the app no longer keeps, the review's box, the composer with the query it was opened
 // by, an edit form by its comment, and a card it could not send with the form it
 // came from.
 const template = {
@@ -46,10 +46,10 @@ const template = {
   ],
 };
 
-test("a draft of all five parts, stored as the template stored it, is restored", () => {
+test("a draft of the template's parts is restored, and its verdict note is dropped", () => {
   remember(key, template);
   const saved = recallDrafts("7", 1);
-  expect(saved.note).toBe("A note in progress");
+  expect("note" in saved).toBe(false);
   expect(saved.review).toBe("Half a review comment");
   expect(saved.anchored?.text).toBe("About line two");
   expect(anchorOf(saved.anchored?.query ?? {})).toEqual({
@@ -81,7 +81,6 @@ test("the unsent card's retry sends the key it was first sent under", () => {
 test("a draft the app saves is the shape the template reads", () => {
   const saved = draftOf(
     {
-      note: "A note in progress",
       reviewText: "Half a review comment",
       composer: { level: "line", path: "a.txt", line: 2 },
       composerText: "About line two",
@@ -126,7 +125,6 @@ test("a draft the app saves is the shape the template reads", () => {
   );
   storeDrafts("7", 1, saved);
   expect(recall(key)).toEqual({
-    note: "A note in progress",
     review: "Half a review comment",
     anchored: template.anchored,
     edits: { "5": "Edited text" },
@@ -142,13 +140,11 @@ test("a draft with nothing in it is forgotten", () => {
 
 test("a part with the wrong shape is dropped alone", () => {
   const saved = readDrafts({
-    note: 3,
     review: "Kept",
     anchored: { query: "x", text: 4 },
     edits: { "1": "kept", "2": 9 },
     unsent: [{ action: "x" }, template.unsent[0]],
   });
-  expect(saved.note).toBeUndefined();
   expect(saved.review).toBe("Kept");
   expect(saved.anchored).toBeUndefined();
   expect(saved.edits).toEqual({ "1": "kept" });

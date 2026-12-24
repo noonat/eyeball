@@ -377,10 +377,6 @@ export interface DecisionRequest {
    * Verdict is the decision.
    */
   verdict: Verdict;
-  /**
-   * Note is the text sent with the verdict, and is empty for none.
-   */
-  note: string;
 }
 
 /**

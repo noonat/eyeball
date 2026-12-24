@@ -39,7 +39,7 @@ const (
 	// CodeDaemonUnavailable is a daemon that could not be reached or started.
 	// The client reports it.
 	CodeDaemonUnavailable Code = "daemon_unavailable"
-	// CodeEmptyChangeRequest is a change request with no comment and no note.
+	// CodeEmptyChangeRequest is a change request with no comment.
 	CodeEmptyChangeRequest Code = "empty_change_request"
 	// CodeInternal is a failure inside the daemon. Its message never carries
 	// the underlying error, which is in the daemon's log.
@@ -357,8 +357,6 @@ type WaitResult struct {
 	Review Review `json:"review"`
 	// Verdict is the latest round's decision, empty unless Kind is verdict.
 	Verdict Verdict `json:"verdict"`
-	// Note is the reviewer's note on the round, empty if none.
-	Note string `json:"note"`
 	// DecidedAt is when the verdict was given, and null without one. It is
 	// always present, so a --format template that names it does not fail on
 	// an answer with no verdict.

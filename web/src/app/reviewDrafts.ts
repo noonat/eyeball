@@ -10,8 +10,6 @@ import { composerId, type ComposerAt } from "../components/composerAt";
  * what was typed on the last page of the old build.
  */
 export interface Drafts {
-  /** The verdict's note. */
-  readonly note?: string;
   /** The review's own box. */
   readonly review?: string;
   /** The anchored composer, with where it was opened. */
@@ -89,9 +87,6 @@ export function readDrafts(saved: unknown): Drafts {
   const out: {
     -readonly [K in keyof Drafts]: Drafts[K];
   } = {};
-  if (typeof saved["note"] === "string") {
-    out.note = saved["note"];
-  }
   if (typeof saved["review"] === "string") {
     out.review = saved["review"];
   }

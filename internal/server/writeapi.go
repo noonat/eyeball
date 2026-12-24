@@ -176,7 +176,7 @@ func (s *Server) handleDecideJSON(w http.ResponseWriter, r *http.Request) error 
 	if !ok || err != nil {
 		return err
 	}
-	rj, err := s.recordVerdict(r.Context(), review, round, store.Verdict(req.Verdict), req.Note)
+	rj, err := s.recordVerdict(r.Context(), review, round, store.Verdict(req.Verdict))
 	if err != nil {
 		return err
 	}

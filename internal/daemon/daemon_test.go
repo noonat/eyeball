@@ -237,12 +237,11 @@ func TestRun_reviewLoopOnLoopback(t *testing.T) {
 		return res.StatusCode
 	}
 	g.Expect(write("/api/reviews/"+review+"/comments", `{"round": 1, "level": "line", "path": "a.txt", "start": 2, "body": "Why two?"}`)).To(Equal(http.StatusOK))
-	g.Expect(write("/api/reviews/"+review+"/decision", `{"round": 1, "verdict": "changes", "note": "Try again."}`)).To(Equal(http.StatusNoContent))
+	g.Expect(write("/api/reviews/"+review+"/decision", `{"round": 1, "verdict": "changes"}`)).To(Equal(http.StatusNoContent))
 
 	var waited api.WaitResult
 	g.Expect(get(g, t, p, "/agent/reviews/"+review+"/wait?dir="+repo, &waited)).To(Equal(http.StatusOK))
 	g.Expect(waited.Kind).To(Equal(api.KindVerdict))
-	g.Expect(waited.Note).To(Equal("Try again."))
 	g.Expect(waited.Comments).To(HaveLen(1))
 	g.Expect(waited.Comments[0].Body).To(Equal("Why two?"))
 	g.Expect(waited.Comments[0].Quoted).To(Equal("two"))

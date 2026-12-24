@@ -26,10 +26,10 @@ const (
 	emptyComment    = "A comment needs some text."
 	staleVerdict    = "This round was decided or withdrawn since the page loaded. The page reloads once nothing on it is unsaved."
 	releasedComment = "This comment went out with the verdict, so it can no longer change."
-	// emptyChangeRequest is the sentence beside a change request with no comment
-	// or note. The bar draws its own wording for this state, so the sentence is
+	// emptyChangeRequest is the sentence beside a change request with no
+	// comment. The bar draws its own wording for this state, so the sentence is
 	// what a client that draws nothing of its own can show.
-	emptyChangeRequest = "Requesting changes needs something to act on. Add a comment, or write a note with the verdict."
+	emptyChangeRequest = "Requesting changes needs a comment. Add one on a line, a file or the review."
 )
 
 // cardView is one comment's card, with Edit and Delete while it can change.
@@ -226,14 +226,16 @@ func (s *Server) removeComment(ctx context.Context, id int64) (*rejection, error
 
 // recordVerdict stores a verdict on a round. A change request with nothing in
 // it is a 422, which the route answers with the sentence.
-func (s *Server) recordVerdict(ctx context.Context, review store.Review, round store.Round, verdict store.Verdict, note string) (*rejection, error) {
+func (s *Server) recordVerdict(ctx context.Context, review store.Review, round store.Round, verdict store.Verdict) (*rejection, error) {
 	if verdict != store.VerdictApprove && verdict != store.VerdictChanges {
 		return &rejection{status: http.StatusBadRequest, text: notThisForm}, nil
 	}
 	if review.State != store.StateOpen || round.Number != review.LatestRound {
 		return &rejection{status: http.StatusConflict, text: staleVerdict}, nil
 	}
-	err := s.db.Decide(ctx, round.ID, verdict, note)
+	// A verdict carries no note. The store still takes one for the notes it
+	// holds from before, and a change request needs a comment on its own.
+	err := s.db.Decide(ctx, round.ID, verdict, "")
 	switch {
 	case errors.Is(err, store.ErrEmptyChangeRequest):
 		return &rejection{status: http.StatusUnprocessableEntity, text: emptyChangeRequest}, nil

@@ -6125,7 +6125,7 @@ eyeball abandon &lt;id&gt;                              withdraw the question
 
         </div>
         <div class="decide">
-          <div class="notice warn"><span class="glyph i i-triangle-alert" aria-hidden="true"></span><span><strong>Requesting changes needs something to act on.</strong> Add a comment, or write a note with the verdict.</span></div>
+          <div class="notice warn"><span class="glyph i i-triangle-alert" aria-hidden="true"></span><span><strong>Requesting changes needs a comment.</strong> Add one on a line, a file or the review.</span></div>
           <div class="buttons"><a class="btn danger" href="#large">Request changes</a><a class="btn primary" href="#large">Approve</a></div>
         </div>
         </div>
@@ -6164,7 +6164,7 @@ eyeball abandon &lt;id&gt;                              withdraw the question
     retyping.</li>
     <li><b>The refusal appears on the bar, above the buttons.</b> Both buttons
     stay live: approving with no comment is a valid verdict, and only requesting
-    changes needs something to act on.</li>
+    changes needs a comment.</li>
   </ul>
 </section>
 
@@ -6566,15 +6566,15 @@ eyeball abandon &lt;id&gt;                              withdraw the question
 
 <!-- ============================================================ deciding -->
 <section class="spec" id="deciding">
-  <h2>Deciding <span class="tag">the review box, the verdict note, a verdict not sent</span></h2>
+  <h2>Deciding <span class="tag">the review box, a verdict not sent</span></h2>
   <p>The review level is always on an open round, under the agent&rsquo;s note,
   so a review of files with no line to tap still takes the comment that matters
-  most. The verdict note sits in the bar, above the buttons, where the refusal
-  points.</p>
+  most. The bar holds the count and the two buttons, with no note: what the
+  reviewer has to say about the whole review is a review-level comment.</p>
 
   <div class="pair">
     <figure class="frame">
-      <figcaption>light &mdash; the review box and a verdict note</figcaption>
+      <figcaption>light &mdash; the review box</figcaption>
       <div class="phone lg" data-theme="light"><div class="app">
         <div class="topbar"><a class="back" href="queue.html"><span class="i i-chevron-left" aria-hidden="true"></span>Queue</a><h1>Retry ladder</h1><span class="eye" role="img" aria-label="3 waiting"><span class="iris">3</span></span></div>
         <div class="scroll"><div class="page">
@@ -6603,7 +6603,6 @@ eyeball abandon &lt;id&gt;                              withdraw the question
         </div>
         <div class="decide">
           <div class="tally"><span class="i i-message-square" aria-hidden="true"></span><span class="pill plain">2 comments</span><span>Ready to send</span></div>
-          <textarea class="field" aria-label="Verdict note">Close. Make the first wait a constant with the measurement beside it.</textarea>
           <div class="buttons"><button type="button" class="btn danger">Request changes</button><button type="button" class="btn primary">Approve</button></div>
         </div>
         </div>
@@ -6639,7 +6638,6 @@ eyeball abandon &lt;id&gt;                              withdraw the question
         </div>
         <div class="decide">
           <div class="tally"><span class="i i-message-square" aria-hidden="true"></span><span class="pill plain">2 comments</span><span>Ready to send</span></div>
-          <textarea class="field" aria-label="Verdict note">Close. Make the first wait a constant with the measurement beside it.</textarea>
           <span class="failed"><span class="i i-circle-alert" aria-hidden="true"></span><span>Cannot reach Eyeball.</span></span>
           <div class="buttons"><button type="button" class="btn danger">Request changes</button><button type="button" class="btn primary">Approve</button></div>
         </div>
