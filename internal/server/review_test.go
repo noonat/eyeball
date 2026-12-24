@@ -149,6 +149,7 @@ func Test_underRemovedRow(t *testing.T) {
 		{Class: "del", Number: 2},
 		{Class: "add", Number: 2},
 		{Class: "del", Number: 7},
+		{Class: "add", Number: 9},
 	}}
 	removed := func(old int, base bool) store.Comment {
 		return store.Comment{Level: store.LevelFile, Path: "a.go", OldLine: old, OldBase: base}
@@ -210,6 +211,11 @@ func Test_underRemovedRow(t *testing.T) {
 		{
 			name:  "the number of an added row",
 			c:     removed(1, false),
+			round: 2,
+		},
+		{
+			name:  "a number that is only an added row",
+			c:     removed(9, false),
 			round: 2,
 		},
 		{

@@ -167,10 +167,12 @@ function line(value: string | undefined): number | undefined {
 /**
  * The anchor a query names, or nothing where it names none. One reading serves
  * a draft reopened and a query a draft of the template build holds, so both
- * are read the way the app writes one.
+ * are read the way the app writes one. `page` is the comparison and round the
+ * draft is reopened on.
  */
 export function anchorOf(
   query: Readonly<Record<string, string>>,
+  page?: { readonly against: string; readonly round: number },
 ): ComposerAt | undefined {
   const path = query["path"];
   switch (query["level"]) {
@@ -181,7 +183,14 @@ export function anchorOf(
         return undefined;
       }
       const old = line(query["oldline"]);
-      return old === undefined
+      // A removed row's number is the one on the side of the comparison it
+      // was opened in. Where the page is read against the other, the number
+      // names another row, so the draft reopens on the file.
+      const moved =
+        page !== undefined &&
+        isBase(query["against"] ?? "", page.round) !==
+          isBase(page.against, page.round);
+      return old === undefined || moved
         ? { level: "file", path }
         : { level: "file", path, oldLine: old };
     }
@@ -283,6 +292,15 @@ export function requestOf(
   };
 }
 
+/**
+ * Whether a round is read against the review's base. A first round has no
+ * previous round, so it is the base's whatever the address says, as the server
+ * reads it.
+ */
+export function isBase(against: string, round: number): boolean {
+  return round === 1 || against === "base";
+}
+
 /** The comparison a round is read against: "base" for the whole review. */
 export function againstOf(review: Review): string {
   return review.acting?.against === "base" ? "base" : "";
@@ -304,7 +322,9 @@ export function requestAt(
     case "review":
       return { level: "review" };
     case "file":
-      return request.old_line > 0 && request.against === against
+      return request.old_line > 0 &&
+        isBase(request.against, request.round) ===
+          isBase(against, request.round)
         ? { level: "file", path: request.path, oldLine: request.old_line }
         : { level: "file", path: request.path };
     case "line":

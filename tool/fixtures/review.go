@@ -79,6 +79,7 @@ const (
 	lostBefore  = "package lost\n\nconst a = 1\n"
 	lostAfter   = "package lost\n\nconst a = 2\n"
 	withdrawn   = "package withdrawn\n\nconst b = 2\n"
+	answersBase = "package answers\n\nconst limit = 2\n\nconst wait = 10\n"
 	answersOne  = "package answers\n\nconst limit = 3\n\nconst wait = 10\n"
 	answersTwo  = "package answers\n\nconst limit = 5\n\nconst wait = 10\n"
 	answersDocA = "# Answers\n\n## Limits\n\nThe limit is three.\n"
@@ -145,6 +146,7 @@ func seedReview(w *world) error {
 		"internal/forms/a.go":         formsBefore,
 		"internal/forms/doc/forms.md": formsDocOld,
 		"internal/withdrawn/w.go":     "package withdrawn\n",
+		"internal/answers/limits.go":  answersBase,
 	}
 	for name, content := range listed {
 		files[name] = content
@@ -450,7 +452,7 @@ func seedAnswered(w *world, harbor project) error {
 	w.ago(270 * time.Minute)
 	removed := []store.NewComment{
 		{Level: store.LevelFile, Path: "internal/answers/limits.go", OldLine: 3, Quoted: "const limit = 3", Body: "Was three ever measured, or was it a guess?"},
-		{Level: store.LevelFile, Path: "internal/answers/limits.go", OldLine: 3, OldBase: true, Quoted: "const limit = 3", Body: "The same question, asked against the base."},
+		{Level: store.LevelFile, Path: "internal/answers/limits.go", OldLine: 3, OldBase: true, Quoted: "const limit = 2", Body: "The same question, asked against the base."},
 		{Level: store.LevelFile, Path: "internal/answers/limits.go", Quoted: "const limit = 3", Body: "Stored before the old line was kept."},
 	}
 	for i, nc := range removed {

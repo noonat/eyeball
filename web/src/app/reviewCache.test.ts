@@ -204,3 +204,20 @@ test("a comment sent from a removed row in the other comparison lands in no row'
   expect((body?.comments ?? []).map((c) => c.id)).toContain("901");
   expect(body?.threads?.some((t) => t.old_line === 3)).toBe(false);
 });
+
+test("a comment sent from a number that is only an added row goes to the file's list", () => {
+  const card = reviewCode.cards?.find((c) => c.path.endsWith("worker.go"));
+  const rows = card?.body?.rows ?? [];
+  if (card === undefined) {
+    throw new Error("the fixture lacks the worker card");
+  }
+  // The card has added rows 4 to 6, and its only removed row is 3.
+  expect(rows.some((r) => r.kind === "add" && r.number === 4)).toBe(true);
+  expect(rows.some((r) => r.kind === "del" && r.number === 4)).toBe(false);
+  const at = { level: "file", path: card.path, oldLine: 4 } as const;
+  const body = placeComment(reviewCode, at, sent, 2).cards?.find(
+    (c) => c.id === card.id,
+  )?.body;
+  expect((body?.comments ?? []).map((c) => c.id)).toContain("901");
+  expect(body?.threads?.some((t) => t.old_line === 4)).toBe(false);
+});

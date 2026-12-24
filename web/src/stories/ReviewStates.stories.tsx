@@ -273,6 +273,10 @@ export const RemovedLineUnplaced: Story = {
     await expect(canvasElement.querySelector("tr[data-old='99']")).toBeNull();
     const card = pick(canvasElement, "#comments-6feac3716839 .comment");
     await expect(within(card).getByText("Sending…")).toBeVisible();
+    // The other acting card has no such row either, and does not list it.
+    await expect(
+      pick(canvasElement, "#comments-69fc8c325ab6"),
+    ).not.toHaveTextContent("Where did this go?");
   },
 };
 

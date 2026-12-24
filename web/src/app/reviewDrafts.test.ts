@@ -12,7 +12,7 @@ import {
   storeDrafts,
   valuesOf,
 } from "./reviewDrafts";
-import { draftOf, outboxOf } from "./useReview";
+import { draftOf, outboxOf, pendingOf, reopenAt } from "./useReview";
 
 const key = draftKey("7", 1);
 
@@ -206,5 +206,63 @@ test("a comment sent from a removed row in the other comparison is drawn with th
     level: "file",
     path: "a.go",
     oldLine: 3,
+  });
+});
+
+test("a round 1 comment from a removed row is the base's whichever address it was sent from", () => {
+  const first = { ...removedRequest, round: 1 };
+  const at = { level: "file", path: "a.go", oldLine: 3 };
+  expect(requestAt({ ...first, against: "base" }, "")).toEqual(at);
+  expect(requestAt({ ...first, against: "" }, "base")).toEqual(at);
+});
+
+test("an unsent removed-row comment restored on the other comparison is drawn with the file's", () => {
+  const request = { ...removedRequest, against: "base" };
+  const restored = outboxOf([
+    { action: "", target: "", values: valuesOf(request), where: "a.go" },
+  ]);
+  expect(pendingOf(restored, "").map((p) => p.at)).toEqual([
+    { level: "file", path: "a.go" },
+  ]);
+  expect(pendingOf(restored, "base").map((p) => p.at)).toEqual([
+    { level: "file", path: "a.go", oldLine: 3 },
+  ]);
+});
+
+test("a draft on a removed row reopens on it only on the comparison it was opened in", () => {
+  const query = queryOf({ level: "file", path: "a.go", oldLine: 3 }, "base");
+  const on = (against: string, round = 2) =>
+    anchorOf(query, { against, round });
+  expect(on("base")).toEqual({ level: "file", path: "a.go", oldLine: 3 });
+  expect(on("")).toEqual({ level: "file", path: "a.go" });
+  // A first round is the base's whatever the address says.
+  expect(on("", 1)).toEqual({ level: "file", path: "a.go", oldLine: 3 });
+  const previous = queryOf({ level: "file", path: "a.go", oldLine: 3 }, "");
+  expect(anchorOf(previous, { against: "base", round: 2 })).toEqual({
+    level: "file",
+    path: "a.go",
+  });
+});
+
+test("a removed row's draft is reopened on the file where the page reads the other comparison", () => {
+  const card = reviewCode.cards?.find((c) => c.path.endsWith("worker.go"));
+  if (card === undefined) {
+    throw new Error("the fixture lacks the worker card");
+  }
+  const saved = {
+    anchored: {
+      query: queryOf({ level: "file", path: card.path, oldLine: 3 }, "base"),
+      text: "Half a thought",
+    },
+  };
+  const review = { ...reviewCode, round: 2 };
+  expect(reopenAt(saved, review, "base")).toEqual({
+    level: "file",
+    path: card.path,
+    oldLine: 3,
+  });
+  expect(reopenAt(saved, review, "")).toEqual({
+    level: "file",
+    path: card.path,
   });
 });

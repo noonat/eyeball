@@ -187,7 +187,7 @@
             "id": "22",
             "href": "/api/reviews/12/comments/22",
             "where": "internal/answers/limits.go, removed line 3 of the base",
-            "quoted": "const limit = 3",
+            "quoted": "const limit = 2",
             "body": "The same question, asked against the base.",
             "html": "\u003cp\u003eThe same question, asked against the base.\u003c/p\u003e\n",
             "late": false,
