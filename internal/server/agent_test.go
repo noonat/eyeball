@@ -487,6 +487,32 @@ func TestServer_namesTheAgentFromTheCallersHome(t *testing.T) {
 	g.Expect(statusIDs(status.Reviews)).To(Equal([]int64{got.Review.ID}))
 }
 
+// A comment on a removed line reaches the agent with its old line and the side
+// it was numbered on, in a wait and in the answer to a reply. One with no old
+// line carries zero and false.
+func TestServer_oldLineOnTheWire(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	repo := gitRepo(g, filepath.Join(t.TempDir(), "harbor"))
+	me := api.Caller{Dir: repo}
+	id := f.request(g, t, api.RequestBody{Caller: me, Paths: []string{"a.txt"}, Note: "first"}).Review.ID
+	round := f.latestRound(g, t, id)
+	removed := f.addComment(g, t, store.NewComment{RoundID: round, Level: store.LevelFile, Path: "a.txt", OldLine: 4, OldBase: true, Quoted: "}", Body: "On the base."})
+	plain := f.addComment(g, t, store.NewComment{RoundID: round, Level: store.LevelFile, Path: "a.txt", Quoted: "}", Body: "Stored before."})
+	f.decide(g, t, id, store.VerdictChanges, "")
+
+	waited := f.wait(g, t, id, me)
+	g.Expect(waited.Comments).To(HaveLen(2))
+	g.Expect([]any{waited.Comments[0].Level, waited.Comments[0].OldLine, waited.Comments[0].OldBase}).To(Equal([]any{"file", 4, true}))
+	g.Expect([]any{waited.Comments[1].OldLine, waited.Comments[1].OldBase}).To(Equal([]any{0, false}))
+
+	var replied api.ReplyResult
+	f.ok(g, t, http.MethodPost, "/agent/comments/"+itoa(removed.ID)+"/reply", api.ReplyBody{Caller: me, Body: "done"}, &replied)
+	g.Expect([]any{replied.Comment.OldLine, replied.Comment.OldBase}).To(Equal([]any{4, true}))
+	f.ok(g, t, http.MethodPost, "/agent/comments/"+itoa(plain.ID)+"/reply", api.ReplyBody{Caller: me, Body: "done"}, &replied)
+	g.Expect([]any{replied.Comment.OldLine, replied.Comment.OldBase}).To(Equal([]any{0, false}))
+}
+
 func TestServer_opensAReview(t *testing.T) {
 	g := NewWithT(t)
 	f := newFixture(g, t)

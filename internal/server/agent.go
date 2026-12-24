@@ -764,6 +764,8 @@ func apiComment(c store.ReleasedComment) api.Comment {
 		StartLine: c.StartLine,
 		EndLine:   c.EndLine,
 		Quoted:    c.Quoted,
+		OldLine:   c.OldLine,
+		OldBase:   c.OldBase,
 		Body:      c.Body,
 		Late:      c.Late,
 		Reply:     c.Reply,

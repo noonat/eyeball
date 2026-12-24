@@ -340,6 +340,13 @@ type Comment struct {
 	EndLine int `json:"end_line"`
 	// Quoted is the text the range covers.
 	Quoted string `json:"quoted"`
+	// OldLine is the number of the removed row a file-level comment was made
+	// on, on the left side of its comparison, and is zero for any other
+	// comment.
+	OldLine int `json:"old_line"`
+	// OldBase says that left side was the review's base, and is false where
+	// it was the previous round or there is no OldLine.
+	OldBase bool `json:"old_base"`
 	// Body is what the reviewer wrote.
 	Body string `json:"body"`
 	// Late says it was written after its round's verdict, or on a withdrawn

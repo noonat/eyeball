@@ -172,6 +172,8 @@ func printComment(w io.Writer, c api.Comment) {
 		where = fmt.Sprintf("%s lines %d-%d", c.Path, c.StartLine, c.EndLine)
 	case c.StartLine > 0:
 		where = fmt.Sprintf("%s line %d", c.Path, c.StartLine)
+	case c.OldLine > 0:
+		where = c.Path + ", " + api.RemovedLine(c.OldLine, c.OldBase, c.Round)
 	case c.Path != "":
 		where = c.Path
 	}
