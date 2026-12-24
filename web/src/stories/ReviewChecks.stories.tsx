@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
-import type { FileBody, Rendering, Review } from "../api/types";
+import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
+import type { Comment, FileBody, Rendering, Review } from "../api/types";
+import { CommentItem } from "../components/CommentList";
 import { ReviewScreen } from "../components/ReviewScreen";
+import { ReviewUiContext, readOnly } from "../components/reviewUi";
 import { reviewApproved, reviewCode } from "../fixtures";
 
 // States the committed template pages hold no copy of, so each asserts what it
@@ -191,5 +194,71 @@ export const SandboxedFrame: Story = {
     const cap = canvasElement.querySelector(".file > .rendered .cap");
     await expect(cap?.textContent).toContain("Sandboxed");
     await expect(cap?.querySelector("a.open")?.textContent).toContain("Open");
+  },
+};
+
+/**
+ * An edit form a tap opened takes the focus once. The page clears the mark
+ * when the form says it was brought, as the app does, so a form of the same
+ * comment that mounts again, as a refetch can make it, does not take it back.
+ */
+function EditOnce({ comment }: { readonly comment: Comment }) {
+  const [opened, setOpened] = useState<string | undefined>(comment.id);
+  const [mounts, setMounts] = useState(0);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setMounts((n) => n + 1);
+        }}
+      >
+        Mount the form again
+      </button>
+      <ReviewUiContext.Provider
+        value={{
+          ...readOnly,
+          editing: [comment.id],
+          editOpened: opened,
+          onEditBrought: (id) => {
+            setOpened((now) => (now === id ? undefined : now));
+          },
+        }}
+      >
+        <CommentItem key={mounts} comment={comment} />
+      </ReviewUiContext.Provider>
+    </>
+  );
+}
+
+/** A form a tap opened has the focus, and one mounted again does not take it. */
+export const EditFocusOnce: Story = {
+  args: { review: reviewCode },
+  render: () => (
+    <EditOnce
+      comment={
+        reviewCode.acting?.comments?.[0] ?? {
+          id: "1",
+          href: "/c/1",
+          where: "This review",
+          quoted: "",
+          body: "A comment.",
+          html: "<p>A comment.</p>",
+          late: false,
+          editable: true,
+        }
+      }
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox");
+    await expect(field).toHaveFocus();
+    field.blur();
+    await userEvent.click(
+      within(canvasElement).getByRole("button", {
+        name: "Mount the form again",
+      }),
+    );
+    await expect(within(canvasElement).getByRole("textbox")).not.toHaveFocus();
   },
 };

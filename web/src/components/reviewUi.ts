@@ -49,6 +49,13 @@ export interface ReviewUi {
    */
   readonly editing?: readonly string[] | undefined;
   readonly editText?: Readonly<Record<string, string>> | undefined;
+  /**
+   * The comment whose Edit the reader just tapped. Its form is brought into
+   * view and focused, which a form a draft reopened is not.
+   */
+  readonly editOpened?: string | undefined;
+  /** Called once the form has been brought into view, so it is not again. */
+  readonly onEditBrought?: ((id: string) => void) | undefined;
   readonly onEditText?: ((id: string, text: string) => void) | undefined;
   /**
    * The line a request that failed leaves beside its control, by the control:

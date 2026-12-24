@@ -1,3 +1,4 @@
+import { clearBrought, editOpenedFor, type Tapped } from "./editOpened";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -207,6 +208,11 @@ export function useReview(
   );
   const [composerLevel, setComposerLevel] = useState<Level | undefined>();
   const [focusTick, setFocusTick] = useState(0);
+  // The comment whose Edit was tapped, and the round it was tapped on, so a
+  // round that moves on leaves no tap behind.
+  const [tapped, setEditOpened] = useState<Tapped | undefined>();
+  const roundKey = `${review.id}:${String(review.round)}`;
+  const editOpened = editOpenedFor(tapped, roundKey);
   const [reviewText, setReviewText] = useState(() => saved.review ?? "");
   const [edits, setEdits] = useState<Readonly<Record<string, string>>>(() =>
     Object.fromEntries(
@@ -408,11 +414,19 @@ export function useReview(
   const edit = (id: string): void => {
     const comment = find(id);
     if (comment !== undefined) {
+      setEditOpened({ id, round: roundKey });
       setEdits((all) => ({ ...all, [id]: all[id] ?? comment.body }));
     }
   };
 
+  // The bring is one tap's: once the form has been brought, or closed, a form
+  // of the same comment mounted again is not.
+  const broughtEdit = (id: string): void => {
+    setEditOpened((held) => clearBrought(held, id));
+  };
+
   const closeEdit = (id: string): void => {
+    broughtEdit(id);
     setEdits((all) => {
       const { [id]: _gone, ...rest } = all;
       return rest;
@@ -664,6 +678,8 @@ export function useReview(
         onReviewText: setReviewText,
         editing: Object.keys(edits),
         editText: edits,
+        editOpened,
+        onEditBrought: broughtEdit,
         onEditText: (id, text) => {
           setEdits((all) => ({ ...all, [id]: text }));
         },

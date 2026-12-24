@@ -12,6 +12,10 @@ export function CommentItem({ comment }: { readonly comment: Comment }) {
       <CommentEdit
         comment={comment}
         text={ui.editText?.[comment.id]}
+        bring={ui.editOpened === comment.id}
+        onBrought={() => {
+          ui.onEditBrought?.(comment.id);
+        }}
         failure={ui.failures?.[`edit:${comment.id}`]}
         onText={(text) => {
           ui.onEditText?.(comment.id, text);
