@@ -95,17 +95,9 @@ function Passage({ passage, renderAfter, selected }: PassageProps) {
 
 /**
  * A comment's or a note's Markdown, as the server rendered it with the same
- * renderer a document uses, raw HTML off. The element is the one that holds it,
- * so a caller adds its own markup to `html` rather than wrapping it.
+ * renderer a document uses, raw HTML off. The wrapper has class `md`, which
+ * app.css styles for lists, code and links, and draws nothing of its own.
  */
-export function Markup({
-  html,
-  className,
-}: {
-  readonly html: string;
-  readonly className?: string;
-}) {
-  return (
-    <div className={className} dangerouslySetInnerHTML={{ __html: html }} />
-  );
+export function Markup({ html }: { readonly html: string }) {
+  return <div className="md" dangerouslySetInnerHTML={{ __html: html }} />;
 }

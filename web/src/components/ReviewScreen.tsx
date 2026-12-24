@@ -24,6 +24,7 @@ interface ReviewScreenProps {
   /** The verdict note as typed, and what stands between the reader and a verdict. */
   readonly bar?:
     | (BarGuard & {
+        withNote?: boolean;
         note?: string;
         onNote?: (note: string) => void;
         held?: boolean;
@@ -134,15 +135,13 @@ export function ReviewScreen({
 
 /** The agent's note, signed with the agent. */
 function Letter({ review }: { readonly review: Review }) {
-  const agent = review.agent
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
   return (
-    <Markup
-      className="note letter"
-      html={`${review.note}<span class="sig"><span class="agent">${agent}</span></span>`}
-    />
+    <div className="note letter">
+      <Markup html={review.note} />
+      <span className="sig">
+        <span className="agent">{review.agent}</span>
+      </span>
+    </div>
   );
 }
 
@@ -162,6 +161,7 @@ function Brief({ review }: { readonly review: Review }) {
           <Pill tone="waiting">Waiting {review.waiting}</Pill>
         )}
         <Pill tone="plain">Round {review.round}</Pill>
+        <Pill tone="plain">#{review.id}</Pill>
         <span className="who">
           <AppLink className="bit" href={review.project_href}>
             <Icon name="folder" />
@@ -231,10 +231,10 @@ function Verdict({ review }: { readonly review: Review }) {
 /** The note that went out with the verdict. */
 function VerdictNote({ note }: { readonly note: string }) {
   return (
-    <Markup
-      className="note"
-      html={`<span class="from">Verdict note</span>${note}`}
-    />
+    <div className="note">
+      <span className="from">Verdict note</span>
+      <Markup html={note} />
+    </div>
   );
 }
 

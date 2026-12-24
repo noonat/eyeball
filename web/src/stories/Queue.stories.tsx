@@ -41,7 +41,18 @@ function sameAsApproved(html: string): NonNullable<Story["play"]> {
 /** Three projects, four agents, every section. */
 export const Populated: Story = {
   args: { queue: populated },
-  play: sameAsApproved(populatedHtml),
+  play: async (context) => {
+    await sameAsApproved(populatedHtml)(context);
+    // The number an agent names a review by is on every row.
+    const rows = [...context.canvasElement.querySelectorAll("a.row")];
+    await expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const id = row.getAttribute("href")?.split("/").pop();
+      await expect(row.querySelector(".meta > span")).toHaveTextContent(
+        `#${id}`,
+      );
+    }
+  },
 };
 
 /**

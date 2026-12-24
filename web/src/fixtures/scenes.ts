@@ -6895,6 +6895,220 @@ export const reviewAbandoned: Review = {
   "unmeasurable": ""
 };
 
+export const reviewMarkdown: Review = {
+  "title": "A retry ladder in Markdown",
+  "back": "/",
+  "back_label": "Queue",
+  "waiting_count": 8,
+  "id": "11",
+  "round": 1,
+  "review_title": "A retry ladder in Markdown",
+  "project": "harbor",
+  "project_href": "/projects/1",
+  "agent": "feat/ladder",
+  "abandoned": false,
+  "waiting": "6h",
+  "decided": {
+    "approved": false,
+    "pill": "Changes requested 4h ago",
+    "sentence": "2 comments and the verdict went out 4 hours ago.",
+    "note": "\u003cp\u003eTwo things before this ships:\u003c/p\u003e\n\u003col\u003e\n\u003cli\u003eCap the wait.\u003c/li\u003e\n\u003cli\u003eAdd a test in \u003ccode\u003eladder_test.go\u003c/code\u003e.\u003c/li\u003e\n\u003c/ol\u003e\n"
+  },
+  "note": "\u003cp\u003eAdds the \u003cstrong\u003eladder\u003c/strong\u003e, in two parts:\u003c/p\u003e\n\u003cul\u003e\n\u003cli\u003ethe steps, in \u003ccode\u003eladder.go\u003c/code\u003e\u003c/li\u003e\n\u003cli\u003ea cap, which is \u003ca href=\"/reviews/11/files/internal/ladder/ladder.go\"\u003estill open\u003c/a\u003e\u003c/li\u003e\n\u003c/ul\u003e\n",
+  "files": "1 file",
+  "added": "4",
+  "removed": "0",
+  "against": null,
+  "cards": [
+    {
+      "path": "internal/ladder/ladder.go",
+      "id": "file-8be4ffc72182",
+      "added": "4",
+      "removed": "0",
+      "unmeasured": false,
+      "whole": "/reviews/11/files/internal/ladder/ladder.go",
+      "raw_diff": "",
+      "held": "",
+      "held_hint": "",
+      "deferred": false,
+      "body_href": "/api/reviews/11/rounds/1/cards/internal/ladder/ladder.go",
+      "skeleton_hunks": 1,
+      "skeleton_lines": 4,
+      "body": {
+        "kind": "rows",
+        "mode": "",
+        "rendered": null,
+        "passages": null,
+        "rows": [
+          {
+            "kind": "hunk",
+            "header": "@@ -0,0 +1,4 @@",
+            "number": 0,
+            "sign": "",
+            "tokens": null,
+            "no_newline": false
+          },
+          {
+            "kind": "add",
+            "header": "",
+            "number": 1,
+            "sign": "+",
+            "tokens": [
+              {
+                "text": "package",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": " ladder",
+                "role": "plain",
+                "mark": false
+              }
+            ],
+            "no_newline": false
+          },
+          {
+            "kind": "add",
+            "header": "",
+            "number": 2,
+            "sign": "+",
+            "tokens": null,
+            "no_newline": false
+          },
+          {
+            "kind": "add",
+            "header": "",
+            "number": 3,
+            "sign": "+",
+            "tokens": [
+              {
+                "text": "// Steps is how long each retry waits, in milliseconds.",
+                "role": "comment",
+                "mark": false
+              }
+            ],
+            "no_newline": false
+          },
+          {
+            "kind": "add",
+            "header": "",
+            "number": 4,
+            "sign": "+",
+            "tokens": [
+              {
+                "text": "var",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": " Steps = []",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "int",
+                "role": "keyword",
+                "mark": false
+              },
+              {
+                "text": "{",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "100",
+                "role": "number",
+                "mark": false
+              },
+              {
+                "text": ", ",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "200",
+                "role": "number",
+                "mark": false
+              },
+              {
+                "text": ", ",
+                "role": "plain",
+                "mark": false
+              },
+              {
+                "text": "400",
+                "role": "number",
+                "mark": false
+              },
+              {
+                "text": "}",
+                "role": "plain",
+                "mark": false
+              }
+            ],
+            "no_newline": false
+          }
+        ],
+        "threads": null,
+        "list_id": "comments-8be4ffc72182",
+        "comments": [
+          {
+            "id": "15",
+            "href": "/api/reviews/11/comments/15",
+            "where": "internal/ladder/ladder.go",
+            "quoted": "",
+            "body": "Use a `time.Duration`, not a bare int. See [the Go docs](https://pkg.go.dev/time#Duration).",
+            "html": "\u003cp\u003eUse a \u003ccode\u003etime.Duration\u003c/code\u003e, not a bare int. See \u003ca href=\"https://pkg.go.dev/time#Duration\"\u003ethe Go docs\u003c/a\u003e.\u003c/p\u003e\n",
+            "late": false,
+            "editable": false
+          }
+        ],
+        "slot": "slot-8be4ffc72182"
+      }
+    }
+  ],
+  "listed": false,
+  "fresh": false,
+  "comments": null,
+  "replies": [
+    {
+      "id": "14",
+      "href": "",
+      "where": "This review",
+      "quoted": "",
+      "body": "Capped at `30s`, and the steps are in [ladder.go](internal/ladder/ladder.go).",
+      "html": "\u003cp\u003eCapped at \u003ccode\u003e30s\u003c/code\u003e, and the steps are in \u003ca href=\"/reviews/11/files/internal/ladder/ladder.go\"\u003eladder.go\u003c/a\u003e.\u003c/p\u003e\n",
+      "late": false,
+      "editable": false
+    }
+  ],
+  "earlier": null,
+  "closed": "",
+  "all_files": "/reviews/11/files/",
+  "acting": {
+    "state": "late",
+    "against": "",
+    "list_id": "comments-review",
+    "comments": [
+      {
+        "id": "14",
+        "href": "/api/reviews/11/comments/14",
+        "where": "This review",
+        "quoted": "",
+        "body": "The shape is right. The numbers are the open question.\n\n- `backoff` starts at 100ms and doubles\n- the ladder is in [ladder.go](internal/ladder/ladder.go)",
+        "html": "\u003cp\u003eThe shape is right. The numbers are the open question.\u003c/p\u003e\n\u003cul\u003e\n\u003cli\u003e\u003ccode\u003ebackoff\u003c/code\u003e starts at 100ms and doubles\u003c/li\u003e\n\u003cli\u003ethe ladder is in \u003ca href=\"/reviews/11/files/internal/ladder/ladder.go\"\u003eladder.go\u003c/a\u003e\u003c/li\u003e\n\u003c/ul\u003e\n",
+        "late": false,
+        "editable": false
+      }
+    ],
+    "bar": null
+  },
+  "stream": "/events?review=11",
+  "stamp": "eabe5c176d130530",
+  "place": "11:1:",
+  "unmeasurable": ""
+};
+
 export const reviewCards: Review = {
   "title": "Upload status page and its icon",
   "back": "/",

@@ -14,6 +14,7 @@ import {
   reviewFresh,
   reviewHeld,
   reviewListed,
+  reviewMarkdown,
   reviewUnmeasurable,
 } from "../fixtures";
 import reviewAbandonedHtml from "../fixtures/review-abandoned.html?raw";
@@ -30,6 +31,7 @@ import reviewHeldHtml from "../fixtures/review-held.html?raw";
 import reviewListedHtml from "../fixtures/review-listed.html?raw";
 import reviewUnmeasurableHtml from "../fixtures/review-unmeasurable.html?raw";
 import { sameAsApproved } from "./approved";
+import { pick } from "./must";
 
 const meta = {
   title: "Review/Screen",
@@ -134,4 +136,35 @@ export const Rendered: Story = {
 export const Earlier: Story = {
   args: { review: reviewEarlier },
   play: sameAsApproved(reviewEarlierHtml),
+};
+
+/**
+ * A review whose note, comments, reply and verdict note are Markdown. The
+ * server rendered each with the renderer documents use, so a list, a code
+ * span and a link draw as such. There is no approved markup for it: it is new.
+ */
+export const Markdown: Story = {
+  args: { review: reviewMarkdown },
+  play: async ({ canvasElement }) => {
+    await expect(pick(canvasElement, ".note.letter .md ul")).toBeVisible();
+    await expect(pick(canvasElement, ".note.letter .md a")).toHaveAttribute(
+      "href",
+      "/reviews/11/files/internal/ladder/ladder.go",
+    );
+    await expect(pick(canvasElement, ".comment .md code")).toBeVisible();
+    await expect(
+      pick(canvasElement, ".comment .md a[href^='https://']"),
+    ).toHaveTextContent("the Go docs");
+    await expect(
+      canvasElement.querySelectorAll(".comment .md ul li"),
+    ).toHaveLength(2);
+    await expect(
+      canvasElement.querySelectorAll(".note:not(.letter) .md ol li"),
+    ).toHaveLength(2);
+    // A reply is a card of its own under "What was done".
+    await expect(
+      canvasElement.querySelectorAll(".section .comment .md code"),
+    ).not.toHaveLength(0);
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
+  },
 };

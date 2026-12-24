@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
-import type { Comment } from "../api/types";
+import type { Comment, Review } from "../api/types";
 import { pick } from "./must";
 import { ReviewScreen } from "../components/ReviewScreen";
 import { ScreenLoading } from "../components/ScreenLoading";
@@ -73,6 +73,8 @@ export const Sending: Story = {
   play: async ({ canvasElement }) => {
     const card = pick(canvasElement, ".comment:not([id])");
     await expect(within(card).getByText("Sending…")).toBeVisible();
+    // The server has not rendered it, so the text is shown as typed.
+    await expect(card).toHaveTextContent("Where is the retry limit tested?");
     await expect(card.querySelector(".acts")).toBeNull();
   },
 };
@@ -199,6 +201,48 @@ export const ComposerOnDecidedRound: Story = {
         "Sends immediately",
       ),
     ).toBeVisible();
+  },
+};
+
+/**
+ * The review as it draws once the bar steps aside: a round with a composer or
+ * an edit form open. The bar is the one part of the page that changes, and the
+ * real screen hides it by the same rule in Iteration 5.
+ */
+function withoutBar(review: Review): Review {
+  return review.acting === null
+    ? review
+    : { ...review, acting: { ...review.acting, bar: null } };
+}
+
+/** A composer open and nothing pinned to the foot of the screen. */
+export const ComposerWithoutBar: Story = {
+  args: {
+    review: withoutBar(reviewCode),
+    ui: {
+      composer: { level: "line", path: "internal/upload/worker.go", line: 12 },
+      composerText: "Why is this",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      pick(canvasElement, "tr.thread .composer textarea"),
+    ).toHaveValue("Why is this");
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
+  },
+};
+
+/** A comment being edited and nothing pinned to the foot of the screen. */
+export const EditWithoutBar: Story = {
+  args: {
+    review: withoutBar(reviewCode),
+    ui: { editing: ["5"] },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      pick(canvasElement, "tr.thread form#comment-5 textarea"),
+    ).toBeVisible();
+    await expect(canvasElement.querySelector(".decide")).toBeNull();
   },
 };
 
@@ -382,6 +426,28 @@ export const BarOffline: Story = {
         /can.t submit a review while offline/,
       ),
     ).toBeVisible();
+  },
+};
+
+/** The bar with no note field: the count and the two verdicts. */
+export const BarWithoutNote: Story = {
+  args: { review: reviewCode, bar: { withNote: false } },
+  play: async ({ canvasElement }) => {
+    const bar = pick(canvasElement, ".decide");
+    await expect(bar.querySelector("textarea")).toBeNull();
+    await expect(within(bar).getByText("Approve")).toBeVisible();
+  },
+};
+
+/** A request for changes with no comment is refused, and the bar says why. */
+export const BarRefusedWithoutNote: Story = {
+  args: { review: reviewFresh, bar: { withNote: false, refused: true } },
+  play: async ({ canvasElement }) => {
+    const bar = pick(canvasElement, ".decide");
+    await expect(
+      within(bar).getByText("Requesting changes needs a comment."),
+    ).toBeVisible();
+    await expect(bar.querySelector("textarea")).toBeNull();
   },
 };
 

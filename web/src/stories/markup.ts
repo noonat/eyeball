@@ -97,6 +97,11 @@ export function normalize(node: Node): string {
     .toSorted()
     .join(" ");
   const inside = [...node.childNodes].map(normalize).join("");
+  // The wrapper a comment's or a note's Markdown is drawn in has no style of
+  // its own, so the markup the template drew without it is the same markup.
+  if (node.tagName === "DIV" && node.classList.contains("md")) {
+    return inside;
+  }
   return `<${node.tagName.toLowerCase()}${attrs === "" ? "" : ` ${attrs}`}>${inside}</${node.tagName.toLowerCase()}>`;
 }
 

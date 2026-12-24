@@ -40,6 +40,12 @@ export interface BarGuard {
 
 interface DecisionBarProps extends BarGuard {
   readonly count: number;
+  /**
+   * Whether the bar has a field for a note. A story draws the bar without
+   * one, as it will be once the verdict takes none, and the live screen keeps
+   * the field until then.
+   */
+  readonly withNote?: boolean | undefined;
   /** The verdict note as typed. */
   readonly note?: string | undefined;
   /**
@@ -73,6 +79,7 @@ interface DecisionBarProps extends BarGuard {
  */
 export function DecisionBar({
   count,
+  withNote = true,
   note,
   onNote,
   held,
@@ -92,19 +99,28 @@ export function DecisionBar({
     const field = event.currentTarget.elements.namedItem("note");
     const verdict =
       submitter instanceof HTMLButtonElement ? submitter.value : "";
-    if (
-      field instanceof HTMLTextAreaElement &&
-      (verdict === "changes" || verdict === "approve")
-    ) {
-      onDecide?.(verdict, field.value);
+    if (verdict === "changes" || verdict === "approve") {
+      onDecide?.(
+        verdict,
+        field instanceof HTMLTextAreaElement ? field.value : "",
+      );
     }
   };
   return (
     <form className="decide" id="bar" onSubmit={submit}>
       {refused === true ? (
         <Notice tone="warn">
-          <strong>Requesting changes needs something to act on.</strong> Add a
-          comment, or write a note with the verdict.
+          {withNote ? (
+            <>
+              <strong>Requesting changes needs something to act on.</strong> Add
+              a comment, or write a note with the verdict.
+            </>
+          ) : (
+            <>
+              <strong>Requesting changes needs a comment.</strong> Add one on a
+              line, a file or the review.
+            </>
+          )}
         </Notice>
       ) : null}
       {unsent === undefined || unsent === 0 ? null : (
@@ -129,20 +145,22 @@ export function DecisionBar({
         </div>
       ) : null}
       <Tally count={count} />
-      <textarea
-        className="field"
-        name="note"
-        aria-label="Verdict note"
-        placeholder="A note with the verdict…"
-        {...(onNote === undefined
-          ? { defaultValue: note }
-          : {
-              value: note ?? "",
-              onChange: (event) => {
-                onNote(event.currentTarget.value);
-              },
-            })}
-      />
+      {withNote ? (
+        <textarea
+          className="field"
+          name="note"
+          aria-label="Verdict note"
+          placeholder="A note with the verdict…"
+          {...(onNote === undefined
+            ? { defaultValue: note }
+            : {
+                value: note ?? "",
+                onChange: (event) => {
+                  onNote(event.currentTarget.value);
+                },
+              })}
+        />
+      ) : null}
       <div className="buttons">
         <button
           type="submit"

@@ -29,6 +29,9 @@ func TestGenerate_committedFilesAreCurrent(t *testing.T) {
 	for _, ps := range reviewPages {
 		g.Expect(files).To(HaveKey(ps.file + ".json"))
 		g.Expect(files).NotTo(HaveKey(ps.file+".html"), "a page's markup is frozen")
+		if ps.untemplated {
+			continue
+		}
 		frozen, err := os.ReadFile(filepath.Join("../..", outDir, ps.file+".html"))
 		g.Expect(err).NotTo(HaveOccurred())
 		g.Expect(frozen).NotTo(BeEmpty(), ps.file)
