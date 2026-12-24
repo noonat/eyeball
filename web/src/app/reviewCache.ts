@@ -111,6 +111,7 @@ function placeInThread(
   const made: Thread = {
     id: composerId({ level: "line", path: card.path, line }, card.id),
     line,
+    old_line: 0,
     comments: [comment],
   };
   return [...threads, made].toSorted((a, b) => a.line - b.line);
@@ -136,6 +137,7 @@ function placeInPassage(
     const thread: Thread = p.thread ?? {
       id: composerId(at, card.id),
       line: 0,
+      old_line: 0,
       comments: [],
     };
     return {

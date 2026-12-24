@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import type { Comment } from "../api/types";
 import { pick } from "./must";
+import { stored, withFileComments, withRemovedThread } from "./removedThread";
 import { ReviewScreen } from "../components/ReviewScreen";
 import { ScreenLoading } from "../components/ScreenLoading";
 import {
@@ -9,6 +10,7 @@ import {
   reviewCode,
   reviewDeferred,
   reviewDoc,
+  reviewEarlier,
   reviewFresh,
   reviewHeld,
 } from "../fixtures";
@@ -151,6 +153,173 @@ export const ComposerOnRemovedLine: Story = {
     await expect(
       canvasElement.querySelector("tr.thread .composer .anchor"),
     ).toHaveTextContent("internal/upload/worker.go, removed line 3");
+  },
+};
+
+const worker = "internal/upload/worker.go";
+const removedAt = { level: "file", path: worker, oldLine: 3 } as const;
+const removedRow = (canvas: HTMLElement) => pick(canvas, "tr[data-old='3']");
+
+/** A comment stored from a removed row, in a thread under that row. */
+export const RemovedLineComment: Story = {
+  args: {
+    review: withRemovedThread(reviewCode, worker, 3, [
+      stored(
+        201,
+        `${worker}, removed line 3 of round 1`,
+        "Why was this send dropped?",
+      ),
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    const thread = removedRow(canvasElement).nextElementSibling;
+    await expect(thread).toHaveClass("thread");
+    await expect(thread).toHaveAttribute("id", "thread-6feac3716839-o3");
+    await expect(thread).toHaveTextContent("Why was this send dropped?");
+  },
+};
+
+/** A composer open under a removed row, above the comment already there. */
+export const ComposerOnRemovedLineCommented: Story = {
+  args: {
+    review: withRemovedThread(reviewCode, worker, 3, [
+      stored(
+        201,
+        `${worker}, removed line 3 of round 1`,
+        "Why was this send dropped?",
+      ),
+    ]),
+    ui: { composer: removedAt },
+  },
+  play: async ({ canvasElement }) => {
+    const thread = pick(canvasElement, "tr[data-old='3'] + tr.thread");
+    const body = pick(thread, ".thread-body");
+    await expect(body.firstElementChild).toHaveClass("comment");
+    await expect(pick(thread, ".composer")).toBeVisible();
+    await expect(
+      body.firstElementChild?.compareDocumentPosition(pick(thread, "textarea")),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  },
+};
+
+/** A comment on a removed row on its way, under that row. */
+export const RemovedLineSending: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      pending: [
+        {
+          at: removedAt,
+          comment: pending(
+            3,
+            `${worker}, removed line 3`,
+            "Was this send needed?",
+          ),
+          state: "sending",
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const card = pick(canvasElement, "tr[data-old='3'] + tr.thread .comment");
+    await expect(within(card).getByText("Sending…")).toBeVisible();
+    await expect(card.querySelector(".acts")).toBeNull();
+  },
+};
+
+/** A comment on a removed row the server did not take, under that row. */
+export const RemovedLineUnsent: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      pending: [
+        {
+          at: removedAt,
+          comment: pending(
+            4,
+            `${worker}, removed line 3`,
+            "Was this send needed?",
+          ),
+          state: "unsent",
+        },
+      ],
+    },
+    bar: { unsent: 1, held: true },
+  },
+  play: async ({ canvasElement }) => {
+    const card = pick(
+      canvasElement,
+      "tr[data-old='3'] + tr.thread .comment.unsent",
+    );
+    await expect(
+      within(card).getByRole("button", { name: "Retry now" }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * A decided round's thread under a removed row. The comment's actions follow
+ * its own `editable` flag, which the server clears once a round is decided.
+ */
+export const RemovedLineDecided: Story = {
+  args: {
+    review: withRemovedThread(reviewApproved, "internal/approved/limit.go", 3, [
+      stored(
+        202,
+        "internal/approved/limit.go, removed line 3 of round 1",
+        "This limit was needed.",
+        false,
+      ),
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(pick(canvasElement, ".brief .pill.approved")).toBeVisible();
+    const card = pick(canvasElement, "tr[data-old='3'] + tr.thread .comment");
+    await expect(card).toHaveTextContent("This limit was needed.");
+    await expect(card.querySelector(".acts")).toBeNull();
+  },
+};
+
+/**
+ * A round that takes no comments, which has a thread patched in under a
+ * removed row. Nothing is drawn under the row, as under a line.
+ */
+export const RemovedLineNotActing: Story = {
+  args: {
+    review: withRemovedThread(reviewEarlier, "internal/outbox/drain.go", 3, [
+      stored(205, "internal/outbox/drain.go, removed line 3", "Not drawn."),
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    await expect(pick(canvasElement, "tr[data-old='3']")).toBeVisible();
+    await expect(canvasElement.querySelector("tr.thread")).toBeNull();
+    await expect(canvasElement).not.toHaveTextContent("Not drawn.");
+  },
+};
+
+/**
+ * Comments at a file's foot, a visual check of the two labels: one with its
+ * removed line, and one stored before the old line was kept, which says only
+ * the file. It draws the cards as given and guards no placement code.
+ */
+export const RemovedLineAtFoot: Story = {
+  args: {
+    review: withFileComments(reviewCode, worker, [
+      stored(
+        203,
+        `${worker}, removed line 3 of the base`,
+        "Read against the base, this row has no thread.",
+      ),
+      stored(204, worker, "A comment stored before the old line was kept."),
+    ]),
+  },
+  play: async ({ canvasElement }) => {
+    const list = pick(canvasElement, "#comments-6feac3716839");
+    const wheres = [...list.querySelectorAll(".comment .where")].map(
+      (el) => el.textContent,
+    );
+    await expect(wheres).toContain(`${worker}, removed line 3 of the base`);
+    await expect(wheres).toContain(worker);
   },
 };
 

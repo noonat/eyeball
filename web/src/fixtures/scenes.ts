@@ -4426,6 +4426,7 @@ export const reviewDoc: Review = {
               "thread": {
                 "id": "thread-5daa9283a671-p7-7",
                 "line": 0,
+                "old_line": 0,
                 "comments": [
                   {
                     "id": "3",
@@ -5005,6 +5006,7 @@ export const reviewDocWhole: Review = {
               "thread": {
                 "id": "thread-5daa9283a671-p7-7",
                 "line": 0,
+                "old_line": 0,
                 "comments": [
                   {
                     "id": "3",
@@ -6959,6 +6961,7 @@ export const reviewCode: Review = {
           {
             "id": "thread-6feac3716839-13",
             "line": 13,
+            "old_line": 0,
             "comments": [
               {
                 "id": "5",
