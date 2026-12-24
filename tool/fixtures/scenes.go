@@ -168,10 +168,10 @@ func seedWeek(w *world) error {
 		return err
 	}
 	w.ago(8 * time.Hour)
-	if err := w.edit(eyeball, map[string]string{"docs/product.md": productOne}); err != nil {
+	if err := w.edit(eyeball, map[string]string{"docs/product.md": productOne, "docs/stock.md": stockOne}); err != nil {
 		return err
 	}
-	product, err := w.open(eyeball, "product", "spec/012-surface", "Product doc, second pass", "First pass at the widening section.", []string{"docs/product.md"}, nil)
+	product, err := w.open(eyeball, "product", "spec/012-surface", "Product doc, second pass", "First pass at the widening section.", []string{"docs/product.md", "docs/stock.md"}, nil)
 	if err != nil {
 		return err
 	}
@@ -180,7 +180,7 @@ func seedWeek(w *world) error {
 		return err
 	}
 	w.ago(12 * time.Minute)
-	if err := w.edit(eyeball, map[string]string{"docs/product.md": productTwo}); err != nil {
+	if err := w.edit(eyeball, map[string]string{"docs/product.md": productTwo, "docs/stock.md": stockTwo}); err != nil {
 		return err
 	}
 	if _, err := w.next(eyeball, "product", product, "Both comments from round 1 are done."); err != nil {

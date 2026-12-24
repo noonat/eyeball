@@ -200,7 +200,8 @@ func (s *seed) write() error {
 	// The product document: round 1 asked for changes, round 2 waits.
 	s.ago(8 * time.Hour)
 	s.edit(eyeball, "docs/product.md", productRound1)
-	product, err := s.open(eyeball, "spec/012-surface", "Product doc, second pass", []string{"docs/product.md"}, "First pass at the widening section.\n\nThe compare control is the part worth arguing about.")
+	s.edit(eyeball, "docs/stock.md", stockOne)
+	product, err := s.open(eyeball, "spec/012-surface", "Product doc, second pass", []string{"docs/product.md", "docs/stock.md"}, "First pass at the widening section.\n\nThe compare control is the part worth arguing about.")
 	if err != nil {
 		return err
 	}
@@ -226,6 +227,7 @@ func (s *seed) write() error {
 	}
 	s.ago(12 * time.Minute)
 	s.edit(eyeball, "docs/product.md", productRound2)
+	s.edit(eyeball, "docs/stock.md", stockTwo)
 	if err := s.next(eyeball, &product, "Both comments from round 1 are done. The widening section now names the control instead of describing the behavior.\n\nStill unsure the compare control needs two settings."); err != nil {
 		return err
 	}
@@ -628,6 +630,10 @@ const (
 	productRound1 = "# Product\n\n## Widening\n\nWidening is one control, not a navigation.\n\nThree steps out, each one control rather than a navigation.\n\nA control offers whatever bases exist.\n\n## Making a comment\n\nA comment attaches at one of four levels. To a line or a range of lines. To a passage, which is what a rendered document offers instead of lines.\n\n## Open questions\n\nWhat happens when the base is empty?\n\n" + productLinks
 	productRound2 = "# Product\n\n## Widening\n\nThree steps out, each one control rather than a navigation.\n\n**From a hunk to the whole file**, with the change still marked in place.\n\n**What the change is measured against is one control with two settings.** The previous round is the default from round two onward and answers what moved since the last reading.\n\n## Making a comment\n\nA comment attaches at one of four levels. To a line or a range of\nlines. To a passage, which is what a rendered document offers\ninstead of lines.\n\n## A round is frozen\n\nAn empty base compares with nothing, so every line reads as added.\n\n" + productLinks
 	productLinks  = "## See also\n\nThe voice is in [voice.md](voice.md), the design in [architecture.md](/docs/architecture.md) and last week's notes in [the retro](%23retro.md). [The four levels](#making-a-comment) are above. Questions go to [the tracker](https://example.com/eyeball/issues) or [the list](mailto:eyeball@example.com). [Open it in an editor](vscode://file/docs/product.md).\n\n![The three steps out](widening.png)\n\n<div class=\"callout\">\nRaw HTML stays as its source.\n</div>\n"
+	// docs/stock.md holds the tables, in a file of its own so the product
+	// document's approved markup stays as it was.
+	stockOne = "# Stock\n\nStock on the shelf by item.\n\n| Item | Qty | Note |\n|---|---|---|\n| Bolts | 40 | M6, zinc plated |\n| Washers | 300 | Flat |\n| Nuts | 12 | Loose |\n| Rivets | 500 | Blind, 4 mm |\n\nWho keeps each bin.\n\n| Owner | Bin |\n|---|---|\n| Ada | A1 |\n| Ben | B2 |\n\nReorder levels.\n\n| Item | Level |\n|---|---|\n| Bolts | 20 |\n| Nuts | 6 |\n\nWhere each item goes.\n\n| Item | Bin |\n|---|---|\n| Bolts | A1 |\n| Nuts | B2 |\n\nCounts by part.\n\n| Item | Qty |\n|---|---|\n| part 1 | 10 |\n| part 2 | 20 |\n| part 3 | 30 |\n| part 4 | 40 |\n| part 5 | 50 |\n| part 6 | 60 |\n| part 7 | 70 |\n| part 8 | 80 |\n| part 9 | 90 |\n| part 10 | 100 |\n"
+	stockTwo = "# Stock\n\nStock on the shelf by item.\n\n| Item | Qty | Note |\n|---|---|---|\n| Bolts | 48 | M6, zinc plated |\n| Washers | 300 | Flat |\n| Rivets | 500 | Blind, 4 mm |\n| Screws | 80 | Wood, countersunk |\n\nWho keeps each bin.\n\n| Owner | Location |\n|---|---|\n| Ada | A1 |\n| Ben | B2 |\n\nReorder levels.\n\n| Item | Level |\n|---|--:|\n| Bolts | 20 |\n| Nuts | 6 |\n\nWhere each item goes.\n\n| Item | Bin | Shelf |\n|---|---|---|\n| Bolts | A1 | 3 |\n| Nuts | B2 | 1 |\n\nCounts by part.\n\n| Item | Qty |\n|---|---|\n| part 1 | 10 |\n| part 2 | 20 |\n| part 3 | 30 |\n| part 4 | 40 |\n| part 5 | 55 |\n| part 6 | 60 |\n| part 7 | 70 |\n| part 8 | 80 |\n| part 9 | 90 |\n| part 10 | 100 |\n"
 	// widening is a few bytes of PNG header with a NUL, which reads as binary.
 	widening     = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
 	archBefore   = "# Architecture\n\nThe worker drains the upload queue.\n\nThe outbox holds what queued while offline.\n"

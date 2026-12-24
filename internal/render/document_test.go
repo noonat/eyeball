@@ -1161,8 +1161,8 @@ func TestDocument_struck(t *testing.T) {
 }
 
 // Words are marked only where both passages have the same block tags in the
-// same order. A paragraph made a heading, or a quote that gained a paragraph, is a
-// rewrite, struck above and tinted whole.
+// same order. A paragraph made a heading, or a quote that gained a paragraph,
+// is a rewrite, struck above and tinted whole.
 func TestDocument_wordBlocks(t *testing.T) {
 	cases := []struct {
 		name string

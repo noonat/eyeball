@@ -2603,6 +2603,96 @@ func TestServer_Surface_browserStreamReconnect(t *testing.T) {
 	g.Eventually(func() any { return b.eval(g, `!document.querySelector("#bar")`) }, 10*time.Second, 200*time.Millisecond).Should(Equal(true), "a fetch lost with the connection was never asked for again, or was asked for behind the one that never answered")
 }
 
+// tableReview is a review of a document with a table, at the phone's width. Round
+// one is the base, and the file changes a cell of one row and adds a row at the
+// end, so a tinted row sits among rows that are not.
+func tableReview(g *WithT, t *testing.T, f *fixture, rows int) (*browser, string, int64) {
+	g.THelper()
+	repo := gitRepo(g, filepath.Join(t.TempDir(), "notes"))
+	write(g, repo, "a.txt", "one\n")
+	var before, after strings.Builder
+	head := "# Stock\n\n| Item | Qty | Note |\n|---|---|---|\n"
+	before.WriteString(head)
+	after.WriteString(head)
+	for i := 1; i <= rows; i++ {
+		qty, now := i*10, i*10
+		if rows > 4 && i == 5 {
+			now = 55
+		}
+		if rows <= 4 && i == 2 {
+			now = 18
+		}
+		fmt.Fprintf(&before, "| part %d | %d | M%d, zinc plated |\n", i, qty, i)
+		fmt.Fprintf(&after, "| part %d | %d | M%d, zinc plated |\n", i, now, i)
+	}
+	if rows <= 4 {
+		after.WriteString("| rivets | 500 | Blind, 4 mm |\n")
+	}
+	commitFile(g, repo, "stock.md", before.String())
+	write(g, repo, "stock.md", after.String())
+	id := f.request(g, t, api.RequestBody{Caller: api.Caller{Dir: repo}, Paths: []string{"stock.md"}, Note: "stock"}).Review.ID
+	srv := httptest.NewServer(f.s.LoopbackSurface(browserToken))
+	t.Cleanup(srv.Close)
+	b := openBrowser(g, t)
+	b.call(g, "Emulation.setDeviceMetricsOverride", map[string]any{"width": 390, "height": 800, "deviceScaleFactor": 1, "mobile": false})
+	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
+	b.waitFor(g, `!!document.querySelector("#root .prose .blk table")`)
+	return b, srv.URL + "/reviews/" + itoa(id), id
+}
+
+// A table's second column starts where its colgroup says in every row, a
+// tinted row among them, so the rows read as one table though each is a table
+// of its own.
+func TestServer_Surface_browserTableColumns(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	b, _, _ := tableReview(g, t, f, 4)
+	g.Expect(b.eval(g, `window.innerWidth`)).To(BeEquivalentTo(390))
+	g.Expect(b.eval(g, `document.querySelectorAll(".prose ins.whole > table").length`)).To(BeEquivalentTo(1), "a tinted row is among them")
+	rows := `[...document.querySelectorAll(".prose .blk table")].filter((t) => !t.closest("del"))`
+	g.Expect(b.eval(g, rows+`.length`)).To(BeEquivalentTo(6), "the header and five rows")
+	off := rows + `.map((t) => { const r = t.getBoundingClientRect(); const c = t.querySelectorAll("th, td"); const w = parseFloat(t.querySelector("col").getAttribute("width")); return Math.abs(c[1].getBoundingClientRect().left - r.left - (w / 100) * r.width) })`
+	g.Expect(b.eval(g, off+`.every((d) => d <= 1)`)).To(BeTrue(), "a column is off its colgroup's width")
+	g.Expect(b.eval(g, rows+`.map((t) => t.getBoundingClientRect().width).every((w) => w === `+rows+`[0].getBoundingClientRect().width)`)).To(BeTrue(), "every row is as wide as the first")
+}
+
+// A folded document's table keeps its header above the rows it shows, since a
+// row alone has no column names.
+func TestServer_Surface_browserTableFold(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	b, _, _ := tableReview(g, t, f, 10)
+	b.waitFor(g, `!!document.querySelector("details.fold")`)
+	header := `document.querySelector(".prose > .blk[data-lines='3-3']")`
+	fold := `document.querySelector("details.fold")`
+	g.Expect(b.eval(g, header+`.querySelector("thead th").textContent`)).To(Equal("Item"), "the header is shown")
+	g.Expect(b.eval(g, header+`.checkVisibility()`)).To(BeTrue())
+	g.Expect(b.eval(g, fold+`.querySelector("summary").textContent`)).To(Equal("3 unchanged passages"), "rows one to three fold")
+	g.Expect(b.eval(g, fold+`.compareDocumentPosition(document.querySelector(".prose > .blk[data-lines='8-8']")) & Node.DOCUMENT_POSITION_FOLLOWING`)).NotTo(BeZero(), "the shown rows follow the fold")
+	g.Expect(b.eval(g, header+`.compareDocumentPosition(`+fold+`) & Node.DOCUMENT_POSITION_FOLLOWING`)).NotTo(BeZero(), "the header is above the fold")
+}
+
+// A tap on a row opens a composer under it, and the comment it stores quotes
+// the row's source line and sits under that row, between it and the next.
+func TestServer_Surface_browserTableRowComment(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	b, url, id := tableReview(g, t, f, 4)
+	row := `document.querySelector(".prose > .blk[data-lines='7-7']")`
+	b.eval(g, row+`.querySelector("td").click()`)
+	b.waitFor(g, row+`.nextElementSibling?.querySelector("form.composer textarea") != null`)
+	b.typeInto(g, "div[id^='thread-'] form.composer textarea", "Why 30?")
+	b.eval(g, `document.querySelector("div[id^='thread-'] form.composer button[type=submit]").click()`)
+	b.waitFor(g, row+`.nextElementSibling?.querySelectorAll(".comment:not(.unsent):not([data-sending])").length === 1`)
+	comments := f.comments(g, t, f.latestRound(g, t, id))
+	g.Expect(comments).To(HaveLen(1))
+	g.Expect([]int{comments[0].StartLine, comments[0].EndLine}).To(Equal([]int{7, 7}))
+	g.Expect(comments[0].Quoted).To(Equal("| part 3 | 30 | M3, zinc plated |"))
+	b.navigate(g, url)
+	b.waitFor(g, row+`?.nextElementSibling?.querySelector(".comment p")?.textContent === "Why 30?"`)
+	g.Expect(b.eval(g, row+`.nextElementSibling.nextElementSibling.dataset.lines`)).To(Equal("8-8"), "the next row follows the thread")
+}
+
 // loadWorkerInPage runs the real worker script in the page's own scope, with
 // a fake of the clients the tap sees: one window the worker does not control,
 // whose navigate is refused as Chromium refuses it, which keeps what is posted

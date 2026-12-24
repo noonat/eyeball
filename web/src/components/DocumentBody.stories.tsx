@@ -1,111 +1,76 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import type { Comment, DocPart, DocPassage } from "../api/types";
+import type { Comment, DocPart, DocPassage, Review } from "../api/types";
+import { reviewDoc, reviewDocWhole } from "../fixtures";
+import { must } from "../stories/must";
 import { CommentGroup } from "./CommentList";
 import { Composer } from "./Composer";
 import { DocumentBody } from "./DocumentBody";
 
-// The passages below are written by hand, in the markup a table row takes: a
-// one-row table with the colgroup of the whole table, so a row's columns line
-// up with the rows around it. A later iteration draws the same stories from
-// the server's own output and deletes this markup.
+// The tables are docs/stock.md in the fixtures' product review, as the server
+// writes them: each row is a passage that is a table of one row, with the
+// colgroup of its whole table.
 
-const path = "stock.md";
-const widths = [40, 20, 40];
+const path = "docs/stock.md";
 
-/** A table passage: the colgroup, then a thead or a tbody holding one row. */
-function table(
-  isHead: boolean,
-  cells: readonly string[],
-  aligns: readonly (string | undefined)[] = [],
-  columns: readonly number[] = widths,
-): string {
-  const tag = isHead ? "th" : "td";
-  const cols = columns.map((w) => `<col width="${w}%">`).join("");
-  const tr = cells
-    .map((cell, i) => {
-      const align = aligns[i];
-      return `<${tag}${align === undefined ? "" : ` align="${align}"`}>${cell}</${tag}>`;
-    })
-    .join("");
-  const section = isHead ? "thead" : "tbody";
-  return `<table><colgroup>${cols}</colgroup><${section}><tr>${tr}</tr></${section}></table>`;
+/** What a passage holds is a row of a table, or what replaced one. */
+function isTableMark(part: DocPart): boolean {
+  const html = part.passage?.html ?? part.fold?.[0]?.html ?? "";
+  return !/^<(p|h\d)[ >]/.test(html);
 }
 
-interface Row {
-  readonly cells: readonly string[];
-  readonly aligns?: readonly (string | undefined)[];
-  readonly columns?: readonly number[];
+/**
+ * The fixture's tables, each as the run of its parts, in the order the
+ * product document holds them. A table's parts are the ones between two
+ * paragraphs.
+ */
+function tablesOf(review: Review): DocPart[][] {
+  const card = must(
+    review.cards?.find((c) => c.path === path),
+    "stock card",
+  );
+  const parts = must(card.body?.passages, "passages");
+  const from = parts.findIndex((part) =>
+    (part.passage?.html ?? "").startsWith("<h1>Stock</h1>"),
+  );
+  const tables: DocPart[][] = [];
+  let run: DocPart[] = [];
+  for (const part of parts.slice(from + 2)) {
+    if (isTableMark(part)) {
+      run.push(part);
+      continue;
+    }
+    if (run.length > 0) {
+      tables.push(run);
+    }
+    run = [];
+  }
+  if (run.length > 0) {
+    tables.push(run);
+  }
+  return tables;
 }
 
-function head(line: number, r: Row, changed = false): DocPassage {
-  return {
-    html: table(true, r.cells, r.aligns, r.columns),
-    first: line,
-    last: line,
-    changed,
-    thread: null,
-  };
+const changed = tablesOf(reviewDoc);
+const whole = tablesOf(reviewDocWhole);
+
+function table(tables: DocPart[][], i: number): DocPart[] {
+  return must(tables[i], `table ${i}`);
 }
 
-/** A row that is the same on both sides. */
-function row(line: number, r: Row): DocPassage {
-  return {
-    html: table(false, r.cells, r.aligns, r.columns),
-    first: line,
-    last: line,
-    changed: false,
-    thread: null,
-  };
+/** How many row passages a run draws, with its folds open or closed. */
+function rowsIn(parts: readonly DocPart[], opened: boolean): number {
+  let n = 0;
+  for (const part of parts) {
+    if (part.passage !== null && /<table>/.test(part.passage.html)) {
+      n++;
+    }
+    if (opened) {
+      n += (part.fold ?? []).length;
+    }
+  }
+  return n;
 }
-
-/** A row whose words changed, marked in place. */
-function marked(line: number, r: Row): DocPassage {
-  return { ...row(line, r), changed: true };
-}
-
-/** A row that is new, or that replaced a row of another shape, tinted whole. */
-function added(line: number, r: Row, struck = ""): DocPassage {
-  return {
-    html: `${struck}<ins class="whole">${table(false, r.cells, r.aligns, r.columns)}</ins>`,
-    first: line,
-    last: line,
-    changed: true,
-    thread: null,
-  };
-}
-
-/** A row the change removed: struck text, no range and no comment. */
-function removed(text: string): DocPassage {
-  return {
-    html: `<del class="old">${text}</del>`,
-    first: 0,
-    last: 0,
-    changed: true,
-    thread: null,
-  };
-}
-
-function old(text: string): string {
-  return `<del class="old">${text}</del>`;
-}
-
-function mark(was: string, now: string): string {
-  return `<del>${was}</del><ins>${now}</ins>`;
-}
-
-function passages(...list: DocPassage[]): DocPart[] {
-  return list.map((passage) => ({ passage, fold: null }));
-}
-
-function fold(...list: DocPassage[]): DocPart {
-  return { passage: null, fold: list };
-}
-
-const header: Row = { cells: ["Item", "Qty", "Note"] };
-const bolts: Row = { cells: ["Bolts", "40", "M6, zinc plated"] };
-const nuts: Row = { cells: ["Nuts", "12", "Loose"] };
-const washers: Row = { cells: ["Washers", "300", "Flat"] };
 
 /**
  * A document in a file card at the phone's width. The table's columns are
@@ -216,194 +181,79 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One cell changed: the rule is beside that row, and its words are marked. */
-export const CellChanged: Story = {
-  args: {
-    path,
-    passages: passages(
-      head(3, header),
-      row(5, bolts),
-      marked(6, { cells: ["Nuts", mark("12", "18"), "Loose"] }),
-      row(7, washers),
-      row(8, {
-        cells: [
-          "Hex",
-          "4294967296000",
-          "ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789",
-        ],
-      }),
-    ),
-  },
+/**
+ * A cell changed, a row removed and a row added in one table: the rule is beside
+ * each of those rows, the cell's words are marked, and the removed row is one
+ * struck line where it was.
+ */
+export const CellRowAddedRemoved: Story = {
+  args: { path, passages: table(changed, 0) },
   play: async ({ canvasElement }) => {
-    await lineUp(canvasElement, 5);
-  },
-};
-
-/** A row added is one tinted row. */
-export const RowAdded: Story = {
-  args: {
-    path,
-    passages: passages(
-      head(3, header),
-      row(5, bolts),
-      added(6, { cells: ["Screws", "80", "Wood, countersunk"] }),
-      row(7, nuts),
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    await lineUp(canvasElement, 4);
-  },
-};
-
-/** A row removed is one struck line where it was. It takes no comment. */
-export const RowRemoved: Story = {
-  args: {
-    path,
-    passages: passages(
-      head(3, header),
-      row(5, bolts),
-      removed("Nuts 12 Loose"),
-      row(6, washers),
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    await lineUp(canvasElement, 3);
+    await lineUp(canvasElement, rowsIn(table(changed, 0), false));
   },
 };
 
 /** A header cell changed: the rule is beside the header row only. */
 export const HeaderChanged: Story = {
-  args: {
-    path,
-    passages: passages(
-      head(3, { cells: ["Item", mark("Qty", "Count"), "Note"] }, true),
-      row(5, bolts),
-      row(6, nuts),
-    ),
-  },
+  args: { path, passages: table(changed, 1) },
   play: async ({ canvasElement }) => {
-    await lineUp(canvasElement, 3);
+    await lineUp(canvasElement, rowsIn(table(changed, 1), false));
   },
 };
-
-const right = [undefined, "right", undefined] as const;
 
 /** Alignment changed: a rule beside every row, and no word marked. */
 export const AlignmentChanged: Story = {
-  args: {
-    path,
-    passages: passages(
-      { ...head(3, { ...header, aligns: right }), changed: true },
-      { ...row(5, { ...bolts, aligns: right }), changed: true },
-      { ...row(6, { ...nuts, aligns: right }), changed: true },
-      { ...row(7, { ...washers, aligns: right }), changed: true },
-    ),
-  },
+  args: { path, passages: table(changed, 2) },
   play: async ({ canvasElement }) => {
-    await lineUp(canvasElement, 4);
+    await lineUp(canvasElement, rowsIn(table(changed, 2), false));
   },
 };
-
-const four = [30, 15, 30, 25];
 
 /**
  * A column added: every row is a rewrite, its old cells struck above it and the
  * new row tinted whole.
  */
 export const ColumnAdded: Story = {
-  args: {
-    path,
-    passages: passages(
-      {
-        html: `${old("Item Qty Note")}<ins class="whole">${table(true, ["Item", "Qty", "Note", "Bin"], [], four)}</ins>`,
-        first: 3,
-        last: 3,
-        changed: true,
-        thread: null,
-      },
-      added(
-        5,
-        { cells: ["Bolts", "40", "M6, zinc plated", "A1"], columns: four },
-        old("Bolts 40 M6, zinc plated"),
-      ),
-      added(
-        6,
-        { cells: ["Nuts", "12", "Loose", "A2"], columns: four },
-        old("Nuts 12 Loose"),
-      ),
-    ),
-  },
+  args: { path, passages: table(changed, 3) },
   play: async ({ canvasElement }) => {
-    await lineUp(canvasElement, 3);
+    await lineUp(canvasElement, rowsIn(table(changed, 3), false));
   },
 };
 
-/** Four rows added in a run: tinted rows stack as one block. */
+/** Every row new, from the whole review: tinted rows stack as one block. */
 export const StackedRows: Story = {
-  args: {
-    path,
-    passages: passages(
-      head(3, header),
-      row(5, bolts),
-      added(6, { cells: ["Screws", "80", "Wood, countersunk"] }),
-      added(7, { cells: ["Anchors", "16", "Masonry"] }),
-      added(8, { cells: ["Rivets", "500", "Blind, 4 mm"] }),
-      added(9, { cells: ["Pins", "90", "Cotter"] }),
-      row(10, nuts),
-    ),
-  },
+  args: { path, passages: table(whole, 0) },
   play: async ({ canvasElement }) => {
-    await lineUp(canvasElement, 7);
+    await lineUp(canvasElement, rowsIn(table(whole, 0), false));
   },
 };
-
-const parts = (): DocPart[] => [
-  { passage: head(3, header), fold: null },
-  fold(
-    row(5, { cells: ["Bolts", "40", "M6"] }),
-    row(6, { cells: ["Nuts", "12", "Loose"] }),
-    row(7, { cells: ["Washers", "300", "Flat"] }),
-  ),
-  { passage: row(8, { cells: ["Screws", "80", "Wood"] }), fold: null },
-  {
-    passage: marked(9, { cells: ["Anchors", mark("16", "24"), "Masonry"] }),
-    fold: null,
-  },
-  { passage: row(10, { cells: ["Rivets", "500", "Blind"] }), fold: null },
-  fold(
-    row(11, { cells: ["Pins", "90", "Cotter"] }),
-    row(12, { cells: ["Clips", "70", "Spring"] }),
-    row(13, { cells: ["Nails", "900", "Common"] }),
-    row(14, { cells: ["Tacks", "400", "Upholstery"] }),
-  ),
-];
 
 /** A long table folded to its changed row, with its header above. */
 export const FoldedToOneRow: Story = {
-  args: { path, passages: parts() },
+  args: { path, passages: table(changed, 4) },
   play: async ({ canvasElement }) => {
-    await lineUp(canvasElement, 4);
+    await lineUp(canvasElement, rowsIn(table(changed, 4), false));
   },
 };
 
 /** The same table with its folds opened: the rows join up as one table. */
 export const OpenedFold: Story = {
-  args: { path, passages: parts() },
+  args: { path, passages: table(changed, 4) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     for (const summary of canvas.getAllByText(/unchanged passages/)) {
       await userEvent.click(summary);
     }
-    await lineUp(canvasElement, 11);
+    await lineUp(canvasElement, rowsIn(table(changed, 4), true));
   },
 };
 
 const said: Comment = {
   id: "c1",
   href: "",
-  where: "stock.md:6",
-  quoted: "| Nuts | 12 | Loose |",
-  body: "Is 12 the count after the delivery?",
+  where: "docs/stock.md:8",
+  quoted: "| Washers | 300 | Flat |",
+  body: "Is 300 the count after the delivery?",
   html: "",
   late: false,
   editable: false,
@@ -417,22 +267,16 @@ const said: Comment = {
 export const Comments: Story = {
   args: {
     path,
-    passages: passages(
-      head(3, header),
-      row(5, bolts),
-      row(6, nuts),
-      row(7, washers),
-      row(8, { cells: ["Screws", "80", "Wood"] }),
-    ),
+    passages: table(changed, 0),
     renderAfter: (passage: DocPassage) => {
-      if (passage.first === 6) {
-        return <CommentGroup id="thread-6" comments={[said]} />;
+      if (passage.first === 8) {
+        return <CommentGroup id="thread-8" comments={[said]} />;
       }
-      if (passage.first === 7) {
+      if (passage.first === 9) {
         return (
           <Composer
-            at={{ level: "passage", path, first: 7, last: 7 }}
-            id="composer-7"
+            at={{ level: "passage", path, first: 9, last: 9 }}
+            id="composer-9"
             late={false}
           />
         );
@@ -441,6 +285,6 @@ export const Comments: Story = {
     },
   },
   play: async ({ canvasElement }) => {
-    await lineUp(canvasElement, 5);
+    await lineUp(canvasElement, rowsIn(table(changed, 0), false));
   },
 };
