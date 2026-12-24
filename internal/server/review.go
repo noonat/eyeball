@@ -528,6 +528,12 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 	// round of many.
 	if cmp.shown == 1 && len(view.Shown) == 1 && view.Shown[0].IsDocument && !render.HasBlocks(lastOld) {
 		view.Fresh = &view.Shown[0]
+		// The document is the whole screen, and no card around it asks for its
+		// body as it nears or offers to load it, so a deferred or held body
+		// would never arrive. Nothing is saved by waiting for it: the review is
+		// that one document. A very large one loads whole.
+		view.Shown[0].Deferred = false
+		view.Shown[0].Held, view.Shown[0].HeldHint = "", ""
 	}
 	view.Listed = len(view.Shown) > maxUnlistedFiles
 

@@ -718,6 +718,42 @@ func TestServer_Surface_reviewFreshConditions(t *testing.T) {
 	}
 }
 
+// A new document alone is the whole screen, with no card to ask for its body as
+// it nears or to offer loading it, so a round past the sending threshold or the
+// card limit still sends it.
+func TestServer_Surface_reviewFreshLarge(t *testing.T) {
+	paragraphs := func(n int) string {
+		var parts []string
+		for i := 1; i <= n; i++ {
+			parts = append(parts, fmt.Sprintf("Paragraph %d of the spec.", i))
+		}
+		return "# Spec\n\n" + strings.Join(parts, "\n\n") + "\n"
+	}
+	cases := []struct {
+		name       string
+		paragraphs int
+	}{
+		{name: "past the sending threshold", paragraphs: 160},
+		{name: "past the card limit", paragraphs: 400},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			g := NewWithT(t)
+			f := newFixture(g, t)
+			repo := gitRepo(g, filepath.Join(t.TempDir(), "harbor"))
+			write(g, repo, "docs/spec.md", paragraphs(c.paragraphs))
+			id := f.request(g, t, api.RequestBody{Caller: api.Caller{Dir: repo}, Paths: []string{"docs/spec.md"}, Note: "first"}).Review.ID
+			round := f.roundAt(g, "/reviews/"+itoa(id))
+			card := round.Cards[0]
+			g.Expect(round.Fresh).To(BeTrue())
+			g.Expect(card.Deferred).To(BeFalse(), "nothing asks for the body of the card that is the screen")
+			g.Expect(card.Held).To(BeEmpty(), "nothing offers to load a held body")
+			g.Expect(card.Body).NotTo(BeNil())
+			g.Expect(card.Body.Passages).NotTo(BeEmpty())
+		})
+	}
+}
+
 // A file that moved more than 500 lines holds its body behind a line naming
 // its size and Load anyway, which fetches the body the cards route serves. At
 // 500 the card is deferred as any other in a large review.
