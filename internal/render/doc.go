@@ -34,9 +34,9 @@
 // rows line up in a fixed layout. Each passage of a table also carries the
 // table's key and the sum of its column weights, so a page can draw one box
 // around the table and size it. A column's weight is its longest cell in
-// characters, capped at maxWeight, plus cellPadding, which was sized on the
-// stories' fallback font. A removed run between two
-// passages of one table belongs to it. The colgroup is written after words are
+// characters, capped at maxWeight, plus cellPadding, which was sized on one
+// "0" measuring 8.106 pixels at --t-sm with Literata loaded. A removed run
+// between two passages of one table belongs to it. The colgroup is written after words are
 // marked and is not in the key, so a new longest cell marks only its own row.
 // Alignment is in the key, so a change to it marks every row.
 //

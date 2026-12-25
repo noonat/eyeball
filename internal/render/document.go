@@ -64,7 +64,8 @@ type Table struct {
 	// Chars is the sum of the table's column weights, in characters, cell
 	// padding included: the same weights its colgroup's percentages are made
 	// from. Each weight is the column's longest cell, capped at maxWeight, plus
-	// cellPadding, which was sized on the stories' fallback font.
+	// cellPadding, which was sized on one "0" measuring 8.106 pixels at --t-sm
+	// with Literata loaded.
 	Chars int
 }
 
@@ -404,12 +405,12 @@ const (
 // the table, so a fixed cost per column is spread by weight unless it is part
 // of the weight: without it, a narrow column's cell is left with less than its
 // content. The cost is 21 pixels (10 on each side and one for a border), and
-// one character, the width of a "0", measured 8.1 pixels at --t-sm (14 pixels)
-// in the stories' Chromium with its fallback serif, so it is 2.6 characters.
-// The colgroup's widths are whole percents, which rounded a 7-character
-// column of a 1,300-pixel table down by 6 pixels (measured in the stories), so
-// it is rounded up to 4 and not 3. The font the app loads may measure
-// differently.
+// one character, the width of a "0", measured 8.106 pixels at --t-sm (14
+// pixels) with Literata loaded, in the stories and in the browser test under
+// the surface's policy, so it is 2.6 characters. The colgroup's widths are
+// whole percents, which rounded a 7-character column of a 1,300-pixel table
+// down by 6 pixels (measured in the stories), so it is rounded up to 4 and not
+// 3.
 const cellPadding = 4
 
 // columnWeights is how much of its table each column asks for, in characters:
