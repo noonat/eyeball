@@ -83,6 +83,9 @@ type reviewPage struct {
 	Comments []commentView
 	// Replies are the comments the agent has answered, each with its answer.
 	Replies []commentView
+	// Answered is the previous round's comments the agent replied to, and is
+	// nil on a first round and where none was answered.
+	Answered *answeredView
 	// Earlier lists the rounds before this one, on the current round only.
 	Earlier []earlierRound
 	// Closed says an earlier round is closed and which round is current, and
@@ -122,6 +125,24 @@ type actingView struct {
 	List listView
 	// Bar is the decision bar, and nil once the round is decided.
 	Bar *barView
+}
+
+// answeredView is the section of a round that shows the answers to the round
+// before it.
+type answeredView struct {
+	// Round is the earlier round's number.
+	Round int
+	// Items are the answered comments, in the store's order.
+	Items []answeredItem
+}
+
+// answeredItem is one comment of the earlier round with the agent's reply.
+type answeredItem struct {
+	// Comment is the reviewer's comment, rendered against the round it was
+	// written on.
+	Comment commentView
+	// Reply is the agent's answer, rendered against the round the page shows.
+	Reply commentView
 }
 
 // earlierRound is one row of the list of earlier rounds.
@@ -377,6 +398,12 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 		return reviewPage{}, err
 	}
 
+	if round.Number > 1 && only == "" {
+		if view.Answered, err = s.answered(ctx, review, round); err != nil {
+			return reviewPage{}, err
+		}
+	}
+
 	if round.Number > 1 {
 		view.Against = &againstControl{Previous: fmt.Sprintf("Since round %d", round.Number-1), Base: wholeReview}
 	}
@@ -549,6 +576,17 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 
 	batched := 0
 	for _, c := range comments {
+		// A reply is listed with its round's replies even where the comment is
+		// drawn at its passage. A reply written after the verdict is read on
+		// the current round before the next one is asked for.
+		if c.Reply != "" && placed[c.ID] {
+			view.Replies = append(view.Replies, commentView{
+				ID:    c.ID,
+				Where: where(c),
+				Body:  c.Reply,
+				HTML:  commentHTML(review.ID, round.Number, current, c.Path, c.Reply),
+			})
+		}
 		if placed[c.ID] {
 			if decided && c.Created.After(decision.Decided) {
 				continue
@@ -630,6 +668,45 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 		}
 	}
 	return view, nil
+}
+
+// answered reads the comments of the round before this one that have a reply.
+// The reviewer's comment resolves its links against the round it was written
+// on, since it pointed at what the reviewer saw. The reply resolves against the
+// round this page shows, since it says what the work is now.
+func (s *Server) answered(ctx context.Context, review store.Review, round store.Round) (*answeredView, error) {
+	previous, err := s.db.s.Round(ctx, review.ID, round.Number-1)
+	if err != nil {
+		return nil, err
+	}
+	comments, err := s.db.s.Comments(ctx, previous.ID)
+	if err != nil {
+		return nil, err
+	}
+	current := round.Number == review.LatestRound
+	out := &answeredView{Round: previous.Number}
+	for _, c := range comments {
+		if c.Reply == "" {
+			continue
+		}
+		out.Items = append(out.Items, answeredItem{
+			Comment: commentView{
+				ID:     c.ID,
+				Where:  where(c),
+				Quoted: dedent(c.Quoted),
+				Body:   c.Body,
+				HTML:   commentHTML(review.ID, previous.Number, false, c.Path, c.Body),
+			},
+			Reply: commentView{
+				Body: c.Reply,
+				HTML: commentHTML(review.ID, round.Number, current, c.Path, c.Reply),
+			},
+		})
+	}
+	if len(out.Items) == 0 {
+		return nil, nil
+	}
+	return out, nil
 }
 
 // earlierRounds lists every round before a review's latest, newest first.

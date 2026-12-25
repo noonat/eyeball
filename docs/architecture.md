@@ -714,7 +714,9 @@ hunks from the same type.
 
 **A review's round is one view, and each card's body can be fetched on its
 own.** `GET /api/reviews/42` and `GET /api/reviews/42/rounds/2` answer the
-round: the brief, the verdict, the comparison control, the earlier rounds, the
+round: the brief, the verdict, the previous round's comments that the agent
+answered, with their replies (`answered`, which is the round's own and is sent
+whatever the cards hold), the comparison control, the earlier rounds, the
 comments that belong to no card, what the reader can do, and one card per file
 with its counts and whether its body is held. A card's body is the rows of code
 with the comment threads under their lines, a document's passages, a rendering,

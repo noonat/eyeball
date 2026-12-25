@@ -199,6 +199,7 @@
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": null,
   "earlier": null,
   "closed": "",
   "all_files": "/reviews/4/files/",

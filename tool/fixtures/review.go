@@ -43,6 +43,9 @@ var reviewPages = []pageState{
 	{file: "review-markdown", world: "review", address: pageOf("markdown", "")},
 	{file: "review-cards", world: "week", address: pageOf("status", "")},
 	{file: "review-earlier", world: "week", address: pageOf("drain", "/rounds/1")},
+	// Round 2 of a review whose round 1 comments the agent answered, at each
+	// level, with one left unanswered.
+	{file: "review-answered", world: "review", address: pageOf("answered", "")},
 }
 
 // pageOf is a review's page, with a suffix for a round or a query.
@@ -76,6 +79,10 @@ const (
 	lostBefore  = "package lost\n\nconst a = 1\n"
 	lostAfter   = "package lost\n\nconst a = 2\n"
 	withdrawn   = "package withdrawn\n\nconst b = 2\n"
+	answersOne  = "package answers\n\nconst limit = 3\n\nconst wait = 10\n"
+	answersTwo  = "package answers\n\nconst limit = 5\n\nconst wait = 10\n"
+	answersDocA = "# Answers\n\n## Limits\n\nThe limit is three.\n"
+	answersDocB = "# Answers\n\n## Limits\n\nThe limit is five, and a retry waits ten seconds.\n"
 	ladderGo    = "package ladder\n\n// Steps is how long each retry waits, in milliseconds.\nvar Steps = []int{100, 200, 400}\n"
 )
 
@@ -359,5 +366,82 @@ func seedReview(w *world) error {
 	if err := w.db.Reply(w.ctx, w.ids["comment:markdown-review"], "Capped at `30s`, and the steps are in [ladder.go](internal/ladder/ladder.go)."); err != nil {
 		return err
 	}
-	return nil
+
+	return seedAnswered(w, harbor)
+}
+
+// seedAnswered writes a review last in the world, so no id above moves. Its
+// round 1 asked for changes at every level, the agent answered four comments
+// and left a fifth, and round 2 is approved so that it adds nothing to the
+// count of reviews that wait.
+func seedAnswered(w *world, harbor project) error {
+	w.ago(9 * time.Hour)
+	if err := w.edit(harbor, map[string]string{"internal/answers/limits.go": answersOne, "internal/answers/limits.md": answersDocA}); err != nil {
+		return err
+	}
+	paths := []string{"internal/answers"}
+	first, err := w.open(harbor, "answered", "feat/answers", "Limits and the notes on them", "The limit and the wait, with a note on each.", paths, nil)
+	if err != nil {
+		return err
+	}
+	w.ago(8 * time.Hour)
+	writes := []func() error{
+		func() error {
+			return w.comment(first, "answered-line", store.NewComment{Level: store.LevelLine, Path: "internal/answers/limits.go", StartLine: 3, EndLine: 3, Quoted: "const limit = 3", Body: "Three is low for a cold connection. Why not five?"})
+		},
+		func() error {
+			return w.comment(first, "answered-passage", store.NewComment{Level: store.LevelPassage, Path: "internal/answers/limits.md", StartLine: 5, EndLine: 5, Quoted: "The limit is three.", Body: "Say what the limit counts."})
+		},
+		func() error {
+			return w.comment(first, "answered-file", store.NewComment{Level: store.LevelFile, Path: "internal/answers/limits.go", Body: "Name the wait's unit, see [the notes](limits.md)."})
+		},
+		func() error {
+			return w.comment(first, "answered-review", store.NewComment{Level: store.LevelReview, Body: "Add a test for the new limit."})
+		},
+		func() error {
+			return w.comment(first, "answered-open", store.NewComment{Level: store.LevelLine, Path: "internal/answers/limits.go", StartLine: 5, EndLine: 5, Quoted: "const wait = 10", Body: "Is ten seconds enough?"})
+		},
+	}
+	for _, step := range writes {
+		if err := step(); err != nil {
+			return err
+		}
+	}
+	w.ago(7 * time.Hour)
+	if err := w.changes(first); err != nil {
+		return err
+	}
+	w.ago(6 * time.Hour)
+	reply := func(key, body string) error {
+		return w.db.Reply(w.ctx, w.ids["comment:"+key], body)
+	}
+	answers := []func() error{
+		func() error {
+			return reply("answered-line", "The limit is **five** now. Three failed on a cold connection in the logs.")
+		},
+		func() error {
+			return reply("answered-passage", "The note says the limit counts attempts, and it links the [code](limits.go).")
+		},
+		func() error {
+			return reply("answered-file", "The wait is in seconds, and the constant says so in its name.")
+		},
+		func() error {
+			return reply("answered-review", "Added `TestLimit`, which fails at three attempts.")
+		},
+	}
+	for _, step := range answers {
+		if err := step(); err != nil {
+			return err
+		}
+	}
+	w.ago(5 * time.Hour)
+	if err := w.edit(harbor, map[string]string{"internal/answers/limits.go": answersTwo, "internal/answers/limits.md": answersDocB}); err != nil {
+		return err
+	}
+	second, err := w.next(harbor, "answered", first, "The limit is five, the notes say what it counts, and a test covers it.")
+	if err != nil {
+		return err
+	}
+	w.ago(4 * time.Hour)
+	return w.db.Decide(w.ctx, second.id, store.VerdictApprove, "Good.")
 }

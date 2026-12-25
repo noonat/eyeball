@@ -188,6 +188,33 @@
   "fresh": false,
   "comments": null,
   "replies": null,
+  "answered": {
+    "round": 1,
+    "items": [
+      {
+        "comment": {
+          "id": "1",
+          "href": "",
+          "where": "This review",
+          "quoted": "",
+          "body": "The widening section reads as a list of buttons. Say what the reader is trying to do.",
+          "html": "\u003cp\u003eThe widening section reads as a list of buttons. Say what the reader is trying to do.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        },
+        "reply": {
+          "id": "0",
+          "href": "",
+          "where": "",
+          "quoted": "",
+          "body": "The section now opens with the reader's goal.",
+          "html": "\u003cp\u003eThe section now opens with the reader's goal.\u003c/p\u003e\n",
+          "late": false,
+          "editable": false
+        }
+      }
+    ]
+  },
   "earlier": [
     {
       "href": "/reviews/1/rounds/1",

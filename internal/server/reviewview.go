@@ -70,6 +70,16 @@ func reviewView(p page, body reviewPage, waiting *int32) view.Review {
 	if d := body.Decided; d != nil {
 		out.Decided = &view.Decided{Approved: d.Approved, Pill: d.Pill, Sentence: d.Sentence, Note: d.Note}
 	}
+	if a := body.Answered; a != nil {
+		answered := &view.Answered{Round: int32(a.Round)}
+		for _, item := range a.Items {
+			answered.Items = append(answered.Items, view.AnsweredItem{
+				Comment: viewComments([]commentView{item.Comment})[0],
+				Reply:   viewComments([]commentView{item.Reply})[0],
+			})
+		}
+		out.Answered = answered
+	}
 	if a := body.Against; a != nil {
 		out.Against = &view.Against{Previous: a.Previous, Base: a.Base}
 	}

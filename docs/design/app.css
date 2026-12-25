@@ -2159,6 +2159,26 @@ tr.del.sel {
   vertical-align: -0.2em;
 }
 
+/* An answered comment and the agent's reply under it. The reply is indented so
+ * it reads as the comment's answer, and the pair is spaced from the next. */
+.section.answered {
+  gap: 10px;
+}
+
+.answered-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.answered-item + .answered-item {
+  margin-top: 14px;
+}
+
+.answered-item .note.reply {
+  margin-left: 16px;
+}
+
 /* Level chips say where a comment will land. The review level is the one that
  * has nowhere else to go, so it is never hidden behind a menu. */
 .levels {

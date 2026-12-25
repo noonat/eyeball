@@ -65,6 +65,7 @@ export const reviewStates: readonly ScreenState[] = [
     id: "review-screen--round-one-closed",
     caption: "an earlier round, closed",
   },
+  { id: "review-screen--answered", caption: "round 1 answered" },
   { id: "review-screen--code", caption: "code, waiting" },
   { id: "review-screen--approved", caption: "approved" },
   { id: "review-screen--fresh", caption: "a new document" },
