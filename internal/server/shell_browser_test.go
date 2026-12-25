@@ -96,6 +96,9 @@ func TestServer_Surface_browserShellLayout(t *testing.T) {
 	g.Expect(style("body", "backgroundColor")).To(Equal(style(".app", "backgroundColor")), "body paints the app's background")
 	g.Expect(style(".app", "minHeight")).To(Equal("100%"))
 	g.Expect(style(".scroll", "overflowY")).To(Equal("visible"), "the document scrolls, not .scroll")
+	// A ResizeObserver callback writes --head-height after the first layout, so
+	// the padding is waited for: read at once, it was 0px in two full runs.
+	b.waitFor(g, `document.documentElement.style.getPropertyValue("--head-height") !== ""`)
 	head := b.eval(g, `document.querySelector(".head").getBoundingClientRect().height + "px"`)
 	g.Expect(style("html", "scrollPaddingTop")).To(Equal(head), "a jump lands below the sticky header")
 }

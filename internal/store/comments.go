@@ -63,6 +63,12 @@ type Comment struct {
 	// Quoted is the text the range covers, so an agent never has to work out
 	// what was pointed at.
 	Quoted string
+	// OldLine is a removed row's number on the left side of the comparison the
+	// comment was made in, and is zero for a comment that has none.
+	OldLine int
+	// OldBase says the left side was the review's base, and is false where it
+	// was the previous round. It is false with no OldLine.
+	OldBase bool
 	// Body is what the reviewer wrote.
 	Body string
 	// Created is when the reviewer wrote it. Compared with its round's decision
@@ -114,6 +120,14 @@ type NewComment struct {
 	// file-level comment may carry it with no range: a line the round removed,
 	// which has no number in the round's frozen file.
 	Quoted string
+	// OldLine is the removed row a LevelFile comment was made on, numbered on
+	// the left side of the comparison, and is left zero otherwise. A removed
+	// row has no number in the round's frozen file, so the comment keeps the
+	// one it had where it was read.
+	OldLine int
+	// OldBase says the left side was the review's base rather than the
+	// previous round, and needs an OldLine.
+	OldBase bool
 	// Body is what the reviewer wrote.
 	Body string
 	// Submission is the key the page drew when it first sent the comment, and
@@ -151,8 +165,8 @@ func (s *Store) AddComment(ctx context.Context, nc NewComment) (Comment, error) 
 		}
 		at = s.now()
 		insert := `INSERT INTO comments
-			(round_id, level, path, start_line, end_line, quoted, body, created, updated, submission)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+			(round_id, level, path, start_line, end_line, quoted, old_line, old_base, body, created, updated, submission)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 		args := []any{
 			comment.RoundID,
 			comment.Level,
@@ -160,6 +174,8 @@ func (s *Store) AddComment(ctx context.Context, nc NewComment) (Comment, error) 
 			nullLine(comment.StartLine),
 			nullLine(comment.EndLine),
 			nullText(comment.Quoted),
+			nullLine(comment.OldLine),
+			comment.OldBase,
 			comment.Body,
 			FormatTime(at),
 			FormatTime(at),
@@ -283,6 +299,8 @@ func checkComment(nc NewComment) (Comment, error) {
 		StartLine: nc.StartLine,
 		EndLine:   nc.EndLine,
 		Quoted:    nc.Quoted,
+		OldLine:   nc.OldLine,
+		OldBase:   nc.OldBase,
 		Body:      strings.TrimSpace(nc.Body),
 	}
 	switch nc.Level {
@@ -292,6 +310,13 @@ func checkComment(nc NewComment) (Comment, error) {
 	}
 	if out.Body == "" {
 		return Comment{}, errors.New("a comment needs a body")
+	}
+
+	if nc.OldLine < 0 || (nc.OldLine == 0 && nc.OldBase) {
+		return Comment{}, errors.New("a removed row's number counts from one, and the base flag needs one")
+	}
+	if nc.OldLine != 0 && nc.Level != LevelFile {
+		return Comment{}, errors.Newf("a %s comment has no removed row, so it cannot carry an old line", nc.Level)
 	}
 
 	ranged := nc.Level == LevelLine || nc.Level == LevelPassage

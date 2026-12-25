@@ -11,6 +11,7 @@ import { DocumentBody } from "./DocumentBody";
 import { Icon } from "./Icon";
 import { ModeLine } from "./ModeLine";
 import { RenderedFile } from "./RenderedFile";
+import { drawsRemoved } from "./removedRow";
 import { composerProps, pendingAt, useReviewUi } from "./reviewUi";
 
 interface ReviewCardProps {
@@ -193,7 +194,17 @@ export function CardBodyView({ card, body }: BodyProps) {
       {body.list_id === "" ? (
         <CommentItems comments={body.comments} />
       ) : (
-        <CommentGroup id={body.list_id} comments={body.comments} at={fileAt} />
+        <CommentGroup
+          id={body.list_id}
+          comments={body.comments}
+          at={fileAt}
+          unplaced={(at) =>
+            at.level === "file" &&
+            at.path === card.path &&
+            at.oldLine !== undefined &&
+            !drawsRemoved(body, at.oldLine)
+          }
+        />
       )}
       {body.slot === "" ? null : slotOpen ? (
         <Composer {...composerProps(ui, fileAt)} id={body.slot} />
@@ -286,7 +297,14 @@ function rowAt(path: string, row: CodeRow): ComposerAt {
 function CardRows({ card, body }: BodyProps) {
   const ui = useReviewUi();
   const threads = new Map(
-    (body.threads ?? []).map((thread) => [thread.line, thread]),
+    (body.threads ?? [])
+      .filter((thread) => thread.old_line === 0)
+      .map((thread) => [thread.line, thread]),
+  );
+  const removed = new Map(
+    (body.threads ?? [])
+      .filter((thread) => thread.old_line > 0)
+      .map((thread) => [thread.old_line, thread]),
   );
   const acting = body.list_id !== "";
   const under = (row: CodeRow) => {
@@ -300,9 +318,21 @@ function CardRows({ card, body }: BodyProps) {
         path: card.path,
         oldLine: row.number,
       };
-      return open !== undefined && sameAnchor(open, at) ? (
-        <Composer {...composerProps(ui, at)} id={composerId(at, card.id)} />
-      ) : null;
+      const thread = removed.get(row.number);
+      const cards = (
+        <CommentItems comments={thread?.comments ?? null} at={at} />
+      );
+      const id = thread?.id ?? composerId(at, card.id);
+      if (open !== undefined && sameAnchor(open, at)) {
+        return <Composer {...composerProps(ui, at)} id={id} cards={cards} />;
+      }
+      if (
+        (thread?.comments?.length ?? 0) === 0 &&
+        pendingAt(ui, at).length === 0
+      ) {
+        return null;
+      }
+      return <ThreadRow id={id} comments={thread?.comments ?? null} at={at} />;
     }
     const at: ComposerAt = { level: "line", path: card.path, line: row.number };
     const thread = threads.get(row.number);

@@ -27,7 +27,8 @@ const lateExpr = `CASE WHEN d.round_id IS NULL OR c.created > d.decided THEN 1 E
 // commentColumns are the columns every comment read scans, in scanComment's
 // order, for a query that aliases comments as c.
 const commentColumns = `c.id, c.round_id, c.level, coalesce(c.path, ''), coalesce(c.start_line, 0),
-	coalesce(c.end_line, 0), coalesce(c.quoted, ''), c.body, c.created, c.reply, c.delivered`
+	coalesce(c.end_line, 0), coalesce(c.quoted, ''), c.body, c.created, c.reply, c.delivered,
+	coalesce(c.old_line, 0), c.old_base`
 
 // scanner is the one method of sql.Row and sql.Rows a scan needs.
 type scanner interface {
@@ -53,6 +54,8 @@ func scanComment(row scanner, extra ...any) (Comment, error) {
 		&created,
 		&c.Reply,
 		&delivered,
+		&c.OldLine,
+		&c.OldBase,
 	}
 	if err := row.Scan(append(dest, extra...)...); err != nil {
 		return Comment{}, errors.Wrap(err, "scan comment")

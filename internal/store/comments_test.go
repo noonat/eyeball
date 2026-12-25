@@ -88,6 +88,42 @@ func Test_checkComment(t *testing.T) {
 			},
 		},
 		{
+			name: "an old line on a line comment",
+			nc: NewComment{
+				Level:     LevelLine,
+				Path:      "a.md",
+				StartLine: 1,
+				EndLine:   1,
+				Quoted:    "x",
+				OldLine:   3,
+				Body:      "a point",
+			},
+		},
+		{
+			name: "an old line on a passage comment",
+			nc: NewComment{
+				Level:     LevelPassage,
+				Path:      "a.md",
+				StartLine: 1,
+				EndLine:   2,
+				Quoted:    "x",
+				OldLine:   3,
+				Body:      "a point",
+			},
+		},
+		{
+			name: "an old line on a review-level comment",
+			nc:   NewComment{Level: LevelReview, OldLine: 3, Body: "a point"},
+		},
+		{
+			name: "an old line below one",
+			nc:   NewComment{Level: LevelFile, Path: "a.md", OldLine: -1, Body: "a point"},
+		},
+		{
+			name: "the base flag with no old line",
+			nc:   NewComment{Level: LevelFile, Path: "a.md", OldBase: true, Body: "a point"},
+		},
+		{
 			name: "a range with no quoted text",
 			nc: NewComment{
 				Level:     LevelLine,
@@ -195,6 +231,60 @@ func TestStore_AddComment(t *testing.T) {
 			g.Expect(got).To(Equal(c.want))
 			g.Expect(readComment(g, t, s, got.ID)).To(Equal(c.want))
 		})
+	}
+}
+
+// A comment made on a removed row keeps its old line and the side it was
+// numbered on, and every read returns them: by round, by id and as released.
+func TestStore_AddComment_oldLine(t *testing.T) {
+	g := NewWithT(t)
+	s := openStore(g, t)
+	project := ensureProject(g, t, s)
+	review, round := openReview(g, t, s, project.ID, "docs")
+
+	added := map[string]NewComment{
+		"base":     {OldLine: 13, OldBase: true, Body: "on the base"},
+		"previous": {OldLine: 9, OldBase: false, Body: "on the previous round"},
+		"none":     {Body: "on the file"},
+	}
+	ids := map[string]int64{}
+	for name, nc := range added {
+		nc.RoundID = round.ID
+		nc.Level = LevelFile
+		nc.Path = "docs/product.md"
+		nc.Quoted = "}"
+		got, err := s.AddComment(t.Context(), nc)
+		g.Expect(err).NotTo(HaveOccurred(), name)
+		g.Expect(got.OldLine).To(Equal(nc.OldLine), name)
+		g.Expect(got.OldBase).To(Equal(nc.OldBase), name)
+		ids[name] = got.ID
+	}
+	g.Expect(s.Decide(t.Context(), round.ID, VerdictChanges, "")).To(Succeed())
+
+	want := map[int64][2]any{}
+	for name, nc := range added {
+		want[ids[name]] = [2]any{nc.OldLine, nc.OldBase}
+	}
+	pair := func(c Comment) [2]any {
+		return [2]any{c.OldLine, c.OldBase}
+	}
+
+	byRound, err := s.Comments(t.Context(), round.ID)
+	g.Expect(err).NotTo(HaveOccurred())
+	g.Expect(byRound).To(HaveLen(3))
+	for _, c := range byRound {
+		g.Expect(pair(c)).To(Equal(want[c.ID]), "by round, comment %d", c.ID)
+	}
+	for id, pairWant := range want {
+		c, _, err := s.Comment(t.Context(), id)
+		g.Expect(err).NotTo(HaveOccurred())
+		g.Expect(pair(c)).To(Equal(pairWant), "by id, comment %d", id)
+	}
+	released, err := s.Released(t.Context(), review.ID)
+	g.Expect(err).NotTo(HaveOccurred())
+	g.Expect(released).To(HaveLen(3))
+	for _, c := range released {
+		g.Expect(pair(c.Comment)).To(Equal(want[c.ID]), "released, comment %d", c.ID)
 	}
 }
 

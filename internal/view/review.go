@@ -226,8 +226,11 @@ type Thread struct {
 	// ID is the thread's element id.
 	ID string `json:"id"`
 	// Line is the new side's line number a line thread is under, and is zero
-	// for a passage's.
+	// for a passage's and a removed row's.
 	Line int32 `json:"line"`
+	// OldLine is the left side's line number a removed row's thread is under,
+	// and is zero for a line's or a passage's.
+	OldLine int32 `json:"old_line"`
 	// Comments are the thread's comments.
 	Comments []Comment `json:"comments"`
 }

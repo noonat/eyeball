@@ -7,6 +7,7 @@ import type {
   Review,
   Thread,
 } from "../api/types";
+import { drawsRemoved } from "../components/removedRow";
 import { composerId, type ComposerAt } from "../components/composerAt";
 
 /**
@@ -78,7 +79,12 @@ function placeAt(review: Review, dest: ComposerAt, comment: Comment): Review {
   return mapCard(review, dest.path, (card, body) => {
     switch (dest.level) {
       case "file":
-        return { ...body, comments: append(body.comments) };
+        return dest.oldLine !== undefined && drawsRemoved(body, dest.oldLine)
+          ? {
+              ...body,
+              threads: placeInRemoved(card, body, dest.oldLine, comment),
+            }
+          : { ...body, comments: append(body.comments) };
       case "line":
         return {
           ...body,
@@ -111,9 +117,42 @@ function placeInThread(
   const made: Thread = {
     id: composerId({ level: "line", path: card.path, line }, card.id),
     line,
+    old_line: 0,
     comments: [comment],
   };
-  return [...threads, made].toSorted((a, b) => a.line - b.line);
+  return [...threads, made].toSorted(byPlace);
+}
+
+/** The threads under a card's rows, with the comment in a removed row's. */
+function placeInRemoved(
+  card: Card,
+  body: CardBody,
+  oldLine: number,
+  comment: Comment,
+): Thread[] {
+  const threads = body.threads ?? [];
+  if (threads.some((t) => t.old_line === oldLine)) {
+    return threads.map((t) =>
+      t.old_line === oldLine
+        ? { ...t, comments: [...(t.comments ?? []), comment] }
+        : t,
+    );
+  }
+  const made: Thread = {
+    id: composerId({ level: "file", path: card.path, oldLine }, card.id),
+    line: 0,
+    old_line: oldLine,
+    comments: [comment],
+  };
+  return [...threads, made].toSorted(byPlace);
+}
+
+/** The server's order: line threads by line, then removed rows' by old line. */
+function byPlace(a: Thread, b: Thread): number {
+  if (a.old_line > 0 !== b.old_line > 0) {
+    return a.old_line > 0 ? 1 : -1;
+  }
+  return a.old_line > 0 ? a.old_line - b.old_line : a.line - b.line;
 }
 
 /** The passages of a card's document, with the comment in its passage's thread. */
@@ -136,6 +175,7 @@ function placeInPassage(
     const thread: Thread = p.thread ?? {
       id: composerId(at, card.id),
       line: 0,
+      old_line: 0,
       comments: [],
     };
     return {

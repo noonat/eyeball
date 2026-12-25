@@ -804,14 +804,22 @@ writes the request's type as it writes a view's, and a field renamed in Go fails
 the app's build. A comment names its round, its level, its path, its lines or
 the old line of a removed row, the comparison, its text and a submission key.
 The server still reads the quote from the round's frozen content, never from the
-request, and stores a comment on a round that is decided, withdrawn or followed
-by another as late. An added or edited comment is answered with the stored
-comment as the view sends it and the review's count of comments, and the app
-puts the comment at its anchor in the cached round or card body. A comment on a
-passage of a document, added or deleted, also refetches the round: whether a
-passage sits in a fold depends on whether it has a comment, which is the
-server's rule, and a copy of it in the app would have nothing checking that the
-two agree. A delete has no body, since its address names the comment, and is
+request. It stores a removed row's comment at level `file` with its old line and
+the comparison it was numbered in (`old_line` and `old_base`, where a first
+round counts as the base). The round's view places such a comment under its row
+when the page's comparison is the one it was made in and the diff has a removed
+row with that number. The app's `placeAt` places a comment it has just sent by
+the row alone, and its anchor already carries the comparison: a request sent in
+one comparison is anchored to the file's list where the page has moved to the
+other, since that is where the server lists it, and a reload then draws it where
+the server does. The server stores a comment on a round that is decided,
+withdrawn or followed by another as late. An added or edited comment is answered
+with the stored comment as the view sends it and the review's count of comments,
+and the app puts the comment at its anchor in the cached round or card body. A
+comment on a passage of a document, added or deleted, also refetches the round:
+whether a passage sits in a fold depends on whether it has a comment, which is
+the server's rule, and a copy of it in the app would have nothing checking that
+the two agree. A delete has no body, since its address names the comment, and is
 answered with the count. The count is the comments on the review's latest round,
 the number the bar shows. A verdict names its round and the verdict, and carries
 no note: a body that carries a `note` key, even an empty one, is refused 400

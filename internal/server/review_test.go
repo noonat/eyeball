@@ -15,6 +15,7 @@ import (
 	"github.com/noonat/eyeball/internal/api"
 	"github.com/noonat/eyeball/internal/diff"
 	"github.com/noonat/eyeball/internal/kind"
+	"github.com/noonat/eyeball/internal/render"
 	"github.com/noonat/eyeball/internal/store"
 	"github.com/noonat/eyeball/internal/view"
 	. "github.com/onsi/gomega"
@@ -139,6 +140,165 @@ func threadOf(parts []view.DocPart, first, last int32) *view.Thread {
 		}
 	}
 	return nil
+}
+
+func Test_underRemovedRow(t *testing.T) {
+	diff := render.File{Rows: []render.Row{
+		{Header: "@@ -1,3 +1,2 @@"},
+		{Number: 1},
+		{Class: "del", Number: 2},
+		{Class: "add", Number: 2},
+		{Class: "del", Number: 7},
+		{Class: "add", Number: 9},
+	}}
+	removed := func(old int, base bool) store.Comment {
+		return store.Comment{Level: store.LevelFile, Path: "a.go", OldLine: old, OldBase: base}
+	}
+	cases := []struct {
+		name  string
+		c     store.Comment
+		round int
+		whole bool
+		want  bool
+	}{
+		{
+			name:  "against the previous round, from it",
+			c:     removed(2, false),
+			round: 2,
+			want:  true,
+		},
+		{
+			name:  "against the base, from it",
+			c:     removed(2, true),
+			round: 2,
+			whole: true,
+			want:  true,
+		},
+		{
+			name:  "against the base, from the previous round",
+			c:     removed(2, false),
+			round: 2,
+			whole: true,
+		},
+		{
+			name:  "against the previous round, from the base",
+			c:     removed(2, true),
+			round: 2,
+		},
+		{
+			name:  "a first round, from the base",
+			c:     removed(2, true),
+			round: 1,
+			want:  true,
+		},
+		{
+			name:  "a first round with against=base",
+			c:     removed(2, true),
+			round: 1,
+			whole: true,
+			want:  true,
+		},
+		{
+			name:  "a first round, from a previous round",
+			c:     removed(2, false),
+			round: 1,
+		},
+		{
+			name:  "no removed row with that number",
+			c:     removed(3, false),
+			round: 2,
+		},
+		{
+			name:  "the number of an added row",
+			c:     removed(1, false),
+			round: 2,
+		},
+		{
+			name:  "a number that is only an added row",
+			c:     removed(9, false),
+			round: 2,
+		},
+		{
+			name:  "a second removed row",
+			c:     removed(7, false),
+			round: 2,
+			want:  true,
+		},
+		{
+			name:  "a comment from before old lines were kept",
+			c:     removed(0, false),
+			round: 2,
+		},
+		{
+			name:  "a line comment",
+			c:     store.Comment{Level: store.LevelLine, Path: "a.go", OldLine: 2},
+			round: 2,
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			g := NewWithT(t)
+			g.Expect(underRemovedRow(c.c, c.round, c.whole, diff)).To(Equal(c.want))
+		})
+	}
+}
+
+func Test_where(t *testing.T) {
+	cases := []struct {
+		name  string
+		c     store.Comment
+		round int
+		want  string
+	}{
+		{
+			name:  "the review",
+			c:     store.Comment{Level: store.LevelReview},
+			round: 2,
+			want:  "This review",
+		},
+		{
+			name:  "a file",
+			c:     store.Comment{Level: store.LevelFile, Path: "a.go"},
+			round: 2,
+			want:  "a.go",
+		},
+		{
+			name:  "a line",
+			c:     store.Comment{Level: store.LevelLine, Path: "a.go", StartLine: 4, EndLine: 4},
+			round: 2,
+			want:  "a.go:4",
+		},
+		{
+			name:  "a range",
+			c:     store.Comment{Level: store.LevelLine, Path: "a.go", StartLine: 4, EndLine: 6},
+			round: 2,
+			want:  "a.go:4–6",
+		},
+		{
+			name:  "a removed line against the previous round",
+			c:     store.Comment{Level: store.LevelFile, Path: "a.go", OldLine: 13},
+			round: 3,
+			want:  "a.go, removed line 13 of round 2",
+		},
+		{
+			name:  "a removed line against the base",
+			c:     store.Comment{Level: store.LevelFile, Path: "a.go", OldLine: 13, OldBase: true},
+			round: 3,
+			want:  "a.go, removed line 13 of the base",
+		},
+		{
+			name:  "a file comment quoting a line from before old lines were kept",
+			c:     store.Comment{Level: store.LevelFile, Path: "a.go", Quoted: "}"},
+			round: 3,
+			want:  "a.go",
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			g := NewWithT(t)
+			g.Expect(where(c.c, c.round)).To(Equal(c.want))
+		})
+	}
 }
 
 func TestServer_Surface_review(t *testing.T) {

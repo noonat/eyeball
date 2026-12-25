@@ -99,6 +99,34 @@ export const reviewCommentStates: readonly ScreenState[] = [
     caption: "a composer on a removed line",
   },
   {
+    id: "review-states--removed-line-comment",
+    caption: "a comment under a removed line, on a decided round",
+  },
+  {
+    id: "review-states--composer-on-removed-line-commented",
+    caption: "a composer above that comment",
+  },
+  {
+    id: "review-states--removed-line-sending",
+    caption: "a removed line's comment sending",
+  },
+  {
+    id: "review-states--removed-line-unsent",
+    caption: "a removed line's comment not saved",
+  },
+  {
+    id: "review-states--removed-line-unplaced",
+    caption: "a removed line's comment with no row to sit under",
+  },
+  {
+    id: "review-states--removed-line-not-acting",
+    caption: "a removed line on a round that takes no comments",
+  },
+  {
+    id: "review-states--removed-line-at-foot",
+    caption: "removed-line comments at the file's foot",
+  },
+  {
     id: "review-states--composer-on-passage",
     caption: "a composer under a passage",
   },

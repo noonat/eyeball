@@ -28,13 +28,32 @@ function bodies(): readonly { card: Card; body: CardBody }[] {
 
 test("the id of a line's thread is the one the server sends", () => {
   const threads = bodies().flatMap(({ card, body }) =>
-    (body.threads ?? []).map((thread) => ({ card, thread })),
+    (body.threads ?? [])
+      .filter((thread) => thread.old_line === 0)
+      .map((thread) => ({ card, thread })),
   );
   expect(threads.length).toBeGreaterThan(0);
   for (const { card, thread } of threads) {
     const at = { level: "line", path: card.path, line: thread.line } as const;
     expect(composerId(at, card.id)).toBe(thread.id);
     expect(targetOf(at, card.id)).toBe(`#${thread.id}`);
+  }
+});
+
+test("the id of a removed row's thread is the one the server sends", () => {
+  const threads = bodies().flatMap(({ card, body }) =>
+    (body.threads ?? [])
+      .filter((thread) => thread.old_line > 0)
+      .map((thread) => ({ card, thread })),
+  );
+  expect(threads.length).toBeGreaterThan(0);
+  for (const { card, thread } of threads) {
+    const at = {
+      level: "file",
+      path: card.path,
+      oldLine: thread.old_line,
+    } as const;
+    expect(composerId(at, card.id)).toBe(thread.id);
   }
 });
 

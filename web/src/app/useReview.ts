@@ -19,6 +19,7 @@ import {
 } from "../components/composerAt";
 import type { Pending, ReviewUi } from "../components/reviewUi";
 import {
+  againstOf,
   anchorOf,
   queryOf,
   recallDrafts,
@@ -106,7 +107,7 @@ export function draftOf(held: Held, review: Review, against: string): Drafts {
 
 /** An unsent card as the template saved one: its form's values and its list. */
 function savedCard(item: Outbox, review: Review): SavedCard {
-  const at = requestAt(item.request);
+  const at = requestAt(item.request, againstOf(review));
   const cardId =
     at.level === "review"
       ? ""
@@ -136,6 +137,22 @@ export function outboxOf(saved: readonly SavedCard[]): Outbox[] {
   });
 }
 
+/**
+ * The comments written and not stored, each at the anchor it is drawn at on the
+ * page's comparison now. A card restored from a draft can have been written on
+ * the other one.
+ */
+export function pendingOf(
+  outbox: readonly Outbox[],
+  against: string,
+): Pending[] {
+  return outbox.map((item) => ({
+    at: requestAt(item.request, against),
+    comment: pendingComment(item),
+    state: item.state,
+  }));
+}
+
 /** The comment an outbox entry is drawn as. */
 function pendingComment(item: Outbox): Comment {
   return {
@@ -148,6 +165,25 @@ function pendingComment(item: Outbox): Comment {
     late: false,
     editable: false,
   };
+}
+
+/**
+ * The place a draft reopens the composer, when the round still has the file.
+ * A removed row's draft reopens on that row only on the comparison it was
+ * opened in.
+ */
+export function reopenAt(
+  saved: Drafts,
+  review: Review,
+  against: string,
+): ComposerAt | undefined {
+  const at = anchorOf(saved.anchored?.query ?? {}, {
+    against,
+    round: review.round,
+  });
+  return at !== undefined && at.level !== "review" && hasCard(review, at)
+    ? at
+    : undefined;
 }
 
 /** Whether a round has a card for a path, so a draft there can be reopened. */
@@ -201,12 +237,9 @@ export function useReview(
     open ? recallDrafts(review.id, review.round) : {},
   );
   // The place a draft reopens the composer, when the round still has the file.
-  const [savedAt] = useState<ComposerAt | undefined>(() => {
-    const at = anchorOf(saved.anchored?.query ?? {});
-    return at !== undefined && at.level !== "review" && hasCard(review, at)
-      ? at
-      : undefined;
-  });
+  const [savedAt] = useState<ComposerAt | undefined>(() =>
+    reopenAt(saved, review, against),
+  );
   const [composer, setComposer] = useState<ComposerAt | undefined>(savedAt);
   const [composerTyped, setComposerTyped] = useState(() =>
     savedAt === undefined ? "" : (saved.anchored?.text ?? ""),
@@ -335,7 +368,12 @@ export function useReview(
       fail(`comment:${item.id}`, undefined);
       const { comment, count } = outcome.value;
       change((view) =>
-        placeComment(view, requestAt(item.request), comment, count),
+        placeComment(
+          view,
+          requestAt(item.request, againstOf(view)),
+          comment,
+          count,
+        ),
       );
       if (item.request.level === "passage") {
         refetch(item.request.path);
@@ -676,11 +714,7 @@ export function useReview(
     [review.cards],
   );
 
-  const pending: Pending[] = outbox.map((item) => ({
-    at: requestAt(item.request),
-    comment: pendingComment(item),
-    state: item.state,
-  }));
+  const pending = pendingOf(outbox, against);
 
   const scroll = useReviewScroll(review, bodies.data);
   // What every round has, written or not: the bodies its cards ask for and the

@@ -427,6 +427,21 @@ document maps to lines in the frozen source exactly, because the source cannot
 move. So an agent never has to work out what a comment was pointing at, whatever
 view produced it.
 
+**A comment on a removed line stays on its row.** It is drawn in a thread under
+the row it was made on, on the round it was written on while that round is the
+latest. The number of a removed row is on the left side of the comparison, which
+is the previous round or the review's base, and a row has a different number
+against each. So the comment is drawn under the row only when the page is read
+against the comparison it was made in and the diff has a removed row with that
+number. Otherwise it is among the file's own comments, and its label says which
+line it is about: `removed line 13 of round 2`, or `of the base`. A comment made
+in the view since the previous round is at the file's foot when the same round
+is read against the base, and the reverse. Mapping a number from one side to the
+other would need a second diff for each card. A comment made before the old line
+was kept stays at the file's foot, since its number was never stored. The agent
+receives it at level `file` with its quoted text, and the line in `old_line` and
+`old_base`.
+
 **A comment is saved the moment it is written.** Storing and releasing are
 different things: the comment is durable immediately and invisible to the agent
 until the verdict. Holding a round's comments in the page until submission would

@@ -103,6 +103,12 @@ person has to say about the whole review is a review-level comment. A `comments`
 answer means round N still waits: read them, then run `wait` again. A fourth
 kind, `still_waiting`, is what `--timeout` prints when it expires.
 
+A comment made on a removed line prints its line and the side it was numbered
+on, as in
+`comment 7 on internal/upload/worker.go, removed line 13 of round 2 (round 3)`,
+or `of the base` when the left side was the review's base. Its level is `file`,
+so an agent that reads only `level` and `quoted` works as before.
+
 Under `--format`, `wait` acknowledges nothing, because it cannot know which
 comments the template printed. The same comments are handed over again until a
 plain or `--json` wait acknowledges them, and `status` keeps listing an ended
@@ -357,6 +363,10 @@ Each command's `--json` answer, by dotted path. A path through a list, such as
 - `comments.start_line`, `comments.end_line`: the lines it covers, zero when it
   has no range
 - `comments.quoted`: the text those lines hold
+- `comments.old_line`, `comments.old_base`: for a comment on a removed line, its
+  number on the left side of the comparison and whether that side was the base
+  (otherwise the previous round). Zero and false for any other comment. A
+  removed line is level `file`.
 - `comments.body`: what the person wrote
 - `comments.late`: written after its round's verdict
 - `comments.reply`: the agent's reply, empty if none
@@ -394,7 +404,9 @@ Each command's `--json` answer, by dotted path. A path through a list, such as
 
 - `comment.id`, `comment.round`, `comment.level`, `comment.path`,
   `comment.start_line`, `comment.end_line`, `comment.quoted`, `comment.body`,
-  `comment.late`, `comment.reply`
+  `comment.late`, `comment.reply`, `comment.old_line`, `comment.old_base`
+  (`comment.old_line` is set for a comment on a removed line, which is level
+  `file`)
 - `next`
 
 ### abandon

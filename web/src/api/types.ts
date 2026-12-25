@@ -1066,9 +1066,14 @@ export interface Thread {
   id: string;
   /**
    * Line is the new side's line number a line thread is under, and is zero
-   * for a passage's.
+   * for a passage's and a removed row's.
    */
   line: number;
+  /**
+   * OldLine is the left side's line number a removed row's thread is under,
+   * and is zero for a line's or a passage's.
+   */
+  old_line: number;
   /**
    * Comments are the thread's comments.
    */

@@ -5,6 +5,7 @@ import { pick } from "./must";
 import { ReviewScreen } from "../components/ReviewScreen";
 import { ScreenLoading } from "../components/ScreenLoading";
 import {
+  reviewAnswered,
   reviewApproved,
   reviewCode,
   reviewDeferred,
@@ -151,6 +152,176 @@ export const ComposerOnRemovedLine: Story = {
     await expect(
       canvasElement.querySelector("tr.thread .composer .anchor"),
     ).toHaveTextContent("internal/upload/worker.go, removed line 3");
+  },
+};
+
+const worker = "internal/upload/worker.go";
+const limits = "internal/answers/limits.go";
+const removedAt = { level: "file", path: worker, oldLine: 3 } as const;
+const limitsAt = { level: "file", path: limits, oldLine: 3 } as const;
+
+/**
+ * A comment stored from a removed row, in a thread under that row, on a round
+ * that was decided. The comment's actions follow its own `editable` flag,
+ * which the server clears once a round is decided.
+ */
+export const RemovedLineComment: Story = {
+  args: { review: reviewAnswered },
+  play: async ({ canvasElement }) => {
+    await expect(pick(canvasElement, ".brief .pill.approved")).toBeVisible();
+    const row = pick(canvasElement, "tr[data-old='3']");
+    const thread = row.nextElementSibling;
+    await expect(thread).toHaveClass("thread");
+    await expect(thread).toHaveAttribute("id", "thread-3600a6e0b706-o3");
+    await expect(thread).toHaveTextContent("Was three ever measured");
+    await expect(thread).toHaveTextContent("removed line 3 of round 1");
+    await expect(thread?.querySelector(".acts")).toBeNull();
+  },
+};
+
+/** A composer open under a removed row, above the comment already there. */
+export const ComposerOnRemovedLineCommented: Story = {
+  args: { review: reviewAnswered, ui: { composer: limitsAt } },
+  play: async ({ canvasElement }) => {
+    const thread = pick(canvasElement, "tr[data-old='3'] + tr.thread");
+    const body = pick(thread, ".thread-body");
+    await expect(body.firstElementChild).toHaveClass("comment");
+    await expect(pick(thread, ".composer")).toBeVisible();
+    await expect(
+      body.firstElementChild?.compareDocumentPosition(pick(thread, "textarea")),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  },
+};
+
+/** A comment on a removed row on its way, under that row. */
+export const RemovedLineSending: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      pending: [
+        {
+          at: removedAt,
+          comment: pending(
+            3,
+            `${worker}, removed line 3`,
+            "Was this send needed?",
+          ),
+          state: "sending",
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const card = pick(canvasElement, "tr[data-old='3'] + tr.thread .comment");
+    await expect(within(card).getByText("Sending…")).toBeVisible();
+    await expect(card.querySelector(".acts")).toBeNull();
+  },
+};
+
+/** A comment on a removed row the server did not take, under that row. */
+export const RemovedLineUnsent: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      pending: [
+        {
+          at: removedAt,
+          comment: pending(
+            4,
+            `${worker}, removed line 3`,
+            "Was this send needed?",
+          ),
+          state: "unsent",
+        },
+      ],
+    },
+    bar: { unsent: 1, held: true },
+  },
+  play: async ({ canvasElement }) => {
+    const card = pick(
+      canvasElement,
+      "tr[data-old='3'] + tr.thread .comment.unsent",
+    );
+    await expect(
+      within(card).getByRole("button", { name: "Retry now" }),
+    ).toBeVisible();
+  },
+};
+
+/**
+ * A comment sent from a removed row the card does not draw, which has no row to
+ * sit under, and is listed with the file's comments instead of being lost.
+ */
+export const RemovedLineUnplaced: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      pending: [
+        {
+          at: { level: "file", path: worker, oldLine: 99 },
+          comment: pending(
+            5,
+            `${worker}, removed line 99`,
+            "Where did this go?",
+          ),
+          state: "sending",
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("tr[data-old='99']")).toBeNull();
+    const card = pick(canvasElement, "#comments-6feac3716839 .comment");
+    await expect(within(card).getByText("Sending…")).toBeVisible();
+    // The other acting card has no such row either, and does not list it.
+    await expect(
+      pick(canvasElement, "#comments-69fc8c325ab6"),
+    ).not.toHaveTextContent("Where did this go?");
+  },
+};
+
+/**
+ * A card that takes no comments with a removed-row thread in its body, which
+ * the server never sends, so the scene's list id is cleared to prove the draw
+ * rule. Nothing is drawn under the row, as under a line.
+ */
+export const RemovedLineNotActing: Story = {
+  args: {
+    review: {
+      ...reviewAnswered,
+      cards: (reviewAnswered.cards ?? []).map((card) =>
+        card.path === limits && card.body !== null
+          ? { ...card, body: { ...card.body, list_id: "" } }
+          : card,
+      ),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(pick(canvasElement, "tr[data-old='3']")).toBeVisible();
+    await expect(canvasElement.querySelector("tr.thread")).toBeNull();
+    await expect(canvasElement).not.toHaveTextContent(
+      "Was three ever measured",
+    );
+  },
+};
+
+/**
+ * The same round's comments at the file's foot: one made against the base,
+ * labeled with its removed line, and one stored before the old line was kept,
+ * which says only the file. Neither is under the row, whose own comment is.
+ */
+export const RemovedLineAtFoot: Story = {
+  args: { review: reviewAnswered },
+  play: async ({ canvasElement }) => {
+    const list = pick(canvasElement, "#comments-3600a6e0b706");
+    const wheres = [...list.querySelectorAll(".comment .where")].map(
+      (el) => el.textContent,
+    );
+    await expect(wheres).toEqual([
+      `${limits}, removed line 3 of the base`,
+      limits,
+    ]);
+    await expect(list.querySelector("tr.thread")).toBeNull();
   },
 };
 

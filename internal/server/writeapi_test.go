@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -176,7 +177,7 @@ func TestServer_addCommentJSON(t *testing.T) {
 		{
 			name:   "a removed line, read from the base",
 			req:    view.CommentRequest{Level: view.CommentLevelFile, Path: "a.txt", OldLine: 1, Against: "base"},
-			where:  "a.txt",
+			where:  "a.txt, removed line 1 of the base",
 			quoted: "one",
 			level:  store.LevelFile,
 		},
@@ -321,6 +322,186 @@ func TestServer_addCommentJSONMalformed(t *testing.T) {
 			g.Expect(comments).To(BeEmpty())
 		})
 	}
+}
+
+// removedLineReview is a review in its second round, where round 1 read
+// "one\ntwo\n" and round 2 reads "ONE\n" against a base of "one\n". Row 1 of the
+// base's diff and rows 1 and 2 of the previous round's diff are removed.
+func removedLineReview(g *WithT, t *testing.T, f *fixture) int64 {
+	g.THelper()
+	id := actingReview(g, t, f)
+	f.decide(g, t, id, store.VerdictChanges, "Rework.")
+	review, err := f.store.Review(t.Context(), id)
+	g.Expect(err).NotTo(HaveOccurred())
+	project, err := f.store.Project(t.Context(), review.ProjectID)
+	g.Expect(err).NotTo(HaveOccurred())
+	write(g, project.Root, "a.txt", "ONE\n")
+	f.request(g, t, api.RequestBody{Caller: api.Caller{Dir: project.Root}, Note: "Again.", Review: id})
+	return id
+}
+
+// A removed-row comment keeps its old line and the side it was numbered on. A
+// round 2 comment sent against the base is stored as the base's, and one sent
+// with no comparison as the previous round's. Round 1 has no previous round,
+// so its comment is the base's either way.
+func TestServer_addCommentJSONOldLine(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	id := actingReview(g, t, f)
+	first := view.CommentRequest{Level: view.CommentLevelFile, Round: 1, Path: "a.txt", OldLine: 1, Body: "One."}
+	g.Expect(readStored(g, sendJSON(f.s.Surface(), http.MethodPost, commentsAPI(id), first)).Comment.Where).To(Equal("a.txt, removed line 1 of the base"))
+	f.decide(g, t, id, store.VerdictChanges, "Rework.")
+	review, err := f.store.Review(t.Context(), id)
+	g.Expect(err).NotTo(HaveOccurred())
+	project, err := f.store.Project(t.Context(), review.ProjectID)
+	g.Expect(err).NotTo(HaveOccurred())
+	write(g, project.Root, "a.txt", "ONE\n")
+	f.request(g, t, api.RequestBody{Caller: api.Caller{Dir: project.Root}, Note: "Again.", Review: id})
+
+	previous := view.CommentRequest{Level: view.CommentLevelFile, Round: 2, Path: "a.txt", OldLine: 2, Body: "Previous."}
+	base := view.CommentRequest{Level: view.CommentLevelFile, Round: 2, Path: "a.txt", OldLine: 1, Against: "base", Body: "Base."}
+	g.Expect(readStored(g, sendJSON(f.s.Surface(), http.MethodPost, commentsAPI(id), previous)).Comment.Where).To(Equal("a.txt, removed line 2 of round 1"))
+	g.Expect(readStored(g, sendJSON(f.s.Surface(), http.MethodPost, commentsAPI(id), base)).Comment.Where).To(Equal("a.txt, removed line 1 of the base"))
+
+	var got []string
+	rounds := []int{1, 2}
+	for _, round := range rounds {
+		r, err := f.store.Round(t.Context(), id, round)
+		g.Expect(err).NotTo(HaveOccurred())
+		comments, err := f.store.Comments(t.Context(), r.ID)
+		g.Expect(err).NotTo(HaveOccurred())
+		for _, c := range comments {
+			got = append(got, fmt.Sprintf("round %d %s line %d base %t", round, c.Body, c.OldLine, c.OldBase))
+		}
+	}
+	g.Expect(got).To(Equal([]string{
+		"round 1 One. line 1 base true",
+		"round 2 Previous. line 2 base false",
+		"round 2 Base. line 1 base true",
+	}))
+}
+
+// The answered section of round 3 draws round 2's answered comments only. A
+// removed-line comment there is labeled with the round it was made in, and a
+// comment with no old line keeps its label. One answered on round 1 is not in
+// round 3's section.
+func TestServer_addCommentJSONOldLineAnswered(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	id := actingReview(g, t, f)
+	review, err := f.store.Review(t.Context(), id)
+	g.Expect(err).NotTo(HaveOccurred())
+	project, err := f.store.Project(t.Context(), review.ProjectID)
+	g.Expect(err).NotTo(HaveOccurred())
+	ask := func(content, note string) {
+		write(g, project.Root, "a.txt", content)
+		f.request(g, t, api.RequestBody{Caller: api.Caller{Dir: project.Root}, Note: note, Review: id})
+	}
+	answer := func(commentID int64) {
+		g.Expect(f.store.Reply(t.Context(), commentID, "Done.")).To(Succeed())
+	}
+
+	// Round 1 reads "one" and "two" against a base of "one". Its removed-line
+	// comment is made against the base and answered.
+	first := f.addComment(g, t, store.NewComment{RoundID: f.latestRound(g, t, id), Level: store.LevelFile, Path: "a.txt", OldLine: 1, OldBase: true, Quoted: "one", Body: "Round 1."})
+	f.decide(g, t, id, store.VerdictChanges, "Rework.")
+	answer(first.ID)
+	ask("ONE\n", "Second.")
+
+	// Round 2 removes both lines against round 1. Its removed-line comment and
+	// a file comment quoting a line, with no old line, are answered.
+	req := view.CommentRequest{Level: view.CommentLevelFile, Round: 2, Path: "a.txt", OldLine: 2, Body: "Why?"}
+	removed := readStored(g, sendJSON(f.s.Surface(), http.MethodPost, commentsAPI(id), req)).Comment
+	plain := f.addComment(g, t, store.NewComment{RoundID: f.latestRound(g, t, id), Level: store.LevelFile, Path: "a.txt", Quoted: "two", Body: "Older."})
+	f.decide(g, t, id, store.VerdictChanges, "Rework.")
+	answer(removed.ID)
+	answer(plain.ID)
+	ask("THREE\n", "Third.")
+
+	round := f.roundAt(g, "/reviews/"+itoa(id))
+	g.Expect(round.Round).To(BeEquivalentTo(3))
+	g.Expect(round.Answered).NotTo(BeNil())
+	g.Expect(round.Answered.Round).To(BeEquivalentTo(2))
+	var got []string
+	for _, item := range round.Answered.Items {
+		got = append(got, item.Comment.Where)
+	}
+	// The removed-line comment's label names round 1, the left side of round
+	// 2's diff. The other keeps its label. Round 1's comment is not here.
+	g.Expect(got).To(Equal([]string{"a.txt, removed line 2 of round 1", "a.txt"}))
+	for _, item := range round.Answered.Items {
+		g.Expect(item.Comment.Body).NotTo(Equal("Round 1."))
+	}
+}
+
+// A comment stored before old lines were kept is level file with its quote and
+// no old line, and stays among the file's comments.
+func TestServer_addCommentJSONOldLineLegacy(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	id := removedLineReview(g, t, f)
+	f.addComment(g, t, store.NewComment{RoundID: f.latestRound(g, t, id), Level: store.LevelFile, Path: "a.txt", Quoted: "two", Body: "Older."})
+	body := f.bodiesOf(g, f.roundAt(g, "/reviews/"+itoa(id)))["a.txt"]
+	g.Expect(body.Threads).To(BeEmpty())
+	g.Expect(commentLines(body.Comments)).To(Equal([]string{"a.txt | two | Older."}))
+}
+
+// The round's page draws a removed-row comment under its row only when the
+// page is read against the comparison the comment was made in. Otherwise the
+// comment is among the file's own, as is one stored with no old line.
+func TestServer_addCommentJSONOldLinePlaced(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	id := removedLineReview(g, t, f)
+	post := func(req view.CommentRequest) view.Comment {
+		req.Round = 2
+		req.Level = view.CommentLevelFile
+		req.Path = "a.txt"
+		return readStored(g, sendJSON(f.s.Surface(), http.MethodPost, commentsAPI(id), req)).Comment
+	}
+	previous := post(view.CommentRequest{OldLine: 1, Body: "Previous one."})
+	again := post(view.CommentRequest{OldLine: 1, Body: "Previous again."})
+	base := post(view.CommentRequest{OldLine: 1, Against: "base", Body: "Base one."})
+	post(view.CommentRequest{Body: "Whole file."})
+
+	threads := func(body view.CardBody) []string {
+		var out []string
+		for _, t := range body.Threads {
+			out = append(out, fmt.Sprintf("%s old %d line %d: %s", t.ID, t.OldLine, t.Line, strings.Join(commentLines(t.Comments), "; ")))
+		}
+		return out
+	}
+	foot := func(body view.CardBody) []string {
+		return commentLines(body.Comments)
+	}
+	key := pathKey("a.txt")
+
+	against := f.bodiesOf(g, f.roundAt(g, "/reviews/"+itoa(id)))["a.txt"]
+	g.Expect(threads(against)).To(Equal([]string{
+		"thread-" + key + "-o1 old 1 line 0: a.txt, removed line 1 of round 1 | one | Previous one.; a.txt, removed line 1 of round 1 | one | Previous again.",
+	}), "two comments on one row share its thread")
+	g.Expect(foot(against)).To(Equal([]string{
+		"a.txt, removed line 1 of the base | one | Base one.",
+		"a.txt | Whole file.",
+	}))
+
+	whole := f.bodiesOf(g, f.roundAt(g, "/reviews/"+itoa(id)+"?against=base"))["a.txt"]
+	g.Expect(threads(whole)).To(Equal([]string{
+		"thread-" + key + "-o1 old 1 line 0: a.txt, removed line 1 of the base | one | Base one.",
+	}))
+	g.Expect(foot(whole)).To(Equal([]string{
+		"a.txt, removed line 1 of round 1 | one | Previous one.",
+		"a.txt, removed line 1 of round 1 | one | Previous again.",
+		"a.txt | Whole file.",
+	}))
+
+	// The card the add route answered with is the one the round's view sends.
+	sent := against.Threads[0].Comments
+	answered := []view.Comment{previous, again}
+	for i, c := range answered {
+		g.Expect([]string{sent[i].Where, sent[i].Quoted, sent[i].HTML}).To(Equal([]string{c.Where, c.Quoted, c.HTML}))
+	}
+	g.Expect([]string{whole.Threads[0].Comments[0].Where, whole.Threads[0].Comments[0].Quoted, whole.Threads[0].Comments[0].HTML}).To(Equal([]string{base.Where, base.Quoted, base.HTML}))
 }
 
 func TestServer_addCommentJSONRefused(t *testing.T) {

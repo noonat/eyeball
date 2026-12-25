@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/cockroachdb/errors"
+	"github.com/noonat/eyeball/internal/api"
 	"github.com/noonat/eyeball/internal/capture"
 	"github.com/noonat/eyeball/internal/kind"
 	"github.com/noonat/eyeball/internal/render"
@@ -219,6 +220,9 @@ type fileView struct {
 	// Threads are the line comments on the current round, keyed by the new
 	// side's line number, each shown in a row under its line.
 	Threads map[int]*threadView
+	// RemovedThreads are the comments made on a removed row, keyed by the
+	// row's number on the old side, each shown in a row under it.
+	RemovedThreads map[int]*threadView
 	// Deferred says the card renders with an empty body, which BodyHref
 	// answers once the card nears the screen. A large review would otherwise
 	// send every body with the page.
@@ -570,6 +574,7 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 			p := view.Shown[i].Path
 			view.Shown[i].List = &listView{ID: listID(store.LevelFile, p)}
 			view.Shown[i].Threads = map[int]*threadView{}
+			view.Shown[i].RemovedThreads = map[int]*threadView{}
 			view.Shown[i].Slot = slotID(p)
 		}
 	}
@@ -582,7 +587,7 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 		if c.Reply != "" && placed[c.ID] {
 			view.Replies = append(view.Replies, commentView{
 				ID:    c.ID,
-				Where: where(c),
+				Where: where(c, round.Number),
 				Body:  c.Reply,
 				HTML:  commentHTML(review.ID, round.Number, current, c.Path, c.Reply),
 			})
@@ -600,7 +605,7 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 		}
 		card := commentView{
 			ID:     c.ID,
-			Where:  where(c),
+			Where:  where(c, round.Number),
 			Quoted: dedent(c.Quoted),
 			Body:   c.Body,
 			HTML:   commentHTML(review.ID, round.Number, current, c.Path, c.Body),
@@ -629,6 +634,15 @@ func (s *Server) roundView(ctx context.Context, review store.Review, number int,
 				if t == nil {
 					t = &threadView{ID: threadID(c.Path, c.StartLine)}
 					file.Threads[c.StartLine] = t
+				}
+				t.Cards = append(t.Cards, cardOf(review.ID, round.Number, current, c, open, decisionAt))
+				continue
+			}
+			if underRemovedRow(c, round.Number, wholeReview, file.Diff) {
+				t := file.RemovedThreads[c.OldLine]
+				if t == nil {
+					t = &threadView{ID: removedThreadID(c.Path, c.OldLine)}
+					file.RemovedThreads[c.OldLine] = t
 				}
 				t.Cards = append(t.Cards, cardOf(review.ID, round.Number, current, c, open, decisionAt))
 				continue
@@ -692,7 +706,7 @@ func (s *Server) answered(ctx context.Context, review store.Review, round store.
 		out.Items = append(out.Items, answeredItem{
 			Comment: commentView{
 				ID:     c.ID,
-				Where:  where(c),
+				Where:  where(c, previous.Number),
 				Quoted: dedent(c.Quoted),
 				Body:   c.Body,
 				HTML:   commentHTML(review.ID, previous.Number, false, c.Path, c.Body),
@@ -821,11 +835,15 @@ func (s *Server) roundFiles(ctx context.Context, roundID int64) ([]store.File, e
 	return out, nil
 }
 
-// where is what a comment card names as its anchor.
-func where(c store.Comment) string {
+// where is what a comment card names as its anchor. round is the number of the
+// round the comment was written on, which names the file a removed line is
+// numbered in.
+func where(c store.Comment, round int) string {
 	switch {
 	case c.Level == store.LevelReview:
 		return "This review"
+	case c.OldLine > 0:
+		return c.Path + ", " + api.RemovedLine(c.OldLine, c.OldBase, round)
 	case c.StartLine > 0 && c.EndLine > c.StartLine:
 		return fmt.Sprintf("%s:%d–%d", c.Path, c.StartLine, c.EndLine)
 	case c.StartLine > 0:
@@ -912,6 +930,28 @@ func (s *Server) captured(ctx context.Context, view *reviewPage, st capture.Stat
 	}
 	view.Files = count(shown, "file", "files")
 	return nil
+}
+
+// underRemovedRow says whether a comment is drawn under a removed row of the
+// diff the page shows: it was made on a removed row against the same
+// comparison as the page's, and the diff has a removed row with that number.
+// A first round has no previous round, so it is always read against the base.
+// A number from the other comparison is not mapped, since that would need a
+// second diff for each card, and the comment stays among the file's own with
+// its label.
+func underRemovedRow(c store.Comment, round int, wholeReview bool, f render.File) bool {
+	if c.Level != store.LevelFile {
+		return false
+	}
+	if c.OldBase != (wholeReview || round == 1) {
+		return false
+	}
+	for _, r := range f.Rows {
+		if r.Header == "" && r.Class == "del" && r.Number == c.OldLine {
+			return true
+		}
+	}
+	return false
 }
 
 // shows says whether a file's diff has a row for a line of the new side.

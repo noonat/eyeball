@@ -1,5 +1,5 @@
 import { forget, recall, remember } from "../../ts/storage";
-import type { CommentRequest, CommentLevel } from "../api/types";
+import type { CommentRequest, CommentLevel, Review } from "../api/types";
 import { composerId, type ComposerAt } from "../components/composerAt";
 
 /**
@@ -167,10 +167,12 @@ function line(value: string | undefined): number | undefined {
 /**
  * The anchor a query names, or nothing where it names none. One reading serves
  * a draft reopened and a query a draft of the template build holds, so both
- * are read the way the app writes one.
+ * are read the way the app writes one. `page` is the comparison and round the
+ * draft is reopened on.
  */
 export function anchorOf(
   query: Readonly<Record<string, string>>,
+  page?: { readonly against: string; readonly round: number },
 ): ComposerAt | undefined {
   const path = query["path"];
   switch (query["level"]) {
@@ -181,7 +183,14 @@ export function anchorOf(
         return undefined;
       }
       const old = line(query["oldline"]);
-      return old === undefined
+      // A removed row's number is the one on the side of the comparison it
+      // was opened in. Where the page is read against the other, the number
+      // names another row, so the draft reopens on the file.
+      const moved =
+        page !== undefined &&
+        isBase(query["against"] ?? "", page.round) !==
+          isBase(page.against, page.round);
+      return old === undefined || moved
         ? { level: "file", path }
         : { level: "file", path, oldLine: old };
     }
@@ -283,13 +292,41 @@ export function requestOf(
   };
 }
 
-/** The anchor a comment sent as a request is drawn at, where it is stored. */
-export function requestAt(request: CommentRequest): ComposerAt {
+/**
+ * Whether a round is read against the review's base. A first round has no
+ * previous round, so it is the base's whatever the address says, as the server
+ * reads it.
+ */
+export function isBase(against: string, round: number): boolean {
+  return round === 1 || against === "base";
+}
+
+/** The comparison a round is read against: "base" for the whole review. */
+export function againstOf(review: Review): string {
+  return review.acting?.against === "base" ? "base" : "";
+}
+
+/**
+ * The anchor a comment sent as a request is drawn at, where it is stored.
+ * `against` is the comparison the page is read against now. A comment sent from
+ * a removed row is numbered on the side of the comparison it was sent in, so
+ * where the page has since moved to the other one, the number names another
+ * row, or none, and the server lists the comment with the file's. A comment
+ * kept for a retry can be sent after the reader changes the comparison.
+ */
+export function requestAt(
+  request: CommentRequest,
+  against: string,
+): ComposerAt {
   switch (request.level) {
     case "review":
       return { level: "review" };
     case "file":
-      return { level: "file", path: request.path };
+      return request.old_line > 0 &&
+        isBase(request.against, request.round) ===
+          isBase(against, request.round)
+        ? { level: "file", path: request.path, oldLine: request.old_line }
+        : { level: "file", path: request.path };
     case "line":
       return { level: "line", path: request.path, line: request.start };
     default:
