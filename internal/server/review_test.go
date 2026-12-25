@@ -353,6 +353,10 @@ func TestServer_Surface_reviewDocument(t *testing.T) {
 		})
 		g.Expect(elements).To(BeEmpty(), page)
 		g.Expect(eventAttributes(doc)).To(BeEmpty(), page)
+		// The corpus's table is a header and a row, each a table of its own,
+		// and a script in a cell is text.
+		g.Expect(findAll(doc, isElement("table"))).To(HaveLen(2), page)
+		g.Expect(findAll(doc, isElement("td"))).To(HaveLen(2), page)
 		hrefs := documentLinks(find(doc, "prose"))
 		source := base + "/files/docs/attack.md?view=source"
 		if strings.Contains(page, "against") {
@@ -1139,6 +1143,27 @@ func TestServer_Surface_reviewSendsBodiesUpToItsLimits(t *testing.T) {
 			g.Expect(res.Code).To(Equal(http.StatusNotFound))
 		})
 	}
+}
+
+// A table's row is a passage of its own. A comment on one anchors to its line,
+// quotes that line alone and not the header or the other rows, and its thread
+// sits under that row.
+func TestServer_Surface_reviewTableRow(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	repo := gitRepo(g, filepath.Join(t.TempDir(), "harbor"))
+	write(g, repo, "docs/stock.md", "# Stock\n\n| Item | Qty |\n|---|---|\n| a | 10 |\n| b | 20 |\n| c | 30 |\n")
+	id := f.request(g, t, api.RequestBody{Caller: api.Caller{Dir: repo}, Paths: []string{"docs"}, Note: "first"}).Review.ID
+	base := "/reviews/" + itoa(id)
+	req := view.CommentRequest{Round: 1, Level: view.CommentLevelPassage, Path: "docs/stock.md", Start: 6, End: 6, Body: "Why b?"}
+	res := sendJSON(f.s.Surface(), http.MethodPost, commentsAPI(id), req)
+	g.Expect(res.Code).To(Equal(http.StatusOK), res.Body.String())
+
+	body := f.bodiesOf(g, f.roundAt(g, base))["docs/stock.md"]
+	thread := threadOf(body.Passages, 6, 6)
+	g.Expect(thread).NotTo(BeNil(), "the thread is under the row's own passage")
+	g.Expect(thread.Comments).To(HaveLen(1))
+	g.Expect([]string{thread.Comments[0].Where, thread.Comments[0].Quoted}).To(Equal([]string{"docs/stock.md:6", "| b | 20 |"}))
 }
 
 func TestServer_Surface_reviewTotalsMatchTheStoredSize(t *testing.T) {

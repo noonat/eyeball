@@ -33,7 +33,8 @@ func TestDocument(t *testing.T) {
 		{Text: "task one"},
 		{Text: "task two"},
 		{Mark: markRemoved, Was: []string{"A paragraph to remove."}},
-		{Text: "Left Right a 1"},
+		{Text: "Left Right"},
+		{Text: "a 1"},
 		{Text: "func f() {}"},
 		{Text: "indented code"},
 		{Text: "a quote"},
@@ -782,7 +783,7 @@ func TestDocument_ranges(t *testing.T) {
 		{
 			name: "a table",
 			md:   "| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n",
-			want: "1-4",
+			want: "1-1,3-3,4-4",
 		},
 		{name: "an HTML block", md: "<div>\nsome\n</div>\n", want: "1-3"},
 		{
@@ -1062,7 +1063,7 @@ func TestDocument_replacedText(t *testing.T) {
 		{
 			name: "a table's cells",
 			old:  "| a | b |\n|---|---|\n| 1 | 2 |",
-			was:  "a b 1 2",
+			was:  "a b | 1 2",
 		},
 		{name: "an open task box", old: "- [ ] open", was: "[ ] open"},
 		{name: "a ticked task box", old: "- [x] done", was: "[x] done"},
@@ -1087,7 +1088,7 @@ func TestDocument_replacedText(t *testing.T) {
 			new := "Kept.\n\nReplacement.\n\nEnd.\n"
 			got := shapesOf(g, docHTML([]byte(old), []byte(new), testPage()))
 			g.Expect(got).To(HaveLen(3))
-			g.Expect(got[1].Was).To(Equal([]string{c.was}))
+			g.Expect(strings.Join(got[1].Was, " | ")).To(Equal(c.was))
 		})
 	}
 }
@@ -1160,19 +1161,14 @@ func TestDocument_struck(t *testing.T) {
 }
 
 // Words are marked only where both passages have the same block tags in the
-// same order. A table that lost a cell, or a paragraph made a heading, is a
-// rewrite, struck above and tinted whole.
+// same order. A paragraph made a heading, or a quote that gained a paragraph,
+// is a rewrite, struck above and tinted whole.
 func TestDocument_wordBlocks(t *testing.T) {
 	cases := []struct {
 		name string
 		old  string
 		new  string
 	}{
-		{
-			name: "a table that lost a column",
-			old:  "| a | b |\n|---|---|\n| 1 | 2 |\n",
-			new:  "| a |\n|---|\n| 1 |\n",
-		},
 		{
 			name: "a paragraph made a heading",
 			old:  "Title words\n",
@@ -1301,19 +1297,19 @@ func TestDocument_words(t *testing.T) {
 			name: "a change in a table cell",
 			old:  "| a | b |\n|---|---|\n| 1 | 2 |",
 			new:  "| a | b |\n|---|---|\n| 1 | 3 |",
-			want: "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td><del>2</del><ins>3</ins></td>\n</tr>\n</tbody>\n</table>",
+			want: "<table><colgroup><col width=\"50%\"><col width=\"50%\"></colgroup>\n<tbody>\n<tr>\n<td>1</td>\n<td><del>2</del><ins>3</ins></td>\n</tr>\n</tbody>\n</table>",
 		},
 		{
 			name: "every cell of a row changed",
 			old:  "| a | b |\n|---|---|\n| 1 | 2 |",
 			new:  "| a | b |\n|---|---|\n| x | y |",
-			want: "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><del>1</del><ins>x</ins></td>\n<td><del>2</del><ins>y</ins></td>\n</tr>\n</tbody>\n</table>",
+			want: "<table><colgroup><col width=\"50%\"><col width=\"50%\"></colgroup>\n<tbody>\n<tr>\n<td><del>1</del><ins>x</ins></td>\n<td><del>2</del><ins>y</ins></td>\n</tr>\n</tbody>\n</table>",
 		},
 		{
 			name: "a cell emptied",
 			old:  "| a | b |\n|---|---|\n| 1 | 2 |",
 			new:  "| a | b |\n|---|---|\n|  | 2 |",
-			want: "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><del>1</del></td>\n<td>2</td>\n</tr>\n</tbody>\n</table>",
+			want: "<table><colgroup><col width=\"50%\"><col width=\"50%\"></colgroup>\n<tbody>\n<tr>\n<td><del>1</del></td>\n<td>2</td>\n</tr>\n</tbody>\n</table>",
 		},
 		{
 			name: "a removal after a code block inside a list item",
@@ -1343,7 +1339,7 @@ func TestDocument_words(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			g := NewWithT(t)
-			g.Expect(markedBody(g, c.old, c.new)).To(Equal(c.want))
+			g.Expect(changedBody(g, c.old, c.new)).To(Equal(c.want))
 		})
 	}
 }
@@ -1434,6 +1430,21 @@ type shape struct {
 func markedBody(g *WithT, old, new string) string {
 	g.THelper()
 	return blockBody(g, docHTML([]byte(old), []byte(new), testPage()))
+}
+
+// changedBody is what the one changed passage of a document holds, where the
+// document is more than one passage, as a table is.
+func changedBody(g *WithT, old, new string) string {
+	g.THelper()
+	var bodies []string
+	for _, part := range Document([]byte(old), []byte(new), testPage()) {
+		g.Expect(part.Fold).To(BeEmpty())
+		if part.Passage.Changed {
+			bodies = append(bodies, blockBody(g, part.Passage.HTML))
+		}
+	}
+	g.Expect(bodies).To(HaveLen(1))
+	return bodies[0]
 }
 
 // unmarkedBody is a one-passage document's block as it renders unmarked.

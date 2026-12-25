@@ -16,11 +16,12 @@
 // text, with no a element.
 //
 // What changed in a document is marked passage by passage. A passage is a
-// top-level block, or one item of a top-level list, which is written as a list
-// of one in its own block. Each is keyed by a parse and a rendering of its own,
-// with heading ids off, raw HTML and destinations written as the source has
-// them, an ordered item's number left out, and whitespace collapsed outside
-// pre, then hashed one to a line for the line diff. The pairing is
+// top-level block, one item of a top-level list, which is written as a list of
+// one in its own block, or the header or one row of a top-level table, which is
+// written as a table of one row. Each is keyed by a parse and a rendering of
+// its own, with heading ids off, raw HTML and destinations written as the
+// source has them, an ordered item's number left out, and whitespace collapsed
+// outside pre, then hashed one to a line for the line diff. The pairing is
 // internal/diff's word-marking rule: equal runs pair one to one, and a passage
 // that replaced exactly one other with the same block structure has its changed
 // words marked in place, with ins and del, by the tokens a changed code line
@@ -29,10 +30,17 @@
 // a removal with nothing in its place is its old text struck through. Nothing
 // is marked when the old side has no passages.
 //
+// A row's table carries the colgroup of its whole table, so the columns of its
+// rows line up in a fixed layout, and a wide table wraps where it used to
+// scroll. The colgroup is written after words are marked and is not in the key,
+// so a new longest cell marks only its own row. Alignment is in the key, so a
+// change to it marks every row.
+//
 // A review page's card folds a document to what changed: each changed passage,
 // the nearest heading at or above it, one passage on each side, and every
-// passage with a comment stay, and every other run of two or more folds into a
-// details element that opens in place.
+// passage with a comment stay, as does the header of a table with a row shown.
+// Every other run of two or more folds into a details element that opens in
+// place.
 //
 // Front matter is one block, shown as YAML in a code block with both of its
 // delimiters. It is front matter only when the document's first line is ---

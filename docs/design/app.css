@@ -1456,11 +1456,9 @@ tr.del.sel {
   margin-top: 0.3em;
 }
 
-/* A code block and a table own their horizontal overflow, as .code does, so a
- * long line or a wide table scrolls inside the passage and the page never
- * scrolls sideways. A table ignores overflow until it is a block. */
-.prose pre,
-.prose table {
+/* A code block owns its horizontal overflow, as .code does, so a long line
+ * scrolls inside the passage and the page never scrolls sideways. */
+.prose pre {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -1485,9 +1483,18 @@ tr.del.sel {
   padding: 0;
 }
 
+/* A table passage is one row, written as a table of its own, and a browser
+ * sizes each table by its own cells. Fixed layout at the full width takes the
+ * column widths from the table's colgroup instead, which the server writes
+ * the same for every row of one table, so the columns line up down the page.
+ * A wide table wraps its cells where it used to scroll. Without a colgroup,
+ * fixed layout splits the columns equally. */
 .prose table {
-  display: block;
+  display: table;
+  table-layout: fixed;
+  width: 100%;
   border-collapse: collapse;
+  overflow-wrap: anywhere;
   font-size: var(--t-sm);
 }
 
@@ -1568,6 +1575,33 @@ tr.del.sel {
   )
   > :is(ul, ol):has(> li:only-child) {
   margin-bottom: 0;
+}
+
+/* A row of a table is a passage written as a table of its own. Two in a row
+ * sit flush, with no gap between them, and the lower one's top border covers
+ * the upper one's bottom border so a shared edge is one line and not two. A
+ * tinted row has its tint on a box that holds the table and nothing else, so
+ * it has no padding to push the next row away. A row that replaced a row of
+ * another shape starts with its struck text, so it keeps its gap. A comment
+ * between two rows breaks the pair. Only a passage with a tbody is a row: a
+ * header has none, so two tables with only a blank line between them keep
+ * their gap. The test reaches into the tbody, since one :has() cannot hold
+ * another and a nested one drops the whole rule. An opened fold's own margin
+ * on its passages loses to this rule by specificity, since the :has()
+ * arguments count. */
+.blk:has(> table, > ins.whole > table):has(
+    + .blk > table > tbody,
+    + .blk > ins.whole:first-child > table > tbody
+  ) {
+  margin-bottom: 0;
+}
+
+.blk:has(> table, > ins.whole > table) + .blk > table:has(> tbody),
+.blk:has(> table, > ins.whole > table)
+  + .blk
+  > ins.whole:first-child
+  > table:has(> tbody) {
+  margin-top: -1px;
 }
 
 /* A run of unchanged passages folds into one line that opens in place. The
@@ -1721,6 +1755,16 @@ tr.del.sel {
   background: var(--add-wash);
   border-radius: var(--r-sm);
   padding: 6px 10px;
+}
+
+.prose ins.whole:has(> table) {
+  padding: 0;
+}
+
+/* A header drawn whole shows the tint, which its own panel color would cover
+ * now that the tinted box has no padding around the table. */
+.prose ins.whole th {
+  background: transparent;
 }
 
 .prose ins.whole > :first-child {

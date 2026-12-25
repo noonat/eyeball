@@ -5,10 +5,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"html"
 	"html/template"
 	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/noonat/eyeball/internal/diff"
 	"github.com/yuin/goldmark/ast"
@@ -75,14 +77,14 @@ func Document(old, new []byte, p Page) []Part {
 	doc := shown.Parser().Parse(text.NewReader(new))
 	// The shown parse and the key parse differ only in heading ids, which are
 	// attributes on a node, so both find the same passages in order.
-	passages := passagesOf(doc)
+	passages := passagesOf(doc, new)
 	starts := lineStarts(new)
 	items, compared := plan(oldSide, newSide)
 	written := make([]Passage, len(items))
 	commented := make([]bool, len(items))
 	var oldShown []passage
 	if len(oldSide.keys) > 0 {
-		oldShown = passagesOf(shown.Parser().Parse(text.NewReader(old)))
+		oldShown = passagesOf(shown.Parser().Parse(text.NewReader(old)), old)
 	}
 	for i, it := range items {
 		if it.block < 0 {
@@ -101,19 +103,22 @@ func Document(old, new []byte, p Page) []Part {
 		if first > 0 {
 			lines = fmt.Sprintf(` data-lines="%d-%d"`, first, last)
 		}
+		// The colgroup goes in after words are marked, so the comparison
+		// never reads it. A new longest cell changes every row's widths, and
+		// would otherwise mark every row as changed.
 		var open, inner string
 		switch {
 		case !it.changed:
-			open, inner = fmt.Sprintf(keptHTML, lines), body
+			open, inner = fmt.Sprintf(keptHTML, lines), ps.withCols(body)
 		case it.paired && !isHTMLBlock(ps.node) && !isHTMLBlock(oldSide.blocks[it.old[0]]):
 			was := strings.TrimSuffix(oldShown[it.old[0]].render(shown.Renderer(), old, true), "\n")
 			if marked, ok := markWords(was, body); ok {
-				open, inner = fmt.Sprintf(changedHTML, lines), marked
+				open, inner = fmt.Sprintf(changedHTML, lines), ps.withCols(marked)
 				break
 			}
-			open, inner = fmt.Sprintf(changedHTML, lines), oldSide.struck(it.old)+whole(ps.node, body)
+			open, inner = fmt.Sprintf(changedHTML, lines), oldSide.struck(it.old)+whole(ps.node, ps.withCols(body))
 		default:
-			open, inner = fmt.Sprintf(changedHTML, lines), oldSide.struck(it.old)+whole(ps.node, body)
+			open, inner = fmt.Sprintf(changedHTML, lines), oldSide.struck(it.old)+whole(ps.node, ps.withCols(body))
 		}
 		written[i] = Passage{
 			HTML:    template.HTML(open + inner + "</div>\n"),
@@ -149,8 +154,8 @@ func Document(old, new []byte, p Page) []Part {
 }
 
 // shownItems says which items a folded document shows: every changed item,
-// the item on each side of it, the nearest heading at or above it, and every
-// item with a comment under it.
+// the item on each side of it, the nearest heading at or above it, the header
+// of a table with a row shown, and every item with a comment under it.
 func shownItems(items []item, passages []passage, commented []bool) []bool {
 	visible := make([]bool, len(items))
 	heading := func(i int) bool {
@@ -170,6 +175,24 @@ func shownItems(items []item, passages []passage, commented []bool) []bool {
 		// it. A changed heading names its own section.
 		for n := i; n >= 0; n-- {
 			if heading(n) {
+				visible[n] = true
+				break
+			}
+		}
+	}
+	// A row shown without its header is a row with no column names, so a shown
+	// row brings its table's header, as a shown passage brings its heading.
+	for i := range items {
+		if !visible[i] || items[i].block < 0 || passages[items[i].block].table == nil {
+			continue
+		}
+		table := passages[items[i].block].table
+		for n := i - 1; n >= 0; n-- {
+			if items[n].block < 0 {
+				continue
+			}
+			ps := passages[items[n].block]
+			if ps.table == table && ps.node.Kind() == east.KindTableHeader {
 				visible[n] = true
 				break
 			}
@@ -253,7 +276,7 @@ func keyed(source []byte) side {
 	md := keyMarkdown()
 	doc := md.Parser().Parse(text.NewReader(source))
 	s := side{source: source}
-	for _, p := range passagesOf(doc) {
+	for _, p := range passagesOf(doc, source) {
 		sum := sha256.Sum256([]byte(collapse(p.render(md.Renderer(), source, false))))
 		s.blocks = append(s.blocks, p.node)
 		s.keys = append(s.keys, hex.EncodeToString(sum[:]))
@@ -261,35 +284,117 @@ func keyed(source []byte) side {
 	return s
 }
 
-// passage is one passage of a document: a top-level block, or one item of a
-// top-level list.
+// passage is one passage of a document: a top-level block, one item of a
+// top-level list, or the header or one row of a top-level table.
 type passage struct {
-	// node is the block, or the list item.
+	// node is the block, the list item, or the table's header or row.
 	node ast.Node
 	// list is the list an item belongs to, and nil for a block.
 	list *ast.List
 	// number is an ordered item's number in its list.
 	number int
+	// table is the table a header or row belongs to, and nil otherwise.
+	table *east.Table
+	// cols is the colgroup of that table's rows, which is the same for every
+	// passage of one table.
+	cols string
 }
 
 // passagesOf cuts a parse into its passages. Each item of a top-level list is a
 // passage of its own, so one changed item in a long list marks that item and
-// the rest can fold. A nested list stays inside the item that holds it.
-func passagesOf(doc ast.Node) []passage {
+// the rest can fold. A top-level table is cut the same way, into its header and
+// each of its rows. A nested list or table stays inside the item or quote that
+// holds it.
+func passagesOf(doc ast.Node, source []byte) []passage {
 	var out []passage
 	for _, n := range topLevel(doc) {
-		l, ok := n.(*ast.List)
-		if !ok {
+		switch n := n.(type) {
+		case *ast.List:
+			number := n.Start
+			for it := n.FirstChild(); it != nil; it = it.NextSibling() {
+				out = append(out, passage{node: it, list: n, number: number})
+				number++
+			}
+		case *east.Table:
+			cols := colgroup(n, source)
+			for r := n.FirstChild(); r != nil; r = r.NextSibling() {
+				out = append(out, passage{node: r, table: n, cols: cols})
+			}
+		default:
 			out = append(out, passage{node: n})
-			continue
-		}
-		number := l.Start
-		for it := l.FirstChild(); it != nil; it = it.NextSibling() {
-			out = append(out, passage{node: it, list: l, number: number})
-			number++
 		}
 	}
 	return out
+}
+
+// minWeight and maxWeight bound how much of a column's width its longest cell
+// asks for, in characters. They are guesses to correct on the stories: a column
+// of one short word keeps room to read, and one long cell cannot take the whole
+// table.
+const (
+	minWeight = 4
+	maxWeight = 40
+)
+
+// colgroup is the column widths of a table, written once for every row of it,
+// as percentages that sum to 100. Each column asks for the length of its longest
+// cell, kept between minWeight and maxWeight.
+//
+// A row is a table of its own, and a browser sizes a table by its own cells, so
+// without a shared colgroup a row's columns would not line up with the next
+// row's. It is no part of a row's key, or a new longest cell would mark every
+// row.
+func colgroup(t *east.Table, source []byte) string {
+	n := len(t.Alignments)
+	if n == 0 {
+		return ""
+	}
+	weights := make([]int, n)
+	for i := range weights {
+		weights[i] = minWeight
+	}
+	for r := t.FirstChild(); r != nil; r = r.NextSibling() {
+		i := 0
+		for c := r.FirstChild(); c != nil && i < n; c = c.NextSibling() {
+			w := utf8.RuneCountInString(html.UnescapeString(plainText(source, c)))
+			weights[i] = max(weights[i], min(w, maxWeight))
+			i++
+		}
+	}
+	total := 0
+	for _, w := range weights {
+		total += w
+	}
+	// Largest remainder, so the widths are whole numbers that sum to 100.
+	widths := make([]int, n)
+	left := 100
+	type rest struct{ col, frac int }
+	rests := make([]rest, n)
+	for i, w := range weights {
+		widths[i] = 100 * w / total
+		left -= widths[i]
+		rests[i] = rest{i, 100 * w % total}
+	}
+	sort.SliceStable(rests, func(a, b int) bool { return rests[a].frac > rests[b].frac })
+	for i := 0; i < left; i++ {
+		widths[rests[i].col]++
+	}
+	var b strings.Builder
+	b.WriteString("<colgroup>")
+	for _, w := range widths {
+		fmt.Fprintf(&b, `<col width="%d%%">`, w)
+	}
+	b.WriteString("</colgroup>")
+	return b.String()
+}
+
+// withCols writes a row's colgroup into its table. It is applied to what is
+// shown, after words are marked, so a comparison never reads it.
+func (p passage) withCols(body string) string {
+	if p.table == nil {
+		return body
+	}
+	return strings.Replace(body, "<table>", "<table>"+p.cols, 1)
 }
 
 // render writes a passage. An item is written as a list of one, since a
@@ -299,7 +404,19 @@ func passagesOf(doc ast.Node) []passage {
 // out, so an item added near the top of a list does not mark every item
 // renumbered below it, while the list element still tells a bullet from a
 // number.
+//
+// A header or row is written as a table of one row. Rendered alone, goldmark's
+// header ends with the open tag of a tbody that the table's first row would
+// have filled, and the last row ends with its close tag. A header-only table
+// has no tbody, so each is trimmed only where it is present.
 func (p passage) render(r renderer.Renderer, source []byte, numbered bool) string {
+	if p.table != nil {
+		row := renderNode(r, source, p.node)
+		if p.node.Kind() == east.KindTableHeader {
+			return "<table>\n" + strings.TrimSuffix(row, "<tbody>\n") + "</table>\n"
+		}
+		return "<table>\n<tbody>\n" + strings.TrimSuffix(row, "</tbody>\n") + "</tbody>\n</table>\n"
+	}
 	if p.list == nil {
 		return renderNode(r, source, p.node)
 	}

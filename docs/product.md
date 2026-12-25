@@ -321,8 +321,11 @@ file's own page shows the whole document, marked the same way.
 
 A passage is a top-level block, except that each item of a top-level list is a
 passage of its own, so one changed item in a long list shows that item and folds
-the others. A passage that holds a comment on the page is never folded, so no
-comment is hidden in a fold.
+the others. A table's header and each of its rows are passages too, so one
+changed cell marks that row alone. A row shown in a fold brings the header with
+it, so it has its column names, and a comment on a row quotes that row's line. A
+passage that holds a comment on the page is never folded, so no comment is
+hidden in a fold.
 
 **Changed words are marked in place.** In a passage that replaced exactly one
 other, added words are highlighted and removed words show struck through where
@@ -331,11 +334,12 @@ passage stays, so a change to formatting alone, which changes no word, still
 shows. Ticking a task box marks the box. A changed block of raw HTML at the top
 level of a document, which renders as a placeholder, shows its old source struck
 through above it. One inside a list item or a block quote shows the rule alone.
-A passage whose structure changed, such as a table that gained a column, and a
-run of passages replaced by a different number of them, show the old text struck
-through above the new passage, which is highlighted whole. A new passage with
-nothing replaced is highlighted whole too. A passage removed with nothing in its
-place shows struck through where it was.
+A passage whose structure changed, such as a table that gained a column, where
+each row is struck and highlighted whole, and a run of passages replaced by a
+different number of them, show the old text struck through above the new
+passage, which is highlighted whole. A new passage with nothing replaced is
+highlighted whole too. A passage removed with nothing in its place shows struck
+through where it was.
 
 This replaces an earlier rule, that a changed passage is marked by the rule
 alone and its old text opens with a tap. That rule kept a heavily edited
