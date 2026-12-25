@@ -2027,6 +2027,7 @@ export const fileDocument: Files = {
           "first": 1,
           "last": 1,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2037,6 +2038,7 @@ export const fileDocument: Files = {
           "first": 3,
           "last": 3,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2047,6 +2049,7 @@ export const fileDocument: Files = {
           "first": 0,
           "last": 0,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2057,6 +2060,7 @@ export const fileDocument: Files = {
           "first": 5,
           "last": 5,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2067,6 +2071,7 @@ export const fileDocument: Files = {
           "first": 7,
           "last": 7,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2077,6 +2082,7 @@ export const fileDocument: Files = {
           "first": 9,
           "last": 9,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2087,6 +2093,7 @@ export const fileDocument: Files = {
           "first": 11,
           "last": 11,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2097,6 +2104,7 @@ export const fileDocument: Files = {
           "first": 13,
           "last": 15,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2107,6 +2115,7 @@ export const fileDocument: Files = {
           "first": 17,
           "last": 17,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2117,6 +2126,7 @@ export const fileDocument: Files = {
           "first": 19,
           "last": 19,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2127,6 +2137,7 @@ export const fileDocument: Files = {
           "first": 21,
           "last": 21,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -2137,6 +2148,7 @@ export const fileDocument: Files = {
           "first": 23,
           "last": 23,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -4383,6 +4395,7 @@ export const reviewDoc: Review = {
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4393,6 +4406,7 @@ export const reviewDoc: Review = {
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4403,6 +4417,7 @@ export const reviewDoc: Review = {
               "first": 0,
               "last": 0,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4413,6 +4428,7 @@ export const reviewDoc: Review = {
               "first": 5,
               "last": 5,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4423,6 +4439,7 @@ export const reviewDoc: Review = {
               "first": 7,
               "last": 7,
               "changed": true,
+              "table": null,
               "thread": {
                 "id": "thread-5daa9283a671-p7-7",
                 "line": 0,
@@ -4449,6 +4466,7 @@ export const reviewDoc: Review = {
               "first": 9,
               "last": 9,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4459,6 +4477,7 @@ export const reviewDoc: Review = {
               "first": 11,
               "last": 11,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4469,6 +4488,7 @@ export const reviewDoc: Review = {
               "first": 13,
               "last": 15,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4479,6 +4499,7 @@ export const reviewDoc: Review = {
               "first": 17,
               "last": 17,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4489,6 +4510,7 @@ export const reviewDoc: Review = {
               "first": 19,
               "last": 19,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4499,6 +4521,7 @@ export const reviewDoc: Review = {
               "first": 21,
               "last": 21,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4509,6 +4532,7 @@ export const reviewDoc: Review = {
               "first": 23,
               "last": 23,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4546,6 +4570,7 @@ export const reviewDoc: Review = {
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4556,6 +4581,7 @@ export const reviewDoc: Review = {
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4566,6 +4592,11 @@ export const reviewDoc: Review = {
               "first": 5,
               "last": 5,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -4576,6 +4607,11 @@ export const reviewDoc: Review = {
               "first": 7,
               "last": 7,
               "changed": true,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -4586,6 +4622,11 @@ export const reviewDoc: Review = {
               "first": 8,
               "last": 8,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -4596,6 +4637,11 @@ export const reviewDoc: Review = {
               "first": 0,
               "last": 0,
               "changed": true,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -4606,6 +4652,11 @@ export const reviewDoc: Review = {
               "first": 9,
               "last": 9,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -4616,6 +4667,11 @@ export const reviewDoc: Review = {
               "first": 10,
               "last": 10,
               "changed": true,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -4626,6 +4682,7 @@ export const reviewDoc: Review = {
               "first": 12,
               "last": 12,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4636,6 +4693,11 @@ export const reviewDoc: Review = {
               "first": 14,
               "last": 14,
               "changed": true,
+              "table": {
+                "key": 2,
+                "chars": 13,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4646,6 +4708,11 @@ export const reviewDoc: Review = {
               "first": 16,
               "last": 16,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 13,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4656,6 +4723,11 @@ export const reviewDoc: Review = {
               "first": 17,
               "last": 17,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 13,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4666,6 +4738,7 @@ export const reviewDoc: Review = {
               "first": 19,
               "last": 19,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4676,6 +4749,11 @@ export const reviewDoc: Review = {
               "first": 21,
               "last": 21,
               "changed": true,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4686,6 +4764,11 @@ export const reviewDoc: Review = {
               "first": 23,
               "last": 23,
               "changed": true,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4696,6 +4779,11 @@ export const reviewDoc: Review = {
               "first": 24,
               "last": 24,
               "changed": true,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4706,6 +4794,7 @@ export const reviewDoc: Review = {
               "first": 26,
               "last": 26,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4716,6 +4805,11 @@ export const reviewDoc: Review = {
               "first": 28,
               "last": 28,
               "changed": true,
+              "table": {
+                "key": 4,
+                "chars": 14,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -4726,6 +4820,11 @@ export const reviewDoc: Review = {
               "first": 30,
               "last": 30,
               "changed": true,
+              "table": {
+                "key": 4,
+                "chars": 14,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -4736,6 +4835,11 @@ export const reviewDoc: Review = {
               "first": 31,
               "last": 31,
               "changed": true,
+              "table": {
+                "key": 4,
+                "chars": 14,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -4746,6 +4850,7 @@ export const reviewDoc: Review = {
               "first": 33,
               "last": 33,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4756,6 +4861,11 @@ export const reviewDoc: Review = {
               "first": 35,
               "last": 35,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4768,6 +4878,11 @@ export const reviewDoc: Review = {
                 "first": 37,
                 "last": 37,
                 "changed": false,
+                "table": {
+                  "key": 5,
+                  "chars": 11,
+                  "cols": 2
+                },
                 "thread": null
               },
               {
@@ -4775,6 +4890,11 @@ export const reviewDoc: Review = {
                 "first": 38,
                 "last": 38,
                 "changed": false,
+                "table": {
+                  "key": 5,
+                  "chars": 11,
+                  "cols": 2
+                },
                 "thread": null
               },
               {
@@ -4782,6 +4902,11 @@ export const reviewDoc: Review = {
                 "first": 39,
                 "last": 39,
                 "changed": false,
+                "table": {
+                  "key": 5,
+                  "chars": 11,
+                  "cols": 2
+                },
                 "thread": null
               }
             ]
@@ -4792,6 +4917,11 @@ export const reviewDoc: Review = {
               "first": 40,
               "last": 40,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4802,6 +4932,11 @@ export const reviewDoc: Review = {
               "first": 41,
               "last": 41,
               "changed": true,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4812,6 +4947,11 @@ export const reviewDoc: Review = {
               "first": 42,
               "last": 42,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -4824,6 +4964,11 @@ export const reviewDoc: Review = {
                 "first": 43,
                 "last": 43,
                 "changed": false,
+                "table": {
+                  "key": 5,
+                  "chars": 11,
+                  "cols": 2
+                },
                 "thread": null
               },
               {
@@ -4831,6 +4976,11 @@ export const reviewDoc: Review = {
                 "first": 44,
                 "last": 44,
                 "changed": false,
+                "table": {
+                  "key": 5,
+                  "chars": 11,
+                  "cols": 2
+                },
                 "thread": null
               },
               {
@@ -4838,6 +4988,11 @@ export const reviewDoc: Review = {
                 "first": 45,
                 "last": 45,
                 "changed": false,
+                "table": {
+                  "key": 5,
+                  "chars": 11,
+                  "cols": 2
+                },
                 "thread": null
               },
               {
@@ -4845,6 +5000,11 @@ export const reviewDoc: Review = {
                 "first": 46,
                 "last": 46,
                 "changed": false,
+                "table": {
+                  "key": 5,
+                  "chars": 11,
+                  "cols": 2
+                },
                 "thread": null
               }
             ]
@@ -4973,6 +5133,7 @@ export const reviewDocWhole: Review = {
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4983,6 +5144,7 @@ export const reviewDocWhole: Review = {
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -4993,6 +5155,7 @@ export const reviewDocWhole: Review = {
               "first": 5,
               "last": 5,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5003,6 +5166,7 @@ export const reviewDocWhole: Review = {
               "first": 7,
               "last": 7,
               "changed": true,
+              "table": null,
               "thread": {
                 "id": "thread-5daa9283a671-p7-7",
                 "line": 0,
@@ -5029,6 +5193,7 @@ export const reviewDocWhole: Review = {
               "first": 9,
               "last": 9,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5039,6 +5204,7 @@ export const reviewDocWhole: Review = {
               "first": 11,
               "last": 11,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5049,6 +5215,7 @@ export const reviewDocWhole: Review = {
               "first": 13,
               "last": 15,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5059,6 +5226,7 @@ export const reviewDocWhole: Review = {
               "first": 17,
               "last": 17,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5069,6 +5237,7 @@ export const reviewDocWhole: Review = {
               "first": 19,
               "last": 19,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5079,6 +5248,7 @@ export const reviewDocWhole: Review = {
               "first": 21,
               "last": 21,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5089,6 +5259,7 @@ export const reviewDocWhole: Review = {
               "first": 23,
               "last": 23,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5126,6 +5297,7 @@ export const reviewDocWhole: Review = {
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5136,6 +5308,7 @@ export const reviewDocWhole: Review = {
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5146,6 +5319,11 @@ export const reviewDocWhole: Review = {
               "first": 5,
               "last": 5,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5156,6 +5334,11 @@ export const reviewDocWhole: Review = {
               "first": 7,
               "last": 7,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5166,6 +5349,11 @@ export const reviewDocWhole: Review = {
               "first": 8,
               "last": 8,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5176,6 +5364,11 @@ export const reviewDocWhole: Review = {
               "first": 9,
               "last": 9,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5186,6 +5379,11 @@ export const reviewDocWhole: Review = {
               "first": 10,
               "last": 10,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 28,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5196,6 +5394,7 @@ export const reviewDocWhole: Review = {
               "first": 12,
               "last": 12,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5206,6 +5405,11 @@ export const reviewDocWhole: Review = {
               "first": 14,
               "last": 14,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 13,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5216,6 +5420,11 @@ export const reviewDocWhole: Review = {
               "first": 16,
               "last": 16,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 13,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5226,6 +5435,11 @@ export const reviewDocWhole: Review = {
               "first": 17,
               "last": 17,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 13,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5236,6 +5450,7 @@ export const reviewDocWhole: Review = {
               "first": 19,
               "last": 19,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5246,6 +5461,11 @@ export const reviewDocWhole: Review = {
               "first": 21,
               "last": 21,
               "changed": false,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5256,6 +5476,11 @@ export const reviewDocWhole: Review = {
               "first": 23,
               "last": 23,
               "changed": false,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5266,6 +5491,11 @@ export const reviewDocWhole: Review = {
               "first": 24,
               "last": 24,
               "changed": false,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5276,6 +5506,7 @@ export const reviewDocWhole: Review = {
               "first": 26,
               "last": 26,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5286,6 +5517,11 @@ export const reviewDocWhole: Review = {
               "first": 28,
               "last": 28,
               "changed": false,
+              "table": {
+                "key": 4,
+                "chars": 14,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5296,6 +5532,11 @@ export const reviewDocWhole: Review = {
               "first": 30,
               "last": 30,
               "changed": false,
+              "table": {
+                "key": 4,
+                "chars": 14,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5306,6 +5547,11 @@ export const reviewDocWhole: Review = {
               "first": 31,
               "last": 31,
               "changed": false,
+              "table": {
+                "key": 4,
+                "chars": 14,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5316,6 +5562,7 @@ export const reviewDocWhole: Review = {
               "first": 33,
               "last": 33,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5326,6 +5573,11 @@ export const reviewDocWhole: Review = {
               "first": 35,
               "last": 35,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5336,6 +5588,11 @@ export const reviewDocWhole: Review = {
               "first": 37,
               "last": 37,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5346,6 +5603,11 @@ export const reviewDocWhole: Review = {
               "first": 38,
               "last": 38,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5356,6 +5618,11 @@ export const reviewDocWhole: Review = {
               "first": 39,
               "last": 39,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5366,6 +5633,11 @@ export const reviewDocWhole: Review = {
               "first": 40,
               "last": 40,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5376,6 +5648,11 @@ export const reviewDocWhole: Review = {
               "first": 41,
               "last": 41,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5386,6 +5663,11 @@ export const reviewDocWhole: Review = {
               "first": 42,
               "last": 42,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5396,6 +5678,11 @@ export const reviewDocWhole: Review = {
               "first": 43,
               "last": 43,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5406,6 +5693,11 @@ export const reviewDocWhole: Review = {
               "first": 44,
               "last": 44,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5416,6 +5708,11 @@ export const reviewDocWhole: Review = {
               "first": 45,
               "last": 45,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5426,6 +5723,11 @@ export const reviewDocWhole: Review = {
               "first": 46,
               "last": 46,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5556,6 +5858,7 @@ export const reviewDocRound1: Review = {
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5566,6 +5869,7 @@ export const reviewDocRound1: Review = {
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5576,6 +5880,7 @@ export const reviewDocRound1: Review = {
               "first": 5,
               "last": 5,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5586,6 +5891,7 @@ export const reviewDocRound1: Review = {
               "first": 7,
               "last": 7,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5596,6 +5902,7 @@ export const reviewDocRound1: Review = {
               "first": 9,
               "last": 9,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5606,6 +5913,7 @@ export const reviewDocRound1: Review = {
               "first": 11,
               "last": 11,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5616,6 +5924,7 @@ export const reviewDocRound1: Review = {
               "first": 13,
               "last": 13,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5626,6 +5935,7 @@ export const reviewDocRound1: Review = {
               "first": 15,
               "last": 15,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5636,6 +5946,7 @@ export const reviewDocRound1: Review = {
               "first": 17,
               "last": 17,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5646,6 +5957,7 @@ export const reviewDocRound1: Review = {
               "first": 19,
               "last": 19,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5656,6 +5968,7 @@ export const reviewDocRound1: Review = {
               "first": 21,
               "last": 21,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5693,6 +6006,7 @@ export const reviewDocRound1: Review = {
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5703,6 +6017,7 @@ export const reviewDocRound1: Review = {
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5713,6 +6028,11 @@ export const reviewDocRound1: Review = {
               "first": 5,
               "last": 5,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5723,6 +6043,11 @@ export const reviewDocRound1: Review = {
               "first": 7,
               "last": 7,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5733,6 +6058,11 @@ export const reviewDocRound1: Review = {
               "first": 8,
               "last": 8,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5743,6 +6073,11 @@ export const reviewDocRound1: Review = {
               "first": 9,
               "last": 9,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5753,6 +6088,11 @@ export const reviewDocRound1: Review = {
               "first": 10,
               "last": 10,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -5763,6 +6103,7 @@ export const reviewDocRound1: Review = {
               "first": 12,
               "last": 12,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5773,6 +6114,11 @@ export const reviewDocRound1: Review = {
               "first": 14,
               "last": 14,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5783,6 +6129,11 @@ export const reviewDocRound1: Review = {
               "first": 16,
               "last": 16,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5793,6 +6144,11 @@ export const reviewDocRound1: Review = {
               "first": 17,
               "last": 17,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5803,6 +6159,7 @@ export const reviewDocRound1: Review = {
               "first": 19,
               "last": 19,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5813,6 +6170,11 @@ export const reviewDocRound1: Review = {
               "first": 21,
               "last": 21,
               "changed": false,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5823,6 +6185,11 @@ export const reviewDocRound1: Review = {
               "first": 23,
               "last": 23,
               "changed": false,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5833,6 +6200,11 @@ export const reviewDocRound1: Review = {
               "first": 24,
               "last": 24,
               "changed": false,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5843,6 +6215,7 @@ export const reviewDocRound1: Review = {
               "first": 26,
               "last": 26,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5853,6 +6226,11 @@ export const reviewDocRound1: Review = {
               "first": 28,
               "last": 28,
               "changed": false,
+              "table": {
+                "key": 4,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5863,6 +6241,11 @@ export const reviewDocRound1: Review = {
               "first": 30,
               "last": 30,
               "changed": false,
+              "table": {
+                "key": 4,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5873,6 +6256,11 @@ export const reviewDocRound1: Review = {
               "first": 31,
               "last": 31,
               "changed": false,
+              "table": {
+                "key": 4,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5883,6 +6271,7 @@ export const reviewDocRound1: Review = {
               "first": 33,
               "last": 33,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -5893,6 +6282,11 @@ export const reviewDocRound1: Review = {
               "first": 35,
               "last": 35,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5903,6 +6297,11 @@ export const reviewDocRound1: Review = {
               "first": 37,
               "last": 37,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5913,6 +6312,11 @@ export const reviewDocRound1: Review = {
               "first": 38,
               "last": 38,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5923,6 +6327,11 @@ export const reviewDocRound1: Review = {
               "first": 39,
               "last": 39,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5933,6 +6342,11 @@ export const reviewDocRound1: Review = {
               "first": 40,
               "last": 40,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5943,6 +6357,11 @@ export const reviewDocRound1: Review = {
               "first": 41,
               "last": 41,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5953,6 +6372,11 @@ export const reviewDocRound1: Review = {
               "first": 42,
               "last": 42,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5963,6 +6387,11 @@ export const reviewDocRound1: Review = {
               "first": 43,
               "last": 43,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5973,6 +6402,11 @@ export const reviewDocRound1: Review = {
               "first": 44,
               "last": 44,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5983,6 +6417,11 @@ export const reviewDocRound1: Review = {
               "first": 45,
               "last": 45,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -5993,6 +6432,11 @@ export const reviewDocRound1: Review = {
               "first": 46,
               "last": 46,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -7648,6 +8092,7 @@ export const reviewFresh: Review = {
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -7658,6 +8103,7 @@ export const reviewFresh: Review = {
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -7668,6 +8114,7 @@ export const reviewFresh: Review = {
               "first": 5,
               "last": 5,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -7678,6 +8125,7 @@ export const reviewFresh: Review = {
               "first": 7,
               "last": 7,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -8869,6 +9317,7 @@ export const reviewAnswered: Review = {
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -8879,6 +9328,7 @@ export const reviewAnswered: Review = {
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -8889,6 +9339,7 @@ export const reviewAnswered: Review = {
               "first": 5,
               "last": 5,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null

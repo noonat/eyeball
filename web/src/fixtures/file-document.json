@@ -33,6 +33,7 @@
           "first": 1,
           "last": 1,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -43,6 +44,7 @@
           "first": 3,
           "last": 3,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -53,6 +55,7 @@
           "first": 0,
           "last": 0,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -63,6 +66,7 @@
           "first": 5,
           "last": 5,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -73,6 +77,7 @@
           "first": 7,
           "last": 7,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -83,6 +88,7 @@
           "first": 9,
           "last": 9,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -93,6 +99,7 @@
           "first": 11,
           "last": 11,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -103,6 +110,7 @@
           "first": 13,
           "last": 15,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -113,6 +121,7 @@
           "first": 17,
           "last": 17,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -123,6 +132,7 @@
           "first": 19,
           "last": 19,
           "changed": true,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -133,6 +143,7 @@
           "first": 21,
           "last": 21,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null
@@ -143,6 +154,7 @@
           "first": 23,
           "last": 23,
           "changed": false,
+          "table": null,
           "thread": null
         },
         "fold": null

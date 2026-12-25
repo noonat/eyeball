@@ -43,6 +43,7 @@
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -53,6 +54,7 @@
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -63,6 +65,7 @@
               "first": 5,
               "last": 5,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -73,6 +76,7 @@
               "first": 7,
               "last": 7,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null

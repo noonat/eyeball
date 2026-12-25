@@ -31,16 +31,19 @@
 // is marked when the old side has no passages.
 //
 // A row's table carries the colgroup of its whole table, so the columns of its
-// rows line up in a fixed layout, and a wide table wraps where it used to
-// scroll. The colgroup is written after words are marked and is not in the key,
-// so a new longest cell marks only its own row. Alignment is in the key, so a
-// change to it marks every row.
+// rows line up in a fixed layout. Each passage of a table also carries the
+// table's key, the sum of its column weights and its column count, so a page
+// can draw one box around the table and size it. A removed run between two
+// passages of one table belongs to it. The colgroup is written after words are
+// marked and is not in the key, so a new longest cell marks only its own row.
+// Alignment is in the key, so a change to it marks every row.
 //
 // A review page's card folds a document to what changed: each changed passage,
 // the nearest heading at or above it, one passage on each side, and every
 // passage with a comment stay, as does the header of a table with a row shown.
 // Every other run of two or more folds into a details element that opens in
-// place.
+// place, and a fold stops at a table's edge, so it never holds passages of two
+// tables or of a table and what is outside it.
 //
 // Front matter is one block, shown as YAML in a code block with both of its
 // delimiters. It is front matter only when the document's first line is ---

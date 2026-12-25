@@ -48,6 +48,7 @@
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -58,6 +59,7 @@
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -68,6 +70,7 @@
               "first": 5,
               "last": 5,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -78,6 +81,7 @@
               "first": 7,
               "last": 7,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -88,6 +92,7 @@
               "first": 9,
               "last": 9,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -98,6 +103,7 @@
               "first": 11,
               "last": 11,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -108,6 +114,7 @@
               "first": 13,
               "last": 13,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -118,6 +125,7 @@
               "first": 15,
               "last": 15,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -128,6 +136,7 @@
               "first": 17,
               "last": 17,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -138,6 +147,7 @@
               "first": 19,
               "last": 19,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -148,6 +158,7 @@
               "first": 21,
               "last": 21,
               "changed": true,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -185,6 +196,7 @@
               "first": 1,
               "last": 1,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -195,6 +207,7 @@
               "first": 3,
               "last": 3,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -205,6 +218,11 @@
               "first": 5,
               "last": 5,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -215,6 +233,11 @@
               "first": 7,
               "last": 7,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -225,6 +248,11 @@
               "first": 8,
               "last": 8,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -235,6 +263,11 @@
               "first": 9,
               "last": 9,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -245,6 +278,11 @@
               "first": 10,
               "last": 10,
               "changed": false,
+              "table": {
+                "key": 1,
+                "chars": 26,
+                "cols": 3
+              },
               "thread": null
             },
             "fold": null
@@ -255,6 +293,7 @@
               "first": 12,
               "last": 12,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -265,6 +304,11 @@
               "first": 14,
               "last": 14,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -275,6 +319,11 @@
               "first": 16,
               "last": 16,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -285,6 +334,11 @@
               "first": 17,
               "last": 17,
               "changed": false,
+              "table": {
+                "key": 2,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -295,6 +349,7 @@
               "first": 19,
               "last": 19,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -305,6 +360,11 @@
               "first": 21,
               "last": 21,
               "changed": false,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -315,6 +375,11 @@
               "first": 23,
               "last": 23,
               "changed": false,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -325,6 +390,11 @@
               "first": 24,
               "last": 24,
               "changed": false,
+              "table": {
+                "key": 3,
+                "chars": 10,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -335,6 +405,7 @@
               "first": 26,
               "last": 26,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -345,6 +416,11 @@
               "first": 28,
               "last": 28,
               "changed": false,
+              "table": {
+                "key": 4,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -355,6 +431,11 @@
               "first": 30,
               "last": 30,
               "changed": false,
+              "table": {
+                "key": 4,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -365,6 +446,11 @@
               "first": 31,
               "last": 31,
               "changed": false,
+              "table": {
+                "key": 4,
+                "chars": 9,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -375,6 +461,7 @@
               "first": 33,
               "last": 33,
               "changed": false,
+              "table": null,
               "thread": null
             },
             "fold": null
@@ -385,6 +472,11 @@
               "first": 35,
               "last": 35,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -395,6 +487,11 @@
               "first": 37,
               "last": 37,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -405,6 +502,11 @@
               "first": 38,
               "last": 38,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -415,6 +517,11 @@
               "first": 39,
               "last": 39,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -425,6 +532,11 @@
               "first": 40,
               "last": 40,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -435,6 +547,11 @@
               "first": 41,
               "last": 41,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -445,6 +562,11 @@
               "first": 42,
               "last": 42,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -455,6 +577,11 @@
               "first": 43,
               "last": 43,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -465,6 +592,11 @@
               "first": 44,
               "last": 44,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -475,6 +607,11 @@
               "first": 45,
               "last": 45,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
@@ -485,6 +622,11 @@
               "first": 46,
               "last": 46,
               "changed": false,
+              "table": {
+                "key": 5,
+                "chars": 11,
+                "cols": 2
+              },
               "thread": null
             },
             "fold": null
