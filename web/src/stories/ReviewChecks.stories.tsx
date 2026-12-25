@@ -7,9 +7,9 @@ import { ReviewScreen } from "../components/ReviewScreen";
 import { ReviewUiContext, readOnly } from "../components/reviewUi";
 import { reviewApproved, reviewCode } from "../fixtures";
 
-// States the committed template pages hold no copy of, so each asserts what it
-// draws and none is compared with markup. They are not on the sheets: the sheets
-// are the approved pages, and nothing here changes them.
+// States the sheets do not show, so each asserts what it draws. They are not
+// on the sheets: the sheets are the approved states, and nothing here changes
+// them.
 const meta = {
   title: "Review/Checks",
   component: ReviewScreen,

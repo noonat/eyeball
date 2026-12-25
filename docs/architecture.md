@@ -65,7 +65,7 @@ internal/server/      HTTP: routes, handlers, middleware
 internal/store/       SQLite: reviews, rounds, comments, decisions
 internal/tailnet/     the tsnet node behind an interface, and the goroutine owning it
 internal/view/        the surface API's JSON views, which web/src/api/types.ts is generated from
-internal/viewdoc/     draws a view as the template pages drew it, for tests that read a screen's content. They prove what the views carry, and the stories compared with the frozen .html files prove what the app draws
+internal/viewdoc/     draws a view as the template pages drew it, for tests that read a screen's content. They prove what the views carry, and the stories prove what the app draws, and the queue, project, tree and file stories are also compared with frozen .html files
 tool/apitypes/        writes web/src/api/types.ts from internal/view, and fails when the committed file differs
 tool/appicon/         renders the installed page's icons, committed under web/static/icons
 tool/fixtures/        writes the views of seeded states, and the files they point at, into web/src/fixtures, and fails when they differ
@@ -866,7 +866,6 @@ describes and no spec has built yet.
 | `GET /static/icons/{name}`                                 | the installed page's icons, from the binary         | 009  |
 | `GET /static/app.js`                                       | the app, bundled once from the binary               | 033  |
 | `GET /static/app.css`                                      | the components' stylesheets, bundled with the app   | 006  |
-| `GET /static/shell.css`                                    | the page around the app, which the shell links      | 006  |
 | `GET /static/fonts/{path...}`                              | a font the stylesheet names, with an ETag           | 015  |
 | `POST /subscriptions`                                      | a device's push subscription                        | 009  |
 | `POST /taps`                                               | a beacon from a notification tap, logged            | 026  |
@@ -876,8 +875,16 @@ The routes that answered with fragments are gone: the composer, a comment's card
 and its edit form. The app draws those from data it already holds. So are the
 template page's own writes, which took a form and answered a fragment, and the
 template route for a card's body, since the app writes and reads under `/api`.
-`/static/shell.css` joins the bundled stylesheet once the tearout pages it stays
-out of are gone.
+The page's own rules, which give `html`, `body` and `#root` a height, remove the
+body margin and let the document scroll, are a section of `app.css` under
+`html[data-shell]`. `layout.html` sets `data-shell` on `<html>` and nothing else
+does. They are scoped because the stories and `foundations.html` load `app.css`
+too, and measured unscoped, `.scroll { overflow: visible }` let content run past
+every phone frame and cut `foundations.html`'s body from 13,384 to 900 pixels. A
+reset in `stories.css` was rejected: the rules would stay global and each new
+frame would need its own. A phone that has not taken the new build keeps the old
+shell, whose cached copy of `shell.css` still loads. Reasoned from the worker's
+file list, not measured.
 
 **A failure answers the person with the app and anything else with text.** The
 surface fails with a 404 or 405 where the mux has no route, a 413 for a raw file
@@ -930,14 +937,14 @@ round answer the shell, which is the only template left. Rebuilding every screen
 on one branch was rejected: it is one review too large to read on a phone, and
 nothing shipped until all of it did.
 
-**One bundle, at `/static/app.js`.** The shell links it with `/static/app.css`
-and `/static/shell.css`, since `app.css` stays one file and the bundle imports
-no stylesheet. A link to an address the app does not draw is a plain anchor, so
-tapping it is a full page load. React Router intercepts only its own `Link`. The
-bundle was `/static/react.js` while a template bundle held this address. The
-worker caches by exact address, so a phone with the old shell keeps asking for
-`react.js` until its new worker takes over, and no alias for it is kept. That is
-reasoned from the worker, not measured.
+**One bundle, at `/static/app.js`.** The shell links it with `/static/app.css`,
+since `app.css` stays one file and the bundle imports no stylesheet. A link to
+an address the app does not draw is a plain anchor, so tapping it is a full page
+load. React Router intercepts only its own `Link`. The bundle was
+`/static/react.js` while a template bundle held this address. The worker caches
+by exact address, so a phone with the old shell keeps asking for `react.js`
+until its new worker takes over, and no alias for it is kept. That is reasoned
+from the worker, not measured.
 
 **One client function says which addresses the app draws**, by matching an
 address against the router's routes. The link component draws a router link for

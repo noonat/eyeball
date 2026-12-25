@@ -24,7 +24,7 @@ type review struct {
 	verdict store.Verdict
 }
 
-// The content is the queue.html tearout's, so a story draws what the phone
+// The content is the queue sheet's, so a story draws what the phone
 // approved. A working row's "Not requested yet" frame has no state here: a row
 // is Working only once a round has an answer.
 var states = []state{

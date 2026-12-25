@@ -2,7 +2,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Title}} &middot; Eyeball</title>
 <link rel="stylesheet" href="/static/app.css?b={{.Token}}">
-<link rel="stylesheet" href="/static/shell.css?b={{.Token}}">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
 <meta name="theme-color" content="#f3f4f1">
@@ -12,7 +11,7 @@
 {{end}}<meta name="eyeball-build" content="{{.Build}}">
 {{end}}
 {{define "shell"}}<!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-shell>
 <head>
 {{template "headmeta" .}}{{with .Failure}}<meta name="eyeball-error" content="{{.}}">
 {{end}}<script src="/static/app.js?b={{.Token}}"></script>

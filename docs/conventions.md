@@ -445,43 +445,56 @@ and neither touches an id.
 
 ## Tearouts
 
-Every rule here is **enforced by `internal/convention`**, which reads
-`docs/design/` and the surface's templates in `web/templates/` during
-`make check`. Each describes a fault a browser renders as something plausible,
-which is why none of them can be left to a reading.
+Every rule here is **enforced**, and each describes a fault a browser renders as
+something plausible, which is why none of them can be left to a reading. Two
+places enforce them. `make stories` runs the rendered rules over every story's
+DOM, in `web/src/stories/rendered.ts`, and a finding fails the story that draws
+it. `internal/convention` reads the source and the one static page,
+`docs/design/foundations.html`, during `make check`.
+
+Rendered rules, run by `make stories`. They read the DOM React drew, so a class
+built at render time, such as the tone in `pill ${tone}` or the `i-${name}` of
+`Icon`, is checked. A new story is checked without being listed.
+
+- `rendered-classes`: every class on an element in the canvas is defined by
+  `app.css` or `stories.css`. An undefined class still renders its text,
+  unstyled, which looks like a layout bug.
+- `rendered-fragments`: a fragment link points at an id in the document. A dead
+  link is a control that does nothing at all.
+- `rendered-icons`: an `.i` element carries an `i-<name>` class, holds no text,
+  and its computed `mask-image` is not `none`. The mask test is what catches a
+  mistyped icon name, since an undefined `i-nope` has a class and no glyph.
+- `rendered-agents`: an agent name that an `.agent` span displays is not written
+  into the canvas's text outside `.agent`, `.prose`, `.md` and `.code`. A second
+  copy in a sentence is not kept in step with the span. Names starting with `~`
+  are placeholders and are ignored.
+- `rendered-nesting`: React reports `<div>` inside `<p>` and its kin through
+  `console.error` with a message that starts `In HTML,`, and any one fails the
+  story. React warns once per parent, child and ancestor combination per module,
+  so a finding names the first story in a file that draws the fault, and fixing
+  it shows the next.
+
+Go rules, run by `make check`:
 
 - `component-classes`: a class a component names in a `className` attribute or a
   `cx` call is defined by `app.css`, and a story's by any stylesheet in
-  `docs/design/` or `web/src/`. A name built with `${...}` is not read, so the
-  tones of a pill and the icon names `Icon` builds as `i-${name}` are not
-  checked. Today every `IconName` has an `.i-*` rule, checked by hand. Without
-  the rule a mistyped class renders its text unstyled, which looks like a layout
-  bug.
+  `docs/design/` or `web/src/`. A name built with `${...}` is not read, which
+  the rendered rules cover. It stays because it reads every branch of a
+  component, including a state no story draws, which a rendered check cannot
+  see.
 - `css-declarations`: `app.css` keeps the declarations that have no fallback, so
   a generator deleting more than its own block fails the build rather than the
   page. It reads `app.css` alone, since a stylesheet trying out a direction
   redeclares the same tokens.
 - `icons-listed`: `icons.txt` and the generated mask table in `app.css` name the
   same set. A class with no mask leaves a gap that reads as a spacing bug.
-- `tearout-agents`: an agent name never appears in prose on a page that also
-  displays it. The displayed copy comes from an `.agent` span, and a second copy
-  in a sentence is not kept in step with it.
-- `tearout-classes`: a class used in markup is defined by a stylesheet in
-  `docs/design/`, any of them, since a sheet trying out a direction links its
-  own beside `app.css`. An undefined class still renders its text, unstyled.
-- `tearout-fragments`: a fragment link points at an id on the page. The tearouts
-  expand with `:target`, so a dead link is a control that does nothing at all.
-- `tearout-icons`: an icon span carries an `i-<name>` class and holds no text of
-  its own. Without the class it draws nothing, and with text it draws that text
-  beside the glyph.
-- `tearout-nesting`: tags nest. A browser repairs a stray or unclosed tag, so
-  the fault surfaces only when a later edit lands inside the wrong element.
-- `template-classes`: a class a surface template uses is defined by `app.css`
-  alone. `tearout.css` is the tearouts' own chrome and is not shipped, and a
-  template drifting from the tearout it was seeded from renders its text
-  unstyled. The surface keeps one template file, `layout.html`, with the head
-  and the shell, and the check reads every file in `web/templates`. The review's
-  classes are held by `component-classes`.
+- `tearout-agents`, `tearout-classes`, `tearout-fragments`, `tearout-icons`,
+  `tearout-nesting`: the Go versions of the five rendered rules above, over
+  `foundations.html` alone. The page is not a story, so the rendered rules never
+  see it. They retire when the page is deleted.
+
+`template-classes` is gone. The surface keeps one template, `layout.html`, which
+has no class attribute, and a story does not draw the shell.
 
 The markup is tokenized, never matched with a regular expression. A pattern
 expecting `<span class="agent">` written tightly stops matching when a line
@@ -641,8 +654,8 @@ code and the documents are the long-term source of truth.
 ## What is enforced rather than trusted
 
 `go test ./internal/convention` checks this repository's own source, prose and
-tearout markup against the rules above that can be checked mechanically. It is
-part of `make check`.
+the one static page, `foundations.html`, against the rules above that can be
+checked mechanically. It is part of `make check`.
 
 The file lists come from `git ls-files --cached --others --exclude-standard`
 rather than from walking the tree. A new package is untracked until it is added,

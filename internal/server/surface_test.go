@@ -123,11 +123,6 @@ func TestServer_Surface(t *testing.T) {
 	g.Expect(res.Header().Get("Content-Type")).To(HavePrefix("text/css"))
 	g.Expect(res.Body.Bytes()).To(Equal(eyeball.Stylesheet))
 
-	res = serveSurface(surface, http.MethodGet, "/static/shell.css")
-	g.Expect(res.Code).To(Equal(http.StatusOK))
-	g.Expect(res.Header().Get("Content-Type")).To(HavePrefix("text/css"))
-	g.Expect(res.Body.Bytes()).To(Equal(eyeball.Shell))
-
 	app, err := eyeball.App()
 	g.Expect(err).NotTo(HaveOccurred())
 	res = serveSurface(surface, http.MethodGet, "/static/app.js")
@@ -264,9 +259,8 @@ func TestServer_Surface_errorPages(t *testing.T) {
 	g.Expect(failureTag(g, res.Body.String()).Text).To(Equal("There is no page at this address."))
 	// The shell carries the theme, the stylesheets and the bundle the failure
 	// is drawn by.
-	g.Expect(res.Body.String()).To(ContainSubstring(`<html lang="en" data-theme="light">`))
+	g.Expect(res.Body.String()).To(ContainSubstring(`<html lang="en" data-theme="light" data-shell>`))
 	g.Expect(res.Body.String()).To(ContainSubstring(`<link rel="stylesheet" href="/static/app.css?b=` + f.s.buildToken() + `">`))
-	g.Expect(res.Body.String()).To(ContainSubstring(`<link rel="stylesheet" href="/static/shell.css?b=` + f.s.buildToken() + `">`))
 	g.Expect(res.Body.String()).To(ContainSubstring(`<div id="root"></div>`))
 
 	res = loadPage(surface, http.MethodPost, "/healthz")

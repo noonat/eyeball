@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { entries } from "./Sheet";
 import { ScreenSheet, missingStates, type ScreenState } from "./ScreenSheet";
+import { checkFrameScroll } from "./sheetChecks";
 import * as screens from "./Queue.stories";
 
 const meta = {
@@ -47,8 +48,8 @@ export const States: Story = {
         <>
           <b>Rows are in the order the API sends them.</b> Waiting lists the
           longest wait first, which is what the template page draws, and the
-          owner approved it so. The static frames in queue.html draw the newest
-          first, and the component does not follow them.
+          owner approved it so. The static frames the sheet replaced drew the
+          newest first, and the component does not follow them.
         </>,
         <>
           <b>
@@ -103,5 +104,6 @@ export const States: Story = {
     for (const phone of canvasElement.querySelectorAll(".phone")) {
       await expect(phone.getAttribute("data-theme")).toMatch(/^(light|dark)$/);
     }
+    await checkFrameScroll(canvasElement);
   },
 };

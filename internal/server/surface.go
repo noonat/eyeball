@@ -241,13 +241,6 @@ func (s *Server) handleStylesheet(w http.ResponseWriter, _ *http.Request) error 
 	return nil
 }
 
-// handleShell serves shell.css from the binary.
-func (s *Server) handleShell(w http.ResponseWriter, _ *http.Request) error {
-	w.Header().Set("Content-Type", "text/css; charset=utf-8")
-	_, _ = w.Write(eyeball.Shell)
-	return nil
-}
-
 // setSurfaceHeaders sets the headers every surface response carries.
 func setSurfaceHeaders(h http.Header) {
 	h.Set("Content-Security-Policy", contentSecurityPolicy)

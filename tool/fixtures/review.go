@@ -13,25 +13,19 @@ import (
 	"github.com/noonat/eyeball/internal/store"
 )
 
-// pageState is one review page, read through the API. Its template markup is
-// frozen, as a component's story compares itself with it, except for a state
-// added after the templates went, which has none.
+// pageState is one review page, read through the API.
 type pageState struct {
 	// file is the name the state's files share, and world the world it is read
 	// from.
 	file, world string
 	// address is the page's path and query.
 	address func(ids map[string]int64) string
-	// untemplated says no template page ever drew the state, so it has no
-	// frozen markup to compare with.
-	untemplated bool
 }
 
-// reviewPages are the states of the review page. The frames of
-// docs/design/review.html each have one, or are the same page in another
-// theme or with a control opened in the browser: a fold opened, a line selected,
-// the composer open and the review box are the page of one of these with
-// script on it.
+// reviewPages are the states of the review page. Each frame of the review
+// sheet has one, or is the same page in another theme or with a control opened
+// in the browser: a fold opened, a line selected, the composer open and the
+// review box are the page of one of these with script on it.
 var reviewPages = []pageState{
 	// The frames "a second round", "a fold opened", "a changed list item" and
 	// "what words cannot mark" are documents folded to what changed.
@@ -46,7 +40,7 @@ var reviewPages = []pageState{
 	{file: "review-fresh", world: "review", address: pageOf("fresh", "")},
 	{file: "review-unmeasurable", world: "review", address: pageOf("lost", "")},
 	{file: "review-abandoned", world: "review", address: pageOf("withdrawn", "")},
-	{file: "review-markdown", world: "review", address: pageOf("markdown", ""), untemplated: true},
+	{file: "review-markdown", world: "review", address: pageOf("markdown", "")},
 	{file: "review-cards", world: "week", address: pageOf("status", "")},
 	{file: "review-earlier", world: "week", address: pageOf("drain", "/rounds/1")},
 }

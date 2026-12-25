@@ -50,8 +50,8 @@ export const States: Story = {
       states={reviewStates}
       notes={[
         <>
-          <b>A card holds the link to its file in its summary.</b> That is the
-          approved markup, and axe reports a link inside a summary as nested
+          <b>A card holds the link to its file in its summary.</b> The template
+          page drew it so, and axe reports a link inside a summary as nested
           interactive controls. The rule is off for the summary alone, and it is
           the one known accessibility fault of this screen.
         </>,
