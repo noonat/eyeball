@@ -53,15 +53,7 @@ export function keepAboveKeyboard(form: HTMLElement): void {
     return;
   }
   const fit = (): void => {
-    const rect = form.getBoundingClientRect();
-    const by = scrollPastKeyboard(
-      rect,
-      { top: view.offsetTop, bottom: view.offsetTop + view.height },
-      headBottom(),
-    );
-    if (by > 0) {
-      window.scrollBy(0, by);
-    }
+    fitAboveKeyboard(form, view);
   };
   const reader = ["wheel", "touchstart", "keydown"];
   const stop = (): void => {
@@ -77,4 +69,34 @@ export function keepAboveKeyboard(form: HTMLElement): void {
     document.addEventListener(name, stop, { capture: true, passive: true });
   }
   window.requestAnimationFrame(fit);
+}
+
+/** The part of the visual viewport that `fitAboveKeyboard` reads. */
+export interface Visible {
+  readonly offsetTop: number;
+  readonly height: number;
+}
+
+/**
+ * One pass of the fit `keepAboveKeyboard` repeats: scrolls the page so the
+ * form's foot is above the keyboard's edge, and does nothing when it already
+ * is. A form that grows as its field takes a line calls it directly, since the
+ * listeners `keepAboveKeyboard` leaves on a visual viewport resize are gone
+ * after the first key.
+ */
+export function fitAboveKeyboard(
+  form: HTMLElement,
+  view: Visible | null = window.visualViewport,
+): void {
+  if (view === null) {
+    return;
+  }
+  const by = scrollPastKeyboard(
+    form.getBoundingClientRect(),
+    { top: view.offsetTop, bottom: view.offsetTop + view.height },
+    headBottom(),
+  );
+  if (by > 0) {
+    window.scrollBy(0, by);
+  }
 }

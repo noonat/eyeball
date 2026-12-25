@@ -5,7 +5,13 @@ import type { ComposerAt } from "./composerAt";
 import { pendingAt, useReviewUi } from "./reviewUi";
 
 /** One stored comment, as a card or as its edit form, by what the page is doing. */
-export function CommentItem({ comment }: { readonly comment: Comment }) {
+export function CommentItem({
+  comment,
+  under,
+}: {
+  readonly comment: Comment;
+  readonly under?: boolean | undefined;
+}) {
   const ui = useReviewUi();
   if (ui.editing?.includes(comment.id) === true) {
     return (
@@ -32,6 +38,7 @@ export function CommentItem({ comment }: { readonly comment: Comment }) {
   return (
     <CommentCard
       comment={comment}
+      under={under}
       failure={ui.failures?.[`comment:${comment.id}`]}
       onEdit={() => {
         ui.onEdit?.(comment.id);
@@ -58,10 +65,20 @@ interface CommentItemsProps {
    * under that row, and one whose row the page does not draw has nowhere else.
    */
   readonly unplaced?: ((at: ComposerAt) => boolean) | undefined;
+  /**
+   * Whether the list is drawn directly under the line or passage its comments
+   * quote, so the cards leave the quote out. A list that is not keeps it.
+   */
+  readonly under?: boolean | undefined;
 }
 
 /** Comments, one after another, the unstored ones last. */
-export function CommentItems({ comments, at, unplaced }: CommentItemsProps) {
+export function CommentItems({
+  comments,
+  at,
+  unplaced,
+  under,
+}: CommentItemsProps) {
   const ui = useReviewUi();
   const pending =
     at === undefined
@@ -73,13 +90,14 @@ export function CommentItems({ comments, at, unplaced }: CommentItemsProps) {
   return (
     <>
       {(comments ?? []).map((comment) => (
-        <CommentItem key={comment.id} comment={comment} />
+        <CommentItem key={comment.id} comment={comment} under={under} />
       ))}
       {pending.map((p) => (
         <CommentCard
           key={p.comment.id}
           comment={p.comment}
           state={p.state}
+          under={under}
           failure={ui.failures?.[`comment:${p.comment.id}`]}
           onRetry={() => {
             ui.onRetry?.(p.comment.id);
@@ -104,21 +122,34 @@ export function CommentGroup({
   comments,
   at,
   unplaced,
+  under,
 }: CommentGroupProps) {
   return (
     <div id={id}>
-      <CommentItems comments={comments} at={at} unplaced={unplaced} />
+      <CommentItems
+        comments={comments}
+        at={at}
+        unplaced={unplaced}
+        under={under}
+      />
     </div>
   );
 }
 
-/** The row of a code table that holds the comments under one line. */
-export function ThreadRow({ id, comments, at }: CommentGroupProps) {
+/**
+ * The row of a code table that holds the comments under one line, and so
+ * draws them with no quote.
+ */
+export function ThreadRow({
+  id,
+  comments,
+  at,
+}: Omit<CommentGroupProps, "under">) {
   return (
     <tr className="thread" id={id}>
       <td colSpan={3}>
         <div className="thread-body">
-          <CommentItems comments={comments} at={at} />
+          <CommentItems comments={comments} at={at} under />
         </div>
       </td>
     </tr>

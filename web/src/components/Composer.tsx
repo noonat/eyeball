@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { Failed } from "./CommentCard";
 import { bringIntoView } from "./bringIntoView";
 import { composerText, type ComposerAt } from "./composerAt";
+import { GrowField } from "./GrowField";
 import { Icon } from "./Icon";
 
 interface ComposerProps {
@@ -116,8 +117,7 @@ function ComposerForm({
   return (
     <form className="composer" ref={form} onSubmit={submit}>
       <div className="anchor">{text.anchor}</div>
-      <textarea
-        className="field"
+      <GrowField
         name="body"
         aria-label="Comment"
         placeholder={text.placeholder}

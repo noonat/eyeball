@@ -2178,6 +2178,34 @@ tr.del.sel {
   overflow-wrap: anywhere;
 }
 
+/* The cut is on the inner box and the padding stays on the blockquote, since a
+ * clamp on the blockquote paints the top of line four in its padding. */
+.comment blockquote.quoted .text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.comment blockquote.quoted.open .text {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.comment blockquote.quoted .more {
+  margin: 4px 0 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-family: var(--prose);
+  font-size: var(--t-xs);
+  color: var(--accent);
+  white-space: normal;
+  cursor: pointer;
+}
+
 .comment p {
   margin: 0;
   font-size: var(--t-sm);
@@ -2262,9 +2290,8 @@ tr.del.sel {
 
 /* Sixteen pixels, not the 13 of the text around it: iOS Safari zooms the page
  * when a field under 16 pixels takes focus. The owner chose the larger text
- * over the zoom on 2026-10-06. The verdict's note in the bar is the same field. */
-.composer .field,
-.decide .field {
+ * over the zoom on 2026-10-06. */
+.composer .field {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -2275,15 +2302,12 @@ tr.del.sel {
   font: 400 16px / 1.5 var(--prose);
   color: var(--ink);
   min-height: 64px;
-  resize: vertical;
+  /* A script sets the height, and the next keystroke would overwrite a
+   * dragged one. iOS draws no handle either. */
+  resize: none;
 }
 
-.decide .field {
-  min-height: 44px;
-}
-
-.composer .field::placeholder,
-.decide .field::placeholder {
+.composer .field::placeholder {
   color: var(--ink-faint);
 }
 

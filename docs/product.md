@@ -427,6 +427,18 @@ document maps to lines in the frozen source exactly, because the source cannot
 move. So an agent never has to work out what a comment was pointing at, whatever
 view produced it.
 
+**A card shows the quoted text only where the text is not directly above it.** A
+card drawn under its line or passage shows no quote, because that text is on
+screen right above it. A card anywhere else, such as a closed round's comments,
+a reply's original comment or a file's list, shows the quote cut to three lines,
+with a control to see the rest, so the reader can tell what it was about. The
+agent receives the quote with every comment either way, since it has no page
+with the text above it.
+
+**The field a comment is typed in grows with the text.** It starts at about two
+lines and grows to half of what the phone shows above the keyboard, then scrolls
+inside, so a long comment can be read back while it is edited.
+
 **A comment on a removed line stays on its row.** It is drawn in a thread under
 the row it was made on, on the round it was written on while that round is the
 latest. The number of a removed row is on the left side of the comparison, which

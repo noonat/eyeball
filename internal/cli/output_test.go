@@ -65,6 +65,20 @@ func Test_printComment(t *testing.T) {
 			},
 			want: "\ncomment 10 on a.go line 4 (round 1)\n  Why?\n",
 		},
+		{
+			name: "a passage keeps every line of its quote",
+			c: api.Comment{
+				ID:        11,
+				Round:     1,
+				Level:     "passage",
+				Path:      "docs/product.md",
+				StartLine: 3,
+				EndLine:   5,
+				Quoted:    "- first\n  - second\n- third",
+				Body:      "Merge these.",
+			},
+			want: "\ncomment 11 on docs/product.md lines 3-5 (round 1)\n  > - first\n  >   - second\n  > - third\n  Merge these.\n",
+		},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

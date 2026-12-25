@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
-import type { Comment } from "../api/types";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import type { Card, Comment, Review } from "../api/types";
 import { pick } from "./must";
 import { ReviewScreen } from "../components/ReviewScreen";
 import { ScreenLoading } from "../components/ScreenLoading";
@@ -10,6 +10,7 @@ import {
   reviewCode,
   reviewDeferred,
   reviewDoc,
+  reviewDocRound1,
   reviewFresh,
   reviewHeld,
 } from "../fixtures";
@@ -190,6 +191,7 @@ export const ComposerOnRemovedLineCommented: Story = {
     await expect(
       body.firstElementChild?.compareDocumentPosition(pick(thread, "textarea")),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await expect(body.querySelector("blockquote.quoted")).toBeNull();
   },
 };
 
@@ -325,6 +327,346 @@ export const RemovedLineAtFoot: Story = {
   },
 };
 
+const product = "docs/product.md";
+
+/**
+ * A review with the comments of one card moved from its threads into the
+ * file's list, as a review that takes no comments draws them, so the same
+ * cards sit away from their text.
+ */
+function inList(review: Review, path: string): Review {
+  const move = (card: Card): Card => {
+    if (card.path !== path || card.body === null) {
+      return card;
+    }
+    const threads = [
+      ...(card.body.threads ?? []),
+      ...(card.body.passages ?? []).map((part) => part.passage?.thread),
+    ];
+    const comments = threads.flatMap((thread) => thread?.comments ?? []);
+    return {
+      ...card,
+      body: { ...card.body, list_id: "", comments, threads: null },
+    };
+  };
+  return { ...review, cards: (review.cards ?? []).map(move) };
+}
+
+/** The quote a card inside the root draws, if any. */
+const quoteIn = (root: HTMLElement): HTMLElement | null =>
+  root.querySelector<HTMLElement>("blockquote.quoted");
+
+/** A comment under its line leaves out the quote, since the line is above it. */
+export const QuoteUnderLine: Story = {
+  args: { review: reviewCode },
+  play: async ({ canvasElement }) => {
+    const thread = pick(canvasElement, "tr.thread");
+    await expect(thread).toHaveTextContent("internal/upload/worker.go:");
+    await expect(thread).not.toHaveTextContent("if err := w.send(ctx)");
+    await expect(quoteIn(thread)).toBeNull();
+    await expect(thread.querySelector("button.more")).toBeNull();
+  },
+};
+
+/** A comment under its passage leaves out the quote as well. */
+export const QuoteUnderPassage: Story = {
+  args: { review: reviewDoc },
+  play: async ({ canvasElement }) => {
+    const group = pick(canvasElement, "#thread-5daa9283a671-p7-7");
+    await expect(group).toHaveTextContent("Name the control here.");
+    await expect(group).toHaveTextContent("docs/product.md:7");
+    await expect(quoteIn(group)).toBeNull();
+  },
+};
+
+/** The same line comment in the file's list, away from its line, keeps the quote. */
+export const QuoteInListLine: Story = {
+  args: { review: inList(reviewCode, worker) },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("tr.thread")).toBeNull();
+    const card = pick(canvasElement, ".comment:has(blockquote.quoted)");
+    await expect(pick(card, "blockquote.quoted")).toHaveTextContent(
+      "if err := w.send(ctx); err == nil {",
+    );
+    await expect(card.querySelector("button.more")).toBeNull();
+  },
+};
+
+/** The same passage comment in the file's list keeps the quote. */
+export const QuoteInListPassage: Story = {
+  args: { review: inList(reviewDoc, product) },
+  play: async ({ canvasElement }) => {
+    const card = pick(canvasElement, ".comment:has(blockquote.quoted)");
+    await expect(card).toHaveTextContent("Name the control here.");
+    await expect(pick(card, "blockquote.quoted")).toHaveTextContent(
+      "From a hunk to the whole file",
+    );
+  },
+};
+
+const longQuote = [
+  "## Open questions",
+  "",
+  "- Which base does the control offer first, the last decided round or the",
+  "  branch point? The two differ whenever a round was abandoned.",
+  "- Does a comment on a passage that moved keep its place, or does it fall to",
+  "  the file's list with the other comments that lost their lines?",
+  "- What does the agent print for a quote that is a table row, where the",
+  "  pipes are the only structure the line has?",
+].join("\n");
+
+/** A closed round whose first comment quotes a passage of eight lines. */
+const closedLong: Review = {
+  ...reviewDocRound1,
+  comments: (reviewDocRound1.comments ?? []).map((comment) =>
+    comment.id === "2" ? { ...comment, quoted: longQuote } : comment,
+  ),
+};
+
+/** The line height the quote's text is laid out at. */
+function lineHeight(text: HTMLElement): number {
+  return Number.parseFloat(getComputedStyle(text).lineHeight);
+}
+
+/**
+ * A long quote in a closed round's Comments, where the card is away from its
+ * text. It is cut to three lines and has a button for the rest.
+ */
+export const QuoteCut: Story = {
+  args: { review: closedLong },
+  play: async ({ canvasElement }) => {
+    const quote = pick(canvasElement, "blockquote.quoted");
+    const text = pick(quote, ".text");
+    const line = lineHeight(text);
+    await expect(Number.isFinite(line)).toBe(true);
+    // Three line heights, so line four is not painted.
+    await expect(Math.abs(text.clientHeight - 3 * line)).toBeLessThan(1.5);
+    await expect(text.scrollHeight).toBeGreaterThan(text.clientHeight);
+    const button = within(quote).getByRole("button", { name: "Show more" });
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+/** The same quote opened: the button stays, reads Show less and closes it. */
+export const QuoteOpened: Story = {
+  args: { review: closedLong },
+  play: async ({ canvasElement }) => {
+    const quote = pick(canvasElement, "blockquote.quoted");
+    const text = pick(quote, ".text");
+    await userEvent.click(
+      within(quote).getByRole("button", { name: "Show more" }),
+    );
+    const button = within(quote).getByRole("button", { name: "Show less" });
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    await expect(text.clientHeight).toBeGreaterThan(5 * lineHeight(text));
+    await expect(text.scrollHeight).toBeLessThanOrEqual(text.clientHeight);
+    await userEvent.click(button);
+    await expect(
+      within(quote).getByRole("button", { name: "Show more" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    await expect(text.clientHeight).toBeLessThan(4 * lineHeight(text));
+  },
+};
+
+/** A short quote in a closed round is shown whole, with no button. */
+export const QuoteShort: Story = {
+  args: { review: reviewDocRound1 },
+  play: async ({ canvasElement }) => {
+    const quote = pick(canvasElement, "blockquote.quoted");
+    await expect(quote).toHaveTextContent("Open questions");
+    await expect(quote.querySelector("button")).toBeNull();
+  },
+};
+
+/**
+ * A quote that fits three lines, and then does not once the box narrows, as a
+ * phone turned on its side rewraps it. The button appears with no new render.
+ */
+export const QuoteRewrapped: Story = {
+  args: {
+    review: {
+      ...reviewDocRound1,
+      comments: (reviewDocRound1.comments ?? []).map((comment) =>
+        comment.id === "2"
+          ? {
+              ...comment,
+              quoted:
+                "Which base does the control offer first, the last round or the branch point?",
+            }
+          : comment,
+      ),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const quote = pick(canvasElement, "blockquote.quoted");
+    await expect(quote.querySelector("button")).toBeNull();
+    const card = pick(canvasElement, ".comment:has(blockquote.quoted)");
+    card.style.width = "140px";
+    await waitFor(async () => {
+      await expect(
+        within(quote).getByRole("button", { name: "Show more" }),
+      ).toBeVisible();
+    });
+    card.style.width = "";
+    await waitFor(async () => {
+      await expect(quote.querySelector("button")).toBeNull();
+    });
+  },
+};
+
+/**
+ * A font that loads late with wider glyphs pushes a quote from three lines to
+ * four without resizing the clamped box, so the box's observer is silent. The
+ * button appears when the font set reports it has loaded.
+ */
+export const QuoteAfterFontSwap: Story = {
+  args: {
+    review: {
+      ...reviewDocRound1,
+      comments: (reviewDocRound1.comments ?? []).map((comment) =>
+        comment.id === "2"
+          ? {
+              ...comment,
+              quoted:
+                "Which base does the control offer first, the last round or the branch point?",
+            }
+          : comment,
+      ),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const quote = pick(canvasElement, "blockquote.quoted");
+    const text = pick(quote, ".text");
+    const line = Number.parseFloat(getComputedStyle(text).lineHeight);
+    // Widen the glyphs until the quote is exactly three lines. The box is then
+    // as tall as the clamp lets it be, and a fourth line changes nothing the
+    // box's observer can see.
+    let spacing = 0;
+    const set = (to: number): number => {
+      text.style.letterSpacing = `${to}px`;
+      return text.scrollHeight;
+    };
+    while (set(spacing) < 3 * line - 1) {
+      spacing += 0.5;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await expect(text.scrollHeight).toBeLessThanOrEqual(text.clientHeight);
+    await expect(quote.querySelector("button")).toBeNull();
+    while (set(spacing) <= text.clientHeight) {
+      spacing += 0.5;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await expect(quote.querySelector("button")).toBeNull();
+    document.fonts.dispatchEvent(new Event("loadingdone"));
+    await waitFor(async () => {
+      await expect(
+        within(quote).getByRole("button", { name: "Show more" }),
+      ).toBeVisible();
+    });
+  },
+};
+
+/** The quote is kept on a card of 036's answered section. */
+export const QuoteInAnswered: Story = {
+  args: { review: reviewAnswered },
+  play: async ({ canvasElement }) => {
+    const section = pick(canvasElement, ".answered");
+    const quotes = [...section.querySelectorAll("blockquote.quoted")].map(
+      (el) => el.querySelector(".text")?.textContent,
+    );
+    await expect(quotes).toEqual(["const limit = 3", "The limit is three."]);
+  },
+};
+
+/** The quote is kept on a card at the file's foot, under no row. */
+export const QuoteAtFoot: Story = {
+  args: { review: reviewAnswered },
+  play: async ({ canvasElement }) => {
+    const list = pick(canvasElement, "#comments-3600a6e0b706");
+    const quote = pick(list, ".comment blockquote.quoted");
+    await expect(quote).toHaveTextContent("const limit = 2");
+    // The row's own comment is under the row, with none.
+    const thread = pick(canvasElement, "tr[data-old='3'] + tr.thread");
+    await expect(quoteIn(thread)).toBeNull();
+  },
+};
+
+/**
+ * The comments a thread holds while they are sent: a card on its way and one
+ * the server did not take, each carrying a quote, which a card under its line
+ * leaves out all the same.
+ */
+export const QuoteThreadPending: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      pending: [
+        {
+          at: { level: "line", path: worker, line: 22 },
+          comment: pending(
+            6,
+            `${worker}:22`,
+            "Is this second send needed?",
+            "\treturn w.send(ctx)",
+          ),
+          state: "sending",
+        },
+        {
+          at: { level: "line", path: worker, line: 22 },
+          comment: pending(
+            7,
+            `${worker}:22`,
+            "This one ignores the context.",
+            "\treturn w.send(ctx)",
+          ),
+          state: "unsent",
+        },
+      ],
+    },
+    bar: { unsent: 1, held: true },
+  },
+  play: async ({ canvasElement }) => {
+    const thread = pick(canvasElement, "tr[data-line='22'] + tr.thread");
+    await expect(thread.querySelectorAll(".comment")).toHaveLength(2);
+    await expect(within(thread).getByText("Sending…")).toBeVisible();
+    await expect(thread.querySelector(".comment.unsent")).not.toBeNull();
+    await expect(quoteIn(thread)).toBeNull();
+  },
+};
+
+/**
+ * A composer opened over a thread that has comments draws those comments in
+ * its own `cards`, which leave the quote out like the thread's.
+ */
+export const QuoteUnderComposer: Story = {
+  args: {
+    review: reviewCode,
+    ui: { composer: { level: "line", path: worker, line: 13 } },
+  },
+  play: async ({ canvasElement }) => {
+    const thread = pick(canvasElement, "tr.thread");
+    await expect(pick(thread, ".composer")).toBeVisible();
+    await expect(thread).toHaveTextContent("worker.go:13");
+    await expect(quoteIn(thread)).toBeNull();
+  },
+};
+
+/** The same for a composer under a passage that has a comment. */
+export const QuoteUnderPassageComposer: Story = {
+  args: {
+    review: reviewDoc,
+    ui: {
+      composer: { level: "passage", path: product, first: 7, last: 7 },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const group = pick(canvasElement, "#thread-5daa9283a671-p7-7");
+    await expect(pick(group, ".composer")).toBeVisible();
+    await expect(group).toHaveTextContent("Name the control here.");
+    await expect(quoteIn(group)).toBeNull();
+  },
+};
+
 /** A composer open on a passage that has no comment yet. */
 export const ComposerOnPassage: Story = {
   args: {
@@ -408,6 +750,128 @@ export const EditingAComment: Story = {
         "tr.thread form.composer #comment-5, tr.thread form#comment-5",
       ),
     ).not.toBeNull();
+  },
+};
+
+const forty = Array.from(
+  { length: 40 },
+  (_, i) => `Line ${i + 1} of a long note.`,
+).join("\n");
+
+/**
+ * The field's cap and starting height, as the play checks read them: half of
+ * the visible height, and the 64 pixels an empty field has.
+ */
+function field(root: HTMLElement, selector: string) {
+  const area = pick(root, selector);
+  const cap = Math.max(
+    64,
+    Math.floor((window.visualViewport?.height ?? window.innerHeight) / 2),
+  );
+  return { area, cap, height: area.getBoundingClientRect().height };
+}
+
+/**
+ * A field with forty lines is as tall as the cap, sized by the script (an
+ * inline height), and scrolls inside. A field the script never sized measures
+ * a little over the starting height and has `overflow-y: auto` by default, so
+ * the height is compared with the cap and not with the start.
+ */
+async function expectGrownToCap(root: HTMLElement, selector: string) {
+  const { area, cap, height } = field(root, selector);
+  await expect(area.style.height).not.toBe("");
+  await expect(Math.abs(height - cap)).toBeLessThanOrEqual(1);
+  await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
+  await expect(getComputedStyle(area).overflowY).toBe("auto");
+}
+
+/** A composer under a line holding forty lines grows to the cap. */
+export const ComposerGrown: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      composer: { level: "line", path: worker, line: 12 },
+      composerText: forty,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectGrownToCap(canvasElement, "tr.thread textarea");
+  },
+};
+
+/** An edit form opened on a comment of forty lines starts grown. */
+export const EditGrown: Story = {
+  args: {
+    review: reviewCode,
+    ui: { editing: ["5"], editText: { "5": forty } },
+  },
+  play: async ({ canvasElement }) => {
+    await expectGrownToCap(canvasElement, "form#comment-5 textarea");
+  },
+};
+
+/**
+ * An edit form whose page holds no draft, so the field is the comment's own
+ * text as its default value, on a comment of forty lines. It starts grown with
+ * nothing typed.
+ */
+export const EditGrownFromBody: Story = {
+  args: {
+    review: {
+      ...reviewCode,
+      cards: (reviewCode.cards ?? []).map((card) =>
+        card.body === null
+          ? card
+          : {
+              ...card,
+              body: {
+                ...card.body,
+                threads: (card.body.threads ?? []).map((thread) => ({
+                  ...thread,
+                  comments: (thread.comments ?? []).map((comment) =>
+                    comment.id === "5" ? { ...comment, body: forty } : comment,
+                  ),
+                })),
+              },
+            },
+      ),
+    },
+    ui: { editing: ["5"] },
+  },
+  play: async ({ canvasElement }) => {
+    const area = pick(canvasElement, "form#comment-5 textarea");
+    await expect(area).toHaveValue(forty);
+    await expectGrownToCap(canvasElement, "form#comment-5 textarea");
+  },
+};
+
+/** The review's own box holding forty lines grows to the cap. */
+export const ReviewBoxGrown: Story = {
+  args: { review: reviewCode, ui: { reviewText: forty } },
+  play: async ({ canvasElement }) => {
+    await expectGrownToCap(canvasElement, "form.composer textarea");
+  },
+};
+
+/**
+ * A composer holding two lines stays at the starting height, less the pixel
+ * border a border-box field adds to its two lines of text: two lines are 64
+ * pixels of text and padding, so the field is 66 and does not scroll.
+ */
+export const ComposerShort: Story = {
+  args: {
+    review: reviewCode,
+    ui: {
+      composer: { level: "line", path: worker, line: 12 },
+      composerText: "One line.\nTwo lines.",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const { area, height } = field(canvasElement, "tr.thread textarea");
+    await expect(height).toBeLessThanOrEqual(66);
+    await expect(height).toBeGreaterThanOrEqual(64);
+    await expect(area.scrollHeight).toBeLessThanOrEqual(area.clientHeight);
+    await expect(getComputedStyle(area).overflowY).toBe("hidden");
   },
 };
 
