@@ -291,9 +291,11 @@ removals pairs one to one with the additions that replaced it. An unequal run is
 a rewrite rather than an edit, and guessing which line replaced which marks the
 wrong words with confidence.
 
-**Code scrolls sideways inside its own block.** The page itself never scrolls
-horizontally. A page that does is a page where the decision bar drifts off the
-screen.
+**Code and tables scroll sideways inside their own blocks.** The page itself
+never scrolls horizontally. A page that does is a page where the decision bar
+drifts off the screen. A wide table scrolls in one box with its comments and
+folds, so its columns stay lined up, and a comment under a row stays in place
+while the cells move.
 
 **Additions and removals differ by more than hue.** Red against green is the one
 pair some readers cannot separate at all, and a review surface that depends on

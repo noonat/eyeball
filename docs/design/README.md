@@ -190,8 +190,9 @@ holds every sheet as it was judged, under spec 013's commits.
   line-number gutter back, never a second layout to keep in step. Everything is
   fluid, so a smaller viewport is a smaller viewport rather than a broken one.
 
-- **The code block owns its horizontal overflow, never the page.** A page that
-  scrolls sideways takes the decision bar with it.
+- **The code block and the table box own their horizontal overflow, never the
+  page.** A page that scrolls sideways takes the decision bar with it. A table
+  scrolls in one box, so the rows move together.
 
 - **A bar spans the window, its contents do not.** Stopping a sticky bar's
   background at the reading column looks like a broken element. Letting its
