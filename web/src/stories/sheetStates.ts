@@ -128,6 +128,10 @@ export const reviewCommentStates: readonly ScreenState[] = [
     caption: "a quote after a narrower box",
   },
   {
+    id: "review-states--quote-after-font-swap",
+    caption: "a quote pushed to four lines by a late font",
+  },
+  {
     id: "review-states--quote-in-answered",
     caption: "quotes in the answered section",
   },

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { expect, userEvent } from "storybook/test";
 import type { Comment } from "../api/types";
 import { CommentCard } from "../components/CommentCard";
@@ -381,3 +381,161 @@ export const FieldGrowthMidPageDoesNotScroll: Story = {
     await expect(window.scrollY).toBe(rest);
   },
 };
+
+const long = Array.from({ length: 40 }, (_, i) => `Line ${i + 1}.`).join("\n");
+
+/** A review box whose text the page holds, and a button that fills it. */
+function Filled({ children }: { readonly children?: ReactNode }) {
+  const [text, setText] = useState("");
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setText(long);
+        }}
+      >
+        Fill
+      </button>
+      <div style={{ height: 2000 }} />
+      <Composer
+        at={at.review}
+        id="comments-review"
+        late={false}
+        text={text}
+        onText={setText}
+      />
+      {children}
+    </>
+  );
+}
+
+/**
+ * A field that grows with no focus, as a draft restored below the screen does,
+ * leaves the page where it was. Without the focus guard the fit would scroll to
+ * keep the form's foot above the keyboard's edge, which here is the screen's.
+ */
+export const FieldWithoutFocusDoesNotScroll: Story = {
+  render: () => <Filled />,
+  play: async ({ canvasElement }) => {
+    window.scrollTo(0, 0);
+    await userEvent.click(pick(canvasElement, "button"));
+    const area = pick(canvasElement, "textarea");
+    await expect(area.getBoundingClientRect().height).toBeGreaterThan(150);
+    await expect(window.scrollY).toBe(0);
+  },
+};
+
+/**
+ * A key that leaves a capped field at its height does not fit the form again.
+ * The form's foot is under the screen's edge here, so a fit on every key would
+ * scroll the page.
+ */
+export const KeyAtTheCapDoesNotScroll: Story = {
+  render: () => <Filled />,
+  play: async ({ canvasElement }) => {
+    window.scrollTo(0, 0);
+    await userEvent.click(pick(canvasElement, "button"));
+    const area = pick(canvasElement, "textarea");
+    window.scrollTo(0, area.getBoundingClientRect().top + scrollY - 700);
+    const rest = window.scrollY;
+    await expect(area.getBoundingClientRect().bottom).toBeLessThan(
+      innerHeight + 400,
+    );
+    area.focus({ preventScroll: true });
+    await userEvent.keyboard("x");
+    await expect(window.scrollY).toBe(rest);
+  },
+};
+
+/** A hidden parent that a button shows, with a button that only renders again. */
+function Hidden() {
+  const [, setTick] = useState(0);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setTick((tick) => tick + 1);
+        }}
+      >
+        Render
+      </button>
+      <div id="hidden" style={{ display: "none" }}>
+        <Composer
+          at={at.review}
+          id="comments-review"
+          late={false}
+          text={long}
+          onText={() => undefined}
+        />
+      </div>
+    </>
+  );
+}
+
+/**
+ * A field mounted where it is not drawn is left unsized, and is sized by the
+ * next render or by its focus once it is drawn. One measured while hidden would
+ * read a height of zero, be set to the starting height with its text cut, and
+ * be recorded as sized.
+ */
+export const FieldHiddenThenShown: Story = {
+  render: () => <Hidden />,
+  play: async ({ canvasElement }) => {
+    const area = pick(canvasElement, "textarea");
+    await expect(area.style.height).toBe("");
+    pick(canvasElement, "#hidden").style.display = "";
+    await userEvent.click(pick(canvasElement, "button"));
+    await expect(area.getBoundingClientRect().height).toBeGreaterThan(150);
+    // And by its focus, when nothing else renders it.
+    area.style.height = "";
+    area.focus({ preventScroll: true });
+    await expect(area.getBoundingClientRect().height).toBeGreaterThan(150);
+  },
+};
+
+/** A stand-in for the visual viewport, shorter than the window as with a keyboard. */
+class FakeViewport extends EventTarget {
+  readonly height = 300;
+  readonly offsetTop = 0;
+}
+
+/** The cap follows `visualViewport.height`, not the layout viewport. */
+export const FieldCapFollowsVisualViewport: Story = {
+  render: () => <Faked />,
+  play: async ({ canvasElement }) => {
+    const area = pick(canvasElement, "textarea");
+    await expect(innerHeight).toBeGreaterThan(700);
+    await expect(
+      Math.abs(area.getBoundingClientRect().height - 150),
+    ).toBeLessThanOrEqual(1);
+  },
+};
+
+const fake = new FakeViewport();
+
+/** A composer holding forty lines, laid out under a fake visual viewport. */
+function Faked() {
+  // The stand-in is in place before the field's layout effect reads the cap,
+  // and goes with the story.
+  Object.defineProperty(window, "visualViewport", {
+    value: fake,
+    configurable: true,
+  });
+  useEffect(
+    () => () => {
+      Reflect.deleteProperty(window, "visualViewport");
+    },
+    [],
+  );
+  return (
+    <Composer
+      at={at.review}
+      id="comments-review"
+      late={false}
+      text={long}
+      onText={() => undefined}
+    />
+  );
+}

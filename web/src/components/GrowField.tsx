@@ -12,16 +12,34 @@ function cap(): number {
 }
 
 /**
- * Sets the field's height to its text, from the starting height to the cap,
- * and returns whether the height changed. The field is set to `height: auto`
- * to measure, which can shorten the document and clamp the page's scroll
- * position, so the position is put back in the same task, before any paint.
+ * The width each field had when it was last sized. A turned phone rewraps the
+ * text, so a field whose width changed is sized again on a viewport resize
+ * even without the focus. A keyboard or a pinch zoom does not change it.
  */
-function size(field: HTMLTextAreaElement): boolean {
+const sizedAt = new WeakMap<HTMLTextAreaElement, number>();
+
+/**
+ * Sets the field's height to its text, from the starting height to the cap,
+ * and returns whether the height changed, or null when the field is not drawn.
+ * A field inside a closed fold or a hidden parent measures a `scrollHeight` of
+ * zero, which would leave it at the starting height with its text cut and
+ * nothing to measure it again on show, so it is left unsized for the next
+ * layout effect, focus or input. The field is set to `height: auto` to measure,
+ * which can shorten the document and clamp the page's scroll position, so the
+ * position is put back in the same task, before any paint.
+ */
+function size(field: HTMLTextAreaElement): boolean | null {
+  if (field.getClientRects().length === 0) {
+    return null;
+  }
   const before = field.style.height;
   const x = window.scrollX;
   const y = window.scrollY;
   field.style.height = "auto";
+  if (field.scrollHeight === 0) {
+    field.style.height = before;
+    return null;
+  }
   const style = getComputedStyle(field);
   const start = Number.parseFloat(style.minHeight);
   const borders =
@@ -33,6 +51,7 @@ function size(field: HTMLTextAreaElement): boolean {
     Number.isFinite(start) ? start : 0,
     cap(),
   );
+  sizedAt.set(field, field.clientWidth);
   field.style.height = `${next.height}px`;
   field.style.overflowY = next.capped ? "auto" : "hidden";
   if (window.scrollX !== x || window.scrollY !== y) {
@@ -46,13 +65,18 @@ function size(field: HTMLTextAreaElement): boolean {
  * its form above the keyboard again, since a line added by typing fires none of
  * the events that `keepAboveKeyboard` listens to after the first key. A field
  * without the focus, such as a draft restored on load, never scrolls the page.
+ * Returns whether the field was drawn and so sized.
  */
-function grow(field: HTMLTextAreaElement): void {
+function grow(field: HTMLTextAreaElement): boolean {
   const changed = size(field);
+  if (changed === null) {
+    return false;
+  }
   const form = field.closest("form");
   if (changed && form !== null && document.activeElement === field) {
     fitAboveKeyboard(form);
   }
+  return true;
 }
 
 /**
@@ -61,8 +85,12 @@ function grow(field: HTMLTextAreaElement): void {
  * height, not `field-sizing: content`: whether the installed app's WebKit has
  * that property is not known, and the script is needed to scroll the page after
  * each growth anyway. The field is sized before the first paint and on every
- * change of `value`, so a form opened with a long comment starts grown, and on
- * each `input` for a field whose text the page does not hold.
+ * change of `value`, so a form opened with a long comment starts grown, on each
+ * `input` (the value that comes back from the page is then not measured again),
+ * and when it gains the focus, which sizes a field that was not drawn before.
+ * A visual viewport resize sizes only the field with the focus, since the
+ * review's box sits above every file and a re-cap of it on each keyboard or
+ * pinch would move everything below it.
  */
 export function GrowField(props: ComponentProps<"textarea">) {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -82,11 +110,16 @@ export function GrowField(props: ComponentProps<"textarea">) {
     ) {
       return;
     }
-    sized.current = { value };
-    grow(ref.current);
+    // A field that is not drawn is not recorded, so the next render tries again.
+    sized.current = grow(ref.current) ? { value } : null;
   });
   // A field grown with no keyboard shrinks to the cap when the keyboard comes
-  // up, and one capped by a keyboard grows again when it goes down.
+  // up. The keyboard goes down because the field blurred, so that resize
+  // arrives unfocused and the field stays at the cap, scrolling inside, until
+  // its next focus sizes it. A field that was not given a new width is left
+  // alone without the focus, since re-capping the review's box would move every
+  // row below it; one that was, by a turned phone, is sized, since its text
+  // rewrapped and would be hidden by the old height.
   useEffect(() => {
     const view = window.visualViewport;
     const field = ref.current;
@@ -94,7 +127,12 @@ export function GrowField(props: ComponentProps<"textarea">) {
       return undefined;
     }
     const again = (): void => {
-      size(field);
+      if (
+        document.activeElement === field ||
+        field.clientWidth !== sizedAt.get(field)
+      ) {
+        size(field);
+      }
     };
     view.addEventListener("resize", again);
     return () => {
@@ -106,6 +144,10 @@ export function GrowField(props: ComponentProps<"textarea">) {
       {...props}
       ref={ref}
       className="field"
+      onFocus={(event) => {
+        size(event.currentTarget);
+        props.onFocus?.(event);
+      }}
       onInput={(event) => {
         sized.current = {
           value: value === undefined ? undefined : event.currentTarget.value,

@@ -25,6 +25,15 @@ func (b *browser) screenHeight(g *WithT, height int) {
 	})
 }
 
+// screenSize sets the width and the visible height of the phone, as turning it
+// does.
+func (b *browser) screenSize(g *WithT, width, height int) {
+	g.THelper()
+	b.call(g, "Emulation.setDeviceMetricsOverride", map[string]any{
+		"width": width, "height": height, "deviceScaleFactor": 2, "mobile": true,
+	})
+}
+
 // lines is n short lines, which is n rows of a field.
 func lines(n int) string {
 	var out []string
@@ -222,4 +231,70 @@ func TestServer_Surface_browserReviewBoxGrows(t *testing.T) {
 	form := `document.querySelector(".page > form.composer").getBoundingClientRect()`
 	g.Expect(b.eval(g, `Math.round(`+form+`.bottom)`)).To(BeNumerically("<=", 464), "the box's foot is under the keyboard")
 	g.Expect(b.eval(g, `Math.round(`+form+`.top)`)).To(BeNumerically(">=", 51))
+}
+
+// A phone turned from landscape to portrait rewraps the text of a field that is
+// below its cap and has no focus. Its old height would hide the new lines, with
+// overflow hidden so they cannot be scrolled to, so a width that changed sizes
+// it again.
+func TestServer_Surface_browserUnfocusedFieldFollowsRotation(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	id, _, _ := fieldReview(g, t, f)
+	srv := httptest.NewServer(f.s.LoopbackSurface(browserToken))
+	t.Cleanup(srv.Close)
+	b := openBrowser(g, t)
+	b.call(g, "Emulation.setDeviceMetricsOverride", map[string]any{
+		"width": 800, "height": 390, "deviceScaleFactor": 2, "mobile": true,
+	})
+	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
+	b.waitFor(g, `!!document.querySelector(".page > form.composer textarea")`)
+	box := ".page > form.composer textarea"
+	long := strings.Repeat("Words that run on past the end of the line. ", 4)
+	b.typeInto(g, box, long+"\n"+long+"\n"+long)
+	time.Sleep(300 * time.Millisecond)
+	area := `document.querySelector("` + box + `")`
+	g.Expect(b.eval(g, area+`.scrollHeight <= `+area+`.clientHeight`)).To(BeTrue(), "the box does not hold its text in landscape")
+
+	b.screenSize(g, 390, 800)
+	time.Sleep(700 * time.Millisecond)
+	g.Expect(b.eval(g, `document.activeElement === `+area)).To(BeFalse())
+	g.Expect(b.eval(g, area+`.scrollHeight <= `+area+`.clientHeight`)).To(BeTrue(), "the rewrapped text is hidden by the old height")
+}
+
+// A field the reader is not typing in keeps its height when the keyboard comes
+// up. The review's box sits above every file and holds a saved draft, so
+// re-capping it on a visual viewport resize would move every row below it.
+func TestServer_Surface_browserUnfocusedFieldKeepsHeight(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	id, _, _ := fieldReview(g, t, f)
+	srv := httptest.NewServer(f.s.LoopbackSurface(browserToken))
+	t.Cleanup(srv.Close)
+	b := openBrowser(g, t)
+	b.phone(g)
+	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
+	b.waitFor(g, `document.querySelectorAll("details.file .src").length > 100`)
+	box := ".page > form.composer textarea"
+	b.typeInto(g, box, lines(12))
+	time.Sleep(300 * time.Millisecond)
+	g.Expect(b.eval(g, `document.activeElement === document.querySelector("`+box+`")`)).To(BeFalse(), "the box has the focus")
+	g.Expect(b.eval(g, `Math.round(document.querySelector("`+box+`").getBoundingClientRect().height)`)).To(BeNumerically(">", 232), "the box is not taller than the cap it will meet")
+
+	row := `document.querySelector("details.file[data-path='d/02.txt'] tr[data-line='20']")`
+	b.eval(g, `window.scrollTo(0, scrollY + `+row+`.getBoundingClientRect().top - 400), true`)
+	time.Sleep(300 * time.Millisecond)
+	before := b.eval(g, `Math.round(`+row+`.getBoundingClientRect().top)`)
+	b.screenHeight(g, 464)
+	time.Sleep(700 * time.Millisecond)
+	g.Expect(b.eval(g, `Math.round(`+row+`.getBoundingClientRect().top)`)).To(Equal(before), "the box was sized again and moved the rows below it")
+
+	// It is sized for the keyboard once it has the focus.
+	// A focus from a script raises no event in a page that does not have the
+	// focus, so the page is made to believe it has.
+	b.call(g, "Emulation.setFocusEmulationEnabled", map[string]any{"enabled": true})
+	b.eval(g, `document.querySelector("`+box+`").focus({preventScroll: true}), true`)
+	time.Sleep(300 * time.Millisecond)
+	g.Expect(b.eval(g, `document.activeElement === document.querySelector("`+box+`")`)).To(BeTrue())
+	g.Expect(b.eval(g, `Math.round(document.querySelector("`+box+`").getBoundingClientRect().height)`)).To(BeNumerically("~", 232, 1), "the box kept its height with the focus")
 }

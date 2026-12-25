@@ -122,7 +122,21 @@ function Quote({ text }: { readonly text: string }) {
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
+    // The clamped box keeps its size when a font that loads late has wider
+    // glyphs and pushes the text from three lines to four, so the box's own
+    // resize does not see it. Measured with letter-spacing: `scrollHeight` 72
+    // against `clientHeight` 54 and no callback.
+    const fonts = document.fonts;
+    let live = true;
+    fonts.addEventListener("loadingdone", measure);
+    void fonts.ready.then(() => {
+      if (live) {
+        measure();
+      }
+    });
     return () => {
+      live = false;
+      fonts.removeEventListener("loadingdone", measure);
       observer.disconnect();
     };
   }, [open]);

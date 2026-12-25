@@ -514,6 +514,58 @@ export const QuoteRewrapped: Story = {
   },
 };
 
+/**
+ * A font that loads late with wider glyphs pushes a quote from three lines to
+ * four without resizing the clamped box, so the box's observer is silent. The
+ * button appears when the font set reports it has loaded.
+ */
+export const QuoteAfterFontSwap: Story = {
+  args: {
+    review: {
+      ...reviewDocRound1,
+      comments: (reviewDocRound1.comments ?? []).map((comment) =>
+        comment.id === "2"
+          ? {
+              ...comment,
+              quoted:
+                "Which base does the control offer first, the last round or the branch point?",
+            }
+          : comment,
+      ),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const quote = pick(canvasElement, "blockquote.quoted");
+    const text = pick(quote, ".text");
+    const line = Number.parseFloat(getComputedStyle(text).lineHeight);
+    // Widen the glyphs until the quote is exactly three lines. The box is then
+    // as tall as the clamp lets it be, and a fourth line changes nothing the
+    // box's observer can see.
+    let spacing = 0;
+    const set = (to: number): number => {
+      text.style.letterSpacing = `${to}px`;
+      return text.scrollHeight;
+    };
+    while (set(spacing) < 3 * line - 1) {
+      spacing += 0.5;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await expect(text.scrollHeight).toBeLessThanOrEqual(text.clientHeight);
+    await expect(quote.querySelector("button")).toBeNull();
+    while (set(spacing) <= text.clientHeight) {
+      spacing += 0.5;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await expect(quote.querySelector("button")).toBeNull();
+    document.fonts.dispatchEvent(new Event("loadingdone"));
+    await waitFor(async () => {
+      await expect(
+        within(quote).getByRole("button", { name: "Show more" }),
+      ).toBeVisible();
+    });
+  },
+};
+
 /** The quote is kept on a card of 036's answered section. */
 export const QuoteInAnswered: Story = {
   args: { review: reviewAnswered },

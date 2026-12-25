@@ -1270,17 +1270,25 @@ which was accepted over a control that sometimes does nothing.
 **A field grows by script, not by `field-sizing: content`.** `GrowField` sets
 the height of the three comment fields from `scrollHeight` plus the borders,
 from the starting 64 pixels to a cap of half of `visualViewport.height`, and
-sets `overflow-y` to `auto` only past the cap. CSS cannot read the visual
-viewport, since `dvh` and `svh` on iOS do not shrink for the keyboard.
-`field-sizing` was rejected because the installed app's WebKit support is
-unknown (assumed, not looked up), Chromium is believed to have the property
-(from memory, not looked up) and so would test a different path than the phone,
-and a script is needed anyway to scroll the page after each growth. The field is
-sized in a layout effect, so a form opened with a long comment is grown before
-`bringIntoView` first scrolls, and on each input. It reads the cap again when
-the visual viewport resizes. It measures at `height: auto`, which can shorten
-the page and clamp the scroll position, so it puts the position back in the same
-task.
+sets `overflow-y` to `auto` only past the cap. A sized field is 66 pixels at
+least, since the borders are added to the text, and two lines measure 66. A
+field that is not drawn, in a closed fold, is left unsized until it is drawn and
+focused. CSS cannot read the visual viewport, since `dvh` and `svh` on iOS do
+not shrink for the keyboard. `field-sizing` was rejected because the installed
+app's WebKit support is unknown (assumed, not looked up), Chromium is believed
+to have the property (from memory, not looked up) and so would test a different
+path than the phone, and a script is needed anyway to scroll the page after each
+growth. The field is sized in a layout effect, so a form opened with a long
+comment is grown before `bringIntoView` first scrolls, and on each input. It
+reads the cap again when the visual viewport resizes, for the field with the
+focus and for a field whose width changed, since a turned phone rewraps its text
+and an old height would hide it. A field without the focus and with the same
+width is left alone: the review's box sits above every file, and re-capping it
+on each keyboard or pinch would move everything below it. A keyboard goes down
+because its field blurred, so that resize arrives unfocused, and the field stays
+at the cap, scrolling inside, until its next focus. It measures at
+`height: auto`, which can shorten the page and clamp the scroll position, so it
+puts the position back in the same task.
 
 **The keyboard fit runs on growth as well as on focus.** `keepAboveKeyboard`
 scrolls a form clear of the keyboard on each visual viewport resize for two
