@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import type { DocPart, DocPassage } from "../api/types";
+import type { CSSProperties, ReactNode } from "react";
+import type { DocPart, DocPassage, DocTable } from "../api/types";
 import { classes } from "../../ts/classes";
 import { cx } from "./cx";
 
@@ -40,32 +40,93 @@ export function DocumentBody({
   selected,
   path,
 }: DocumentBodyProps) {
-  return (
-    <div className="prose" data-path={path}>
-      {passages.map((part, i) =>
-        part.passage !== null ? (
+  const draw = (part: DocPart, i: number) =>
+    part.passage !== null ? (
+      <Passage
+        key={i}
+        passage={part.passage}
+        renderAfter={renderAfter}
+        selected={selected}
+      />
+    ) : (
+      <details key={i} className="fold">
+        <summary>{part.fold?.length ?? 0} unchanged passages</summary>
+        {(part.fold ?? []).map((passage, j) => (
           <Passage
-            key={i}
-            passage={part.passage}
+            key={j}
+            passage={passage}
             renderAfter={renderAfter}
             selected={selected}
           />
+        ))}
+      </details>
+    );
+  return (
+    <div className="prose" data-path={path}>
+      {runsOf(passages).map((run) =>
+        run.table === null ? (
+          run.parts.map(({ part, at }) => draw(part, at))
         ) : (
-          <details key={i} className="fold">
-            <summary>{part.fold?.length ?? 0} unchanged passages</summary>
-            {(part.fold ?? []).map((passage, j) => (
-              <Passage
-                key={j}
-                passage={passage}
-                renderAfter={renderAfter}
-                selected={selected}
-              />
-            ))}
-          </details>
+          // Keyed by the table, not by the first part's place: a comment saved
+          // above the table can split a fold and move the place, and a box
+          // that remounts loses its scroll position. The box is focusable so a
+          // keyboard can scroll it when no card, composer or fold line is in it.
+          <div
+            key={`box-${run.table.key}`}
+            className="tablebox"
+            style={boxStyle(run.table)}
+            role="group"
+            aria-label="Table, scrolls sideways"
+            tabIndex={0}
+          >
+            {run.parts.map(({ part, at }) => draw(part, at))}
+          </div>
         ),
       )}
     </div>
   );
+}
+
+/** A style with custom properties, which React sets through the CSSOM. */
+type Vars = CSSProperties & { readonly [name: `--${string}`]: number };
+
+/** What sizes a table's box: the sum of its column weights, in characters. */
+function boxStyle(table: DocTable): Vars {
+  return { "--table-chars": table.chars };
+}
+
+interface Run {
+  /** The table every part of the run belongs to, and null for plain parts. */
+  readonly table: DocTable | null;
+  /** The parts, each with its index in the document. */
+  readonly parts: { readonly part: DocPart; readonly at: number }[];
+}
+
+/**
+ * The table a part belongs to. A fold holds passages of one table or of none,
+ * because the server breaks a fold at a table's edge.
+ */
+function tableOf(part: DocPart): DocTable | null {
+  return (part.passage ?? part.fold?.[0])?.table ?? null;
+}
+
+/**
+ * Cuts the parts into runs: each stretch of consecutive parts that share a
+ * table key is one run, which the page draws in one box, and every part outside
+ * a table is a run of its own.
+ */
+function runsOf(parts: readonly DocPart[]): Run[] {
+  const runs: { table: DocTable | null; parts: Run["parts"][number][] }[] = [];
+  parts.forEach((part, at) => {
+    const table = tableOf(part);
+    const last = runs[runs.length - 1];
+    if (table !== null && last?.table?.key === table.key) {
+      last.parts.push({ part, at });
+      return;
+    }
+    runs.push({ table, parts: [{ part, at }] });
+  });
+  return runs;
 }
 
 interface PassageProps {

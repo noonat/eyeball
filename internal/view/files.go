@@ -119,9 +119,23 @@ type DocPassage struct {
 	Last int32 `json:"last"`
 	// Changed says the passage was added or differs from the old side.
 	Changed bool `json:"changed"`
+	// Table is the table the passage is the header or a row of, and is null
+	// for a passage outside a table. The app draws one box around the
+	// consecutive parts that share a key.
+	Table *DocTable `json:"table"`
 	// Thread is the comments on the passage, and is null where it has none or
 	// the page shows no comments.
 	Thread *Thread `json:"thread"`
+}
+
+// DocTable says which table a passage belongs to and how wide it asks to be.
+type DocTable struct {
+	// Key is the same for the header and every row of one table and differs
+	// between two tables of one document.
+	Key int32 `json:"key"`
+	// Chars is the sum of the table's column weights, in characters, cell
+	// padding included.
+	Chars int32 `json:"chars"`
 }
 
 // File is one file at one round, or one file of a working copy on disk.

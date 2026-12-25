@@ -1621,12 +1621,12 @@ func TestServer_Surface_browserFoldComment(t *testing.T) {
 
 	// The passage is out of the fold with its comment, and no fold counts one it
 	// does not hold.
-	b.waitFor(g, `!`+inFold+` && !!document.querySelector(".prose > .blk[data-lines='7-7']")`)
-	b.waitFor(g, `document.querySelector(".prose > .blk[data-lines='7-7']").nextElementSibling?.querySelectorAll(".comment:not(.unsent):not([data-sending])").length === 1`)
+	b.waitFor(g, `!`+inFold+` && !!document.querySelector(".prose .blk[data-lines='7-7']")`)
+	b.waitFor(g, `document.querySelector(".prose .blk[data-lines='7-7']").nextElementSibling?.querySelectorAll(".comment:not(.unsent):not([data-sending])").length === 1`)
 	g.Expect(b.eval(g, counted)).To(BeTrue(), "a fold counts passages it does not hold")
 
 	// A delete puts it back in its fold.
-	b.eval(g, `document.querySelector(".prose > .blk[data-lines='7-7']").nextElementSibling.querySelectorAll(".acts a")[1].click()`)
+	b.eval(g, `document.querySelector(".prose .blk[data-lines='7-7']").nextElementSibling.querySelectorAll(".acts a")[1].click()`)
 	b.waitFor(g, `!!`+inFold)
 	g.Expect(b.eval(g, counted)).To(BeTrue())
 	g.Expect(f.comments(g, t, f.latestRound(g, t, id))).To(BeEmpty())
@@ -1662,11 +1662,11 @@ func TestServer_Surface_browserFoldCommentDeferred(t *testing.T) {
 	b.waitFor(g, `!!document.querySelector("div[id^='thread-'] form.composer textarea")`)
 	b.typeInto(g, "div[id^='thread-'] form.composer textarea", "Is C still true?")
 	b.eval(g, `document.querySelector("div[id^='thread-'] form.composer button[type=submit]").click()`)
-	b.waitFor(g, `!`+inFold+` && !!document.querySelector(".prose > .blk[data-lines='7-7']")`)
-	b.waitFor(g, `document.querySelector(".prose > .blk[data-lines='7-7']").nextElementSibling?.querySelectorAll(".comment:not(.unsent):not([data-sending])").length === 1`)
+	b.waitFor(g, `!`+inFold+` && !!document.querySelector(".prose .blk[data-lines='7-7']")`)
+	b.waitFor(g, `document.querySelector(".prose .blk[data-lines='7-7']").nextElementSibling?.querySelectorAll(".comment:not(.unsent):not([data-sending])").length === 1`)
 
 	// A delete puts it back in its fold.
-	b.eval(g, `document.querySelector(".prose > .blk[data-lines='7-7']").nextElementSibling.querySelectorAll(".acts a")[1].click()`)
+	b.eval(g, `document.querySelector(".prose .blk[data-lines='7-7']").nextElementSibling.querySelectorAll(".acts a")[1].click()`)
 	b.waitFor(g, `!!`+inFold)
 	g.Expect(f.comments(g, t, f.latestRound(g, t, id))).To(BeEmpty())
 }
@@ -2663,12 +2663,12 @@ func TestServer_Surface_browserTableFold(t *testing.T) {
 	f := newFixture(g, t)
 	b, _, _ := tableReview(g, t, f, 10)
 	b.waitFor(g, `!!document.querySelector("details.fold")`)
-	header := `document.querySelector(".prose > .blk[data-lines='3-3']")`
+	header := `document.querySelector(".prose .blk[data-lines='3-3']")`
 	fold := `document.querySelector("details.fold")`
 	g.Expect(b.eval(g, header+`.querySelector("thead th").textContent`)).To(Equal("Item"), "the header is shown")
 	g.Expect(b.eval(g, header+`.checkVisibility()`)).To(BeTrue())
 	g.Expect(b.eval(g, fold+`.querySelector("summary").textContent`)).To(Equal("3 unchanged passages"), "rows one to three fold")
-	g.Expect(b.eval(g, fold+`.compareDocumentPosition(document.querySelector(".prose > .blk[data-lines='8-8']")) & Node.DOCUMENT_POSITION_FOLLOWING`)).NotTo(BeZero(), "the shown rows follow the fold")
+	g.Expect(b.eval(g, fold+`.compareDocumentPosition(document.querySelector(".prose .blk[data-lines='8-8']")) & Node.DOCUMENT_POSITION_FOLLOWING`)).NotTo(BeZero(), "the shown rows follow the fold")
 	g.Expect(b.eval(g, header+`.compareDocumentPosition(`+fold+`) & Node.DOCUMENT_POSITION_FOLLOWING`)).NotTo(BeZero(), "the header is above the fold")
 }
 
@@ -2678,7 +2678,7 @@ func TestServer_Surface_browserTableRowComment(t *testing.T) {
 	g := NewWithT(t)
 	f := newFixture(g, t)
 	b, url, id := tableReview(g, t, f, 4)
-	row := `document.querySelector(".prose > .blk[data-lines='7-7']")`
+	row := `document.querySelector(".prose .blk[data-lines='7-7']")`
 	b.eval(g, row+`.querySelector("td").click()`)
 	b.waitFor(g, row+`.nextElementSibling?.querySelector("form.composer textarea") != null`)
 	b.typeInto(g, "div[id^='thread-'] form.composer textarea", "Why 30?")
@@ -2713,11 +2713,11 @@ func TestServer_Surface_browserTablesApart(t *testing.T) {
 	b.navigate(g, srv.URL+"/reviews/"+itoa(id)+"#token="+browserToken)
 	b.waitFor(g, `!!document.querySelector("#root .prose .blk ins.whole > table")`)
 	row := func(lines string) string {
-		return `document.querySelector(".prose > .blk[data-lines='` + lines + `'] table").getBoundingClientRect()`
+		return `document.querySelector(".prose .blk[data-lines='` + lines + `'] table").getBoundingClientRect()`
 	}
 	g.Expect(b.eval(g, row("6-6")+`.top - `+row("5-5")+`.bottom`)).To(BeNumerically("<=", 0), "the rows of one table have a gap between them")
 	g.Expect(b.eval(g, row("8-8")+`.top - `+row("6-6")+`.bottom`)).To(BeNumerically(">", 4), "the second table's header sits against the first table")
-	g.Expect(b.eval(g, `getComputedStyle(document.querySelector(".prose > .blk[data-lines='8-8'] th")).backgroundColor`)).To(Equal("rgba(0, 0, 0, 0)"), "the new header covers its tint")
+	g.Expect(b.eval(g, `getComputedStyle(document.querySelector(".prose .blk[data-lines='8-8'] th")).backgroundColor`)).To(Equal("rgba(0, 0, 0, 0)"), "the new header covers its tint")
 }
 
 // loadWorkerInPage runs the real worker script in the page's own scope, with

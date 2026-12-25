@@ -453,10 +453,32 @@ export interface DocPassage {
    */
   changed: boolean;
   /**
+   * Table is the table the passage is the header or a row of, and is null
+   * for a passage outside a table. The app draws one box around the
+   * consecutive parts that share a key.
+   */
+  table: DocTable | null;
+  /**
    * Thread is the comments on the passage, and is null where it has none or
    * the page shows no comments.
    */
   thread: Thread | null;
+}
+
+/**
+ * DocTable says which table a passage belongs to and how wide it asks to be.
+ */
+export interface DocTable {
+  /**
+   * Key is the same for the header and every row of one table and differs
+   * between two tables of one document.
+   */
+  key: number;
+  /**
+   * Chars is the sum of the table's column weights, in characters, cell
+   * padding included.
+   */
+  chars: number;
 }
 
 /**

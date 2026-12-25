@@ -48,6 +48,25 @@ type Passage struct {
 	First, Last int
 	// Changed says the passage was added, or differs from the old side.
 	Changed bool
+	// Table is the table the passage is the header or a row of, and nil
+	// outside a table. A removed run between two passages of one table
+	// belongs to it, and one at the table's edge belongs to none.
+	Table *Table
+}
+
+// Table says which table a passage belongs to and how wide the table asks to
+// be, so a page can draw one box around its rows.
+type Table struct {
+	// Key is the same for the header and every row of one table and differs
+	// between two tables of one document. It is an ordinal from 1, and means
+	// nothing across documents.
+	Key int
+	// Chars is the sum of the table's column weights, in characters, cell
+	// padding included: the same weights its colgroup's percentages are made
+	// from. Each weight is the column's longest cell, capped at maxWeight, plus
+	// cellPadding, which was sized on one "0" measuring 8.106 pixels at --t-sm
+	// with Literata loaded.
+	Chars int
 }
 
 // Part is one entry of a rendered document: a passage, or a fold holding a run
@@ -81,6 +100,7 @@ func Document(old, new []byte, p Page) []Part {
 	starts := lineStarts(new)
 	items, compared := plan(oldSide, newSide)
 	written := make([]Passage, len(items))
+	tables := tablesOf(items, passages)
 	commented := make([]bool, len(items))
 	var oldShown []passage
 	if len(oldSide.keys) > 0 {
@@ -93,6 +113,7 @@ func Document(old, new []byte, p Page) []Part {
 				HTML:    template.HTML(fmt.Sprintf(changedHTML, "") + struck + "</div>\n"),
 				Body:    template.HTML(struck),
 				Changed: true,
+				Table:   tables[i],
 			}
 			continue
 		}
@@ -126,6 +147,7 @@ func Document(old, new []byte, p Page) []Part {
 			First:   first,
 			Last:    last,
 			Changed: it.changed,
+			Table:   tables[i],
 		}
 		if first > 0 {
 			_, commented[i] = p.Commented[[2]int{first, last}]
@@ -139,7 +161,9 @@ func Document(old, new []byte, p Page) []Part {
 	for i := 0; i < len(items); {
 		end := i + 1
 		if visible != nil && !visible[i] {
-			for end < len(items) && !visible[end] {
+			// A fold stops at a table's edge, so the box a page draws round
+			// a table never holds a fold line that spans it.
+			for end < len(items) && !visible[end] && tableKey(tables[end]) == tableKey(tables[i]) {
 				end++
 			}
 		}
@@ -151,6 +175,36 @@ func Document(old, new []byte, p Page) []Part {
 		i = end
 	}
 	return parts
+}
+
+// tablesOf says which table each item belongs to, and nil for an item outside
+// one. A removed run is no table's own, so it takes the table when the items on
+// both sides of it are passages of one table, and none at a table's edge.
+func tablesOf(items []item, passages []passage) []*Table {
+	out := make([]*Table, len(items))
+	for i, it := range items {
+		if it.block >= 0 {
+			out[i] = passages[it.block].ref
+		}
+	}
+	for i, it := range items {
+		if it.block >= 0 || i == 0 || i == len(items)-1 {
+			continue
+		}
+		if before := out[i-1]; before != nil && before == out[i+1] {
+			out[i] = before
+		}
+	}
+	return out
+}
+
+// tableKey is a table's key, and zero for no table, so that the items outside
+// any table compare equal to one another.
+func tableKey(t *Table) int {
+	if t == nil {
+		return 0
+	}
+	return t.Key
 }
 
 // shownItems says which items a folded document shows: every changed item,
@@ -298,6 +352,9 @@ type passage struct {
 	// cols is the colgroup of that table's rows, which is the same for every
 	// passage of one table.
 	cols string
+	// ref is what a page is told of the table, shared by every passage of it,
+	// and nil outside a table.
+	ref *Table
 }
 
 // passagesOf cuts a parse into its passages. Each item of a top-level list is a
@@ -307,6 +364,7 @@ type passage struct {
 // holds it.
 func passagesOf(doc ast.Node, source []byte) []passage {
 	var out []passage
+	tables := 0
 	for _, n := range topLevel(doc) {
 		switch n := n.(type) {
 		case *ast.List:
@@ -316,9 +374,15 @@ func passagesOf(doc ast.Node, source []byte) []passage {
 				number++
 			}
 		case *east.Table:
-			cols := colgroup(n, source)
+			weights := columnWeights(n, source)
+			tables++
+			ref := &Table{Key: tables}
+			for _, w := range weights {
+				ref.Chars += w
+			}
+			cols := colgroup(weights)
 			for r := n.FirstChild(); r != nil; r = r.NextSibling() {
-				out = append(out, passage{node: r, table: n, cols: cols})
+				out = append(out, passage{node: r, table: n, cols: cols, ref: ref})
 			}
 		default:
 			out = append(out, passage{node: n})
@@ -336,19 +400,24 @@ const (
 	maxWeight = 40
 )
 
-// colgroup is the column widths of a table, written once for every row of it,
-// as percentages that sum to 100. Each column asks for the length of its longest
-// cell, kept between minWeight and maxWeight.
-//
-// A row is a table of its own, and a browser sizes a table by its own cells, so
-// without a shared colgroup a row's columns would not line up with the next
-// row's. It is no part of a row's key, or a new longest cell would mark every
-// row.
-func colgroup(t *east.Table, source []byte) string {
+// cellPadding is what a cell's side padding and one border cost a column, in
+// characters, added to the column's weight. A column's width is its share of
+// the table, so a fixed cost per column is spread by weight unless it is part
+// of the weight: without it, a narrow column's cell is left with less than its
+// content. The cost is 21 pixels (10 on each side and one for a border), and
+// one character, the width of a "0", measured 8.106 pixels at --t-sm (14
+// pixels) with Literata loaded, in the stories and in the browser test under
+// the surface's policy, so it is 2.6 characters. The colgroup's widths are
+// whole percents, which rounded a 7-character column of a 1,300-pixel table
+// down by 6 pixels (measured in the stories), so it is rounded up to 4 and not
+// 3.
+const cellPadding = 4
+
+// columnWeights is how much of its table each column asks for, in characters:
+// the length of its longest cell, kept between minWeight and maxWeight, and
+// cellPadding more for the cell's own padding and border.
+func columnWeights(t *east.Table, source []byte) []int {
 	n := len(t.Alignments)
-	if n == 0 {
-		return ""
-	}
 	weights := make([]int, n)
 	for i := range weights {
 		weights[i] = minWeight
@@ -360,6 +429,24 @@ func colgroup(t *east.Table, source []byte) string {
 			weights[i] = max(weights[i], min(w, maxWeight))
 			i++
 		}
+	}
+	for i := range weights {
+		weights[i] += cellPadding
+	}
+	return weights
+}
+
+// colgroup is the column widths of a table, written once for every row of it,
+// as percentages that sum to 100 in proportion to the columns' weights.
+//
+// A row is a table of its own, and a browser sizes a table by its own cells, so
+// without a shared colgroup a row's columns would not line up with the next
+// row's. It is no part of a row's key, or a new longest cell would mark every
+// row.
+func colgroup(weights []int) string {
+	n := len(weights)
+	if n == 0 {
+		return ""
 	}
 	total := 0
 	for _, w := range weights {

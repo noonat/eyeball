@@ -31,17 +31,17 @@ func TestDocument_tableColgroup(t *testing.T) {
 		{
 			name: "weights follow the longest cell",
 			md:   "| Name | Notes |\n|---|---|\n| Bolts | M6, zinc plated |\n| Nuts | Loose |\n",
-			want: `<colgroup><col width="25%"><col width="75%"></colgroup>`,
+			want: `<colgroup><col width="32%"><col width="68%"></colgroup>`,
 		},
 		{
 			name: "a short column keeps a floor",
 			md:   "| a | bbbbbbbb |\n|---|---|\n| 1 | 2 |\n",
-			want: `<colgroup><col width="33%"><col width="67%"></colgroup>`,
+			want: `<colgroup><col width="40%"><col width="60%"></colgroup>`,
 		},
 		{
 			name: "a long cell is capped",
 			md:   "| a | b |\n|---|---|\n| " + strings.Repeat("x", 100) + " | 2 |\n",
-			want: `<colgroup><col width="91%"><col width="9%"></colgroup>`,
+			want: `<colgroup><col width="85%"><col width="15%"></colgroup>`,
 		},
 		{
 			name: "three equal columns sum to 100",
@@ -56,7 +56,7 @@ func TestDocument_tableColgroup(t *testing.T) {
 		{
 			name: "an entity counts as one character",
 			md:   "| a | b |\n|---|---|\n| &&&&&&&& | 2 |\n",
-			want: `<colgroup><col width="67%"><col width="33%"></colgroup>`,
+			want: `<colgroup><col width="60%"><col width="40%"></colgroup>`,
 		},
 	}
 	for _, c := range cases {
