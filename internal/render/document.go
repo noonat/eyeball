@@ -61,11 +61,11 @@ type Table struct {
 	// between two tables of one document. It is an ordinal from 1, and means
 	// nothing across documents.
 	Key int
-	// Chars is the sum of the table's column weights, in characters: the same
-	// weights its colgroup's percentages are made from.
+	// Chars is the sum of the table's column weights, in characters, cell
+	// padding included: the same weights its colgroup's percentages are made
+	// from. Each weight is the column's longest cell, capped at maxWeight, plus
+	// cellPadding, which was sized on the stories' fallback font.
 	Chars int
-	// Cols is the number of columns.
-	Cols int
 }
 
 // Part is one entry of a rendered document: a passage, or a fold holding a run
@@ -375,7 +375,7 @@ func passagesOf(doc ast.Node, source []byte) []passage {
 		case *east.Table:
 			weights := columnWeights(n, source)
 			tables++
-			ref := &Table{Key: tables, Cols: len(weights)}
+			ref := &Table{Key: tables}
 			for _, w := range weights {
 				ref.Chars += w
 			}
@@ -399,8 +399,22 @@ const (
 	maxWeight = 40
 )
 
+// cellPadding is what a cell's side padding and one border cost a column, in
+// characters, added to the column's weight. A column's width is its share of
+// the table, so a fixed cost per column is spread by weight unless it is part
+// of the weight: without it, a narrow column's cell is left with less than its
+// content. The cost is 21 pixels (10 on each side and one for a border), and
+// one character, the width of a "0", measured 8.1 pixels at --t-sm (14 pixels)
+// in the stories' Chromium with its fallback serif, so it is 2.6 characters.
+// The colgroup's widths are whole percents, which rounded a 7-character
+// column of a 1,300-pixel table down by 6 pixels (measured in the stories), so
+// it is rounded up to 4 and not 3. The font the app loads may measure
+// differently.
+const cellPadding = 4
+
 // columnWeights is how much of its table each column asks for, in characters:
-// the length of its longest cell, kept between minWeight and maxWeight.
+// the length of its longest cell, kept between minWeight and maxWeight, and
+// cellPadding more for the cell's own padding and border.
 func columnWeights(t *east.Table, source []byte) []int {
 	n := len(t.Alignments)
 	weights := make([]int, n)
@@ -414,6 +428,9 @@ func columnWeights(t *east.Table, source []byte) []int {
 			weights[i] = max(weights[i], min(w, maxWeight))
 			i++
 		}
+	}
+	for i := range weights {
+		weights[i] += cellPadding
 	}
 	return weights
 }

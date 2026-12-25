@@ -1393,8 +1393,9 @@ tr.del.sel {
 /* A rendered document is reading, so it is set in the letter's face. Code
  * inside it stays monospace. */
 .prose {
+  --prose-size: 17px;
   font-family: var(--letter);
-  font-size: 17px;
+  font-size: var(--prose-size);
   line-height: 1.65;
   max-width: 68ch;
 }
@@ -1487,8 +1488,7 @@ tr.del.sel {
  * sizes each table by its own cells. Fixed layout at the full width takes the
  * column widths from the table's colgroup instead, which the server writes
  * the same for every row of one table, so the columns line up down the page.
- * A wide table wraps its cells where it used to scroll. Without a colgroup,
- * fixed layout splits the columns equally. */
+ * Fixed layout splits the columns equally where there is no colgroup. */
 .prose table {
   display: table;
   table-layout: fixed;
@@ -1496,6 +1496,122 @@ tr.del.sel {
   border-collapse: collapse;
   overflow-wrap: anywhere;
   font-size: var(--t-sm);
+}
+
+/* A table nested in a list item or a block quote has no colgroup, so its
+ * columns would be equal and it would never scroll. It sizes its columns by
+ * its cells and scrolls on its own, as every table did before rows were
+ * passages. */
+.prose table:not(:has(> colgroup)) {
+  display: block;
+  table-layout: auto;
+  width: auto;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+/* A table scrolls sideways in one box with the comments, composer and folds
+ * between its rows, so every row moves together and the page never does. The
+ * box is a grid of one column as wide as the table asks to be: the sum of its
+ * column weights in characters (--table-chars), which include each cell's
+ * padding and border, plus the 17 pixels of the passage's gutter, and never
+ * narrower than the box. A table narrower than that fills it, as it does on a
+ * laptop. The column is also what a sticky child is held inside, which a block
+ * as wide as the box would not be: a sticky element stops at its parent's edge,
+ * and would scroll away with the cells.
+ *
+ * The box is an inline-size container, so 100cqi is its visible width, which
+ * is what the cards pinned to its left edge take. The table fills the passage,
+ * which fills the column, so every row of one table is as wide as the others
+ * and the colgroup's percentages line up its columns. */
+.tablebox {
+  display: grid;
+  grid-template-columns: max(100%, calc(var(--table-chars) * 1ch + 17px));
+  overflow-x: auto;
+  container-type: inline-size;
+  /* The column's width is in characters, so the box has the cells' font size
+   * for 1ch to measure, and what is in it goes back to the prose's. */
+  font-size: var(--t-sm);
+}
+
+.tablebox > * {
+  min-width: 0;
+  font-size: var(--prose-size);
+  margin: 0 0 0.85em;
+}
+
+.tablebox > :last-child {
+  margin-bottom: 0;
+}
+
+/* What is between the rows is a comment's card or a composer, each in an
+ * element of its own, and a fold's line. They stay at the box's left edge, as
+ * wide as its visible width, so only the cells move. A fold's line spans the
+ * card elsewhere, reaching past the prose by the card's padding. In the box it
+ * spans the box. */
+.tablebox > :not(.blk, .fold),
+.tablebox > .fold > summary {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: 100cqi;
+}
+
+/* The change rule is the passage's left border, which would scroll out of view
+ * with the row. In the box the border is drawn by a pseudo-element that is
+ * sticky at the box's left edge, in a grid column of no width, so the cells
+ * move and the rule does not. The passage's children go in the second column,
+ * and the rule spans every row. A grid item's margins do not collapse into the
+ * passage as a block's do, so the pull that makes two rows share one border
+ * moves to the passage. */
+.tablebox .blk.changed {
+  display: grid;
+  grid-template-columns: 0 minmax(0, 1fr);
+  border-left-color: transparent;
+}
+
+.tablebox .blk.changed::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  position: sticky;
+  left: 0;
+  width: 3px;
+  margin-left: -17px;
+  background: var(--add-vivid);
+}
+
+.tablebox .blk.changed > * {
+  grid-column: 2;
+}
+
+.tablebox .blk.changed.changed > table:has(> tbody),
+.tablebox .blk.changed.changed > ins.whole:first-child > table:has(> tbody) {
+  margin-top: 0;
+}
+
+.blk:has(> table, > ins.whole > table)
+  + .blk.changed:has(> table > tbody, > ins.whole:first-child > table > tbody) {
+  margin-top: -1px;
+}
+
+/* A box that is a whole table folded, at the card's edge, meets the edge as a
+ * fold does there. */
+.prose > .tablebox:first-child:has(> .fold:first-child) {
+  margin-top: -14px;
+}
+
+.prose > .tablebox:first-child > .fold:first-child > summary {
+  border-top: 0;
+}
+
+.prose > .tablebox:last-child:has(> .fold:last-child:not([open])) {
+  margin-bottom: -14px;
+}
+
+.prose > .tablebox:last-child > .fold:last-child:not([open]) > summary {
+  border-bottom: 0;
 }
 
 .prose th,

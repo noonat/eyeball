@@ -122,7 +122,7 @@ func docParts(parts []render.Part, thread func(first, last int) *view.Thread) []
 			Changed: p.Changed,
 		}
 		if t := p.Table; t != nil {
-			out.Table = &view.DocTable{Key: int32(t.Key), Chars: int32(t.Chars), Cols: int32(t.Cols)}
+			out.Table = &view.DocTable{Key: int32(t.Key), Chars: int32(t.Chars)}
 		}
 		if thread != nil && p.First > 0 {
 			out.Thread = thread(p.First, p.Last)

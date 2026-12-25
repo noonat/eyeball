@@ -8,13 +8,13 @@ import (
 	. "github.com/onsi/gomega"
 )
 
-// tableOf reads the table of one passage as "key/chars/cols", and "none"
+// tableOf reads the table of one passage as "key/chars", and "none"
 // outside a table.
 func tableOf(p Passage) string {
 	if p.Table == nil {
 		return "none"
 	}
-	return fmt.Sprintf("%d/%d/%d", p.Table.Key, p.Table.Chars, p.Table.Cols)
+	return fmt.Sprintf("%d/%d", p.Table.Key, p.Table.Chars)
 }
 
 // shapeOf reads a document's parts as one word each: a fold is "fold" and its
@@ -57,7 +57,7 @@ func TestDocument_tableFoldStopsAtTheEdge(t *testing.T) {
 	parts := Document([]byte(base), []byte(changed), p)
 	g.Expect(shapeOf(parts)).To(Equal([]string{
 		"none",
-		"1/8/2",
+		"1/16",
 		"fold 3 in 1 table",
 		"none",
 		"fold 4 in 1 table",
@@ -79,9 +79,9 @@ func TestDocument_tableKeys(t *testing.T) {
 	}
 	g.Expect(got).To(Equal([]string{
 		"none",
-		"1/8/2", "1/8/2", "1/8/2", "1/8/2",
+		"1/16", "1/16", "1/16", "1/16",
 		"none",
-		"2/20/2", "2/20/2", "2/20/2",
+		"2/28", "2/28", "2/28",
 		"none",
 	}))
 }
@@ -91,18 +91,19 @@ func TestDocument_tableKeysCapTheWeight(t *testing.T) {
 	g := NewWithT(t)
 	md := "| a | b |\n|---|---|\n| " + strings.Repeat("x", 100) + " | 2 |\n"
 	parts := Document(nil, []byte(md), testPage())
-	g.Expect(tableOf(parts[0].Passage)).To(Equal("1/44/2"))
+	g.Expect(tableOf(parts[0].Passage)).To(Equal("1/52"))
 }
 
-// The column count is the table's own, not a constant.
-func TestDocument_tableKeysCountTheColumns(t *testing.T) {
+// Each column carries the cell padding, so three columns of the floor weight
+// are 3 * (4 + 4).
+func TestDocument_tableKeysPadEachColumn(t *testing.T) {
 	g := NewWithT(t)
 	md := "| a | b | c |\n|---|---|---|\n| 1 | 2 | 3 |\n"
 	parts := Document(nil, []byte(md), testPage())
-	g.Expect(tableOf(parts[0].Passage)).To(Equal("1/12/3"))
+	g.Expect(tableOf(parts[0].Passage)).To(Equal("1/24"))
 }
 
-// A removed row between two rows of one table belongs to it, so the box round
+// A removed row between two rows of one table belongs to it, so the box around
 // the table is not split in two by the row. A removed row at the table's end
 // belongs to none.
 func TestDocument_tableRemovedRowTakesItsTable(t *testing.T) {
@@ -112,7 +113,7 @@ func TestDocument_tableRemovedRowTakesItsTable(t *testing.T) {
 		g := NewWithT(t)
 		gone := strings.Replace(base, "| b | 2 |\n", "", 1)
 		parts := Document([]byte(base), []byte(gone), testPage())
-		g.Expect(shapeOf(parts)).To(Equal([]string{"1/8/2", "1/8/2", "1/8/2", "1/8/2", "none"}))
+		g.Expect(shapeOf(parts)).To(Equal([]string{"1/16", "1/16", "1/16", "1/16", "none"}))
 		g.Expect(parts[2].Passage.First).To(BeZero())
 		g.Expect(parts[2].Passage.Changed).To(BeTrue())
 	})
@@ -121,7 +122,7 @@ func TestDocument_tableRemovedRowTakesItsTable(t *testing.T) {
 		g := NewWithT(t)
 		gone := strings.Replace(base, "| c | 3 |\n", "", 1)
 		parts := Document([]byte(base), []byte(gone), testPage())
-		g.Expect(shapeOf(parts)).To(Equal([]string{"1/8/2", "1/8/2", "1/8/2", "none", "none"}))
+		g.Expect(shapeOf(parts)).To(Equal([]string{"1/16", "1/16", "1/16", "none", "none"}))
 		g.Expect(parts[3].Passage.First).To(BeZero())
 	})
 }

@@ -454,7 +454,7 @@ export interface DocPassage {
   changed: boolean;
   /**
    * Table is the table the passage is the header or a row of, and is null
-   * for a passage outside a table. The app draws one box round the
+   * for a passage outside a table. The app draws one box around the
    * consecutive parts that share a key.
    */
   table: DocTable | null;
@@ -475,13 +475,10 @@ export interface DocTable {
    */
   key: number;
   /**
-   * Chars is the sum of the table's column weights, in characters.
+   * Chars is the sum of the table's column weights, in characters, cell
+   * padding included.
    */
   chars: number;
-  /**
-   * Cols is the number of columns.
-   */
-  cols: number;
 }
 
 /**

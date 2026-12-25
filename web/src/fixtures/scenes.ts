@@ -4588,14 +4588,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003cth\u003eNote\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003cth\u003eNote\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 5,
               "last": 5,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -4603,14 +4602,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003e\u003cdel\u003e40\u003c/del\u003e\u003cins\u003e48\u003c/ins\u003e\u003c/td\u003e\n\u003ctd\u003eM6, zinc plated\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003e\u003cdel\u003e40\u003c/del\u003e\u003cins\u003e48\u003c/ins\u003e\u003c/td\u003e\n\u003ctd\u003eM6, zinc plated\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 7,
               "last": 7,
               "changed": true,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -4618,14 +4616,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eWashers\u003c/td\u003e\n\u003ctd\u003e300\u003c/td\u003e\n\u003ctd\u003eFlat\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eWashers\u003c/td\u003e\n\u003ctd\u003e300\u003c/td\u003e\n\u003ctd\u003eFlat\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 8,
               "last": 8,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -4639,8 +4636,7 @@ export const reviewDoc: Review = {
               "changed": true,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -4648,14 +4644,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eRivets\u003c/td\u003e\n\u003ctd\u003e500\u003c/td\u003e\n\u003ctd\u003eBlind, 4 mm\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eRivets\u003c/td\u003e\n\u003ctd\u003e500\u003c/td\u003e\n\u003ctd\u003eBlind, 4 mm\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 9,
               "last": 9,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -4663,14 +4658,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003cins class=\"whole\"\u003e\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eScrews\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003ctd\u003eWood, countersunk\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/ins\u003e",
+              "html": "\u003cins class=\"whole\"\u003e\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eScrews\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003ctd\u003eWood, countersunk\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/ins\u003e",
               "first": 10,
               "last": 10,
               "changed": true,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -4689,14 +4683,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"38%\"\u003e\u003ccol width=\"62%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eOwner\u003c/th\u003e\n\u003cth\u003e\u003cdel\u003eBin\u003c/del\u003e\u003cins\u003eLocation\u003c/ins\u003e\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"43%\"\u003e\u003ccol width=\"57%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eOwner\u003c/th\u003e\n\u003cth\u003e\u003cdel\u003eBin\u003c/del\u003e\u003cins\u003eLocation\u003c/ins\u003e\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 14,
               "last": 14,
               "changed": true,
               "table": {
                 "key": 2,
-                "chars": 13,
-                "cols": 2
+                "chars": 21
               },
               "thread": null
             },
@@ -4704,14 +4697,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"38%\"\u003e\u003ccol width=\"62%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eAda\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"43%\"\u003e\u003ccol width=\"57%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eAda\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 16,
               "last": 16,
               "changed": false,
               "table": {
                 "key": 2,
-                "chars": 13,
-                "cols": 2
+                "chars": 21
               },
               "thread": null
             },
@@ -4719,14 +4711,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"38%\"\u003e\u003ccol width=\"62%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBen\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"43%\"\u003e\u003ccol width=\"57%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBen\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 17,
               "last": 17,
               "changed": false,
               "table": {
                 "key": 2,
-                "chars": 13,
-                "cols": 2
+                "chars": 21
               },
               "thread": null
             },
@@ -4751,8 +4742,7 @@ export const reviewDoc: Review = {
               "changed": true,
               "table": {
                 "key": 3,
-                "chars": 10,
-                "cols": 2
+                "chars": 18
               },
               "thread": null
             },
@@ -4766,8 +4756,7 @@ export const reviewDoc: Review = {
               "changed": true,
               "table": {
                 "key": 3,
-                "chars": 10,
-                "cols": 2
+                "chars": 18
               },
               "thread": null
             },
@@ -4781,8 +4770,7 @@ export const reviewDoc: Review = {
               "changed": true,
               "table": {
                 "key": 3,
-                "chars": 10,
-                "cols": 2
+                "chars": 18
               },
               "thread": null
             },
@@ -4801,14 +4789,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003cdel class=\"old\"\u003eItem Bin\u003c/del\u003e\n\u003cins class=\"whole\"\u003e\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"36%\"\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eBin\u003c/th\u003e\n\u003cth\u003eShelf\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e\u003c/ins\u003e",
+              "html": "\u003cdel class=\"old\"\u003eItem Bin\u003c/del\u003e\n\u003cins class=\"whole\"\u003e\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"35%\"\u003e\u003ccol width=\"31%\"\u003e\u003ccol width=\"34%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eBin\u003c/th\u003e\n\u003cth\u003eShelf\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e\u003c/ins\u003e",
               "first": 28,
               "last": 28,
               "changed": true,
               "table": {
                 "key": 4,
-                "chars": 14,
-                "cols": 3
+                "chars": 26
               },
               "thread": null
             },
@@ -4816,14 +4803,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003cdel class=\"old\"\u003eBolts A1\u003c/del\u003e\n\u003cins class=\"whole\"\u003e\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"36%\"\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003ctd\u003e3\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/ins\u003e",
+              "html": "\u003cdel class=\"old\"\u003eBolts A1\u003c/del\u003e\n\u003cins class=\"whole\"\u003e\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"35%\"\u003e\u003ccol width=\"31%\"\u003e\u003ccol width=\"34%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003ctd\u003e3\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/ins\u003e",
               "first": 30,
               "last": 30,
               "changed": true,
               "table": {
                 "key": 4,
-                "chars": 14,
-                "cols": 3
+                "chars": 26
               },
               "thread": null
             },
@@ -4831,14 +4817,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003cdel class=\"old\"\u003eNuts B2\u003c/del\u003e\n\u003cins class=\"whole\"\u003e\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"36%\"\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eNuts\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003ctd\u003e1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/ins\u003e",
+              "html": "\u003cdel class=\"old\"\u003eNuts B2\u003c/del\u003e\n\u003cins class=\"whole\"\u003e\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"35%\"\u003e\u003ccol width=\"31%\"\u003e\u003ccol width=\"34%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eNuts\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003ctd\u003e1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e\u003c/ins\u003e",
               "first": 31,
               "last": 31,
               "changed": true,
               "table": {
                 "key": 4,
-                "chars": 14,
-                "cols": 3
+                "chars": 26
               },
               "thread": null
             },
@@ -4857,14 +4842,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 35,
               "last": 35,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -4874,38 +4858,35 @@ export const reviewDoc: Review = {
             "passage": null,
             "fold": [
               {
-                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 1\u003c/td\u003e\n\u003ctd\u003e10\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 1\u003c/td\u003e\n\u003ctd\u003e10\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
                 "first": 37,
                 "last": 37,
                 "changed": false,
                 "table": {
                   "key": 5,
-                  "chars": 11,
-                  "cols": 2
+                  "chars": 19
                 },
                 "thread": null
               },
               {
-                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 2\u003c/td\u003e\n\u003ctd\u003e20\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 2\u003c/td\u003e\n\u003ctd\u003e20\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
                 "first": 38,
                 "last": 38,
                 "changed": false,
                 "table": {
                   "key": 5,
-                  "chars": 11,
-                  "cols": 2
+                  "chars": 19
                 },
                 "thread": null
               },
               {
-                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 3\u003c/td\u003e\n\u003ctd\u003e30\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 3\u003c/td\u003e\n\u003ctd\u003e30\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
                 "first": 39,
                 "last": 39,
                 "changed": false,
                 "table": {
                   "key": 5,
-                  "chars": 11,
-                  "cols": 2
+                  "chars": 19
                 },
                 "thread": null
               }
@@ -4913,14 +4894,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 4\u003c/td\u003e\n\u003ctd\u003e40\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 4\u003c/td\u003e\n\u003ctd\u003e40\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 40,
               "last": 40,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -4928,14 +4908,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 5\u003c/td\u003e\n\u003ctd\u003e\u003cdel\u003e50\u003c/del\u003e\u003cins\u003e55\u003c/ins\u003e\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 5\u003c/td\u003e\n\u003ctd\u003e\u003cdel\u003e50\u003c/del\u003e\u003cins\u003e55\u003c/ins\u003e\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 41,
               "last": 41,
               "changed": true,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -4943,14 +4922,13 @@ export const reviewDoc: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 6\u003c/td\u003e\n\u003ctd\u003e60\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 6\u003c/td\u003e\n\u003ctd\u003e60\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 42,
               "last": 42,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -4960,50 +4938,46 @@ export const reviewDoc: Review = {
             "passage": null,
             "fold": [
               {
-                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 7\u003c/td\u003e\n\u003ctd\u003e70\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 7\u003c/td\u003e\n\u003ctd\u003e70\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
                 "first": 43,
                 "last": 43,
                 "changed": false,
                 "table": {
                   "key": 5,
-                  "chars": 11,
-                  "cols": 2
+                  "chars": 19
                 },
                 "thread": null
               },
               {
-                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 8\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 8\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
                 "first": 44,
                 "last": 44,
                 "changed": false,
                 "table": {
                   "key": 5,
-                  "chars": 11,
-                  "cols": 2
+                  "chars": 19
                 },
                 "thread": null
               },
               {
-                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 9\u003c/td\u003e\n\u003ctd\u003e90\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 9\u003c/td\u003e\n\u003ctd\u003e90\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
                 "first": 45,
                 "last": 45,
                 "changed": false,
                 "table": {
                   "key": 5,
-                  "chars": 11,
-                  "cols": 2
+                  "chars": 19
                 },
                 "thread": null
               },
               {
-                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 10\u003c/td\u003e\n\u003ctd\u003e100\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+                "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 10\u003c/td\u003e\n\u003ctd\u003e100\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
                 "first": 46,
                 "last": 46,
                 "changed": false,
                 "table": {
                   "key": 5,
-                  "chars": 11,
-                  "cols": 2
+                  "chars": 19
                 },
                 "thread": null
               }
@@ -5315,14 +5289,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003cth\u003eNote\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003cth\u003eNote\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 5,
               "last": 5,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -5330,14 +5303,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003e48\u003c/td\u003e\n\u003ctd\u003eM6, zinc plated\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003e48\u003c/td\u003e\n\u003ctd\u003eM6, zinc plated\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 7,
               "last": 7,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -5345,14 +5317,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eWashers\u003c/td\u003e\n\u003ctd\u003e300\u003c/td\u003e\n\u003ctd\u003eFlat\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eWashers\u003c/td\u003e\n\u003ctd\u003e300\u003c/td\u003e\n\u003ctd\u003eFlat\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 8,
               "last": 8,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -5360,14 +5331,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eRivets\u003c/td\u003e\n\u003ctd\u003e500\u003c/td\u003e\n\u003ctd\u003eBlind, 4 mm\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eRivets\u003c/td\u003e\n\u003ctd\u003e500\u003c/td\u003e\n\u003ctd\u003eBlind, 4 mm\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 9,
               "last": 9,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -5375,14 +5345,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"25%\"\u003e\u003ccol width=\"14%\"\u003e\u003ccol width=\"61%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eScrews\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003ctd\u003eWood, countersunk\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"20%\"\u003e\u003ccol width=\"52%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eScrews\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003ctd\u003eWood, countersunk\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 10,
               "last": 10,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 28,
-                "cols": 3
+                "chars": 40
               },
               "thread": null
             },
@@ -5401,14 +5370,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"38%\"\u003e\u003ccol width=\"62%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eOwner\u003c/th\u003e\n\u003cth\u003eLocation\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"43%\"\u003e\u003ccol width=\"57%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eOwner\u003c/th\u003e\n\u003cth\u003eLocation\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 14,
               "last": 14,
               "changed": false,
               "table": {
                 "key": 2,
-                "chars": 13,
-                "cols": 2
+                "chars": 21
               },
               "thread": null
             },
@@ -5416,14 +5384,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"38%\"\u003e\u003ccol width=\"62%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eAda\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"43%\"\u003e\u003ccol width=\"57%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eAda\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 16,
               "last": 16,
               "changed": false,
               "table": {
                 "key": 2,
-                "chars": 13,
-                "cols": 2
+                "chars": 21
               },
               "thread": null
             },
@@ -5431,14 +5398,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"38%\"\u003e\u003ccol width=\"62%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBen\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"43%\"\u003e\u003ccol width=\"57%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBen\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 17,
               "last": 17,
               "changed": false,
               "table": {
                 "key": 2,
-                "chars": 13,
-                "cols": 2
+                "chars": 21
               },
               "thread": null
             },
@@ -5463,8 +5429,7 @@ export const reviewDocWhole: Review = {
               "changed": false,
               "table": {
                 "key": 3,
-                "chars": 10,
-                "cols": 2
+                "chars": 18
               },
               "thread": null
             },
@@ -5478,8 +5443,7 @@ export const reviewDocWhole: Review = {
               "changed": false,
               "table": {
                 "key": 3,
-                "chars": 10,
-                "cols": 2
+                "chars": 18
               },
               "thread": null
             },
@@ -5493,8 +5457,7 @@ export const reviewDocWhole: Review = {
               "changed": false,
               "table": {
                 "key": 3,
-                "chars": 10,
-                "cols": 2
+                "chars": 18
               },
               "thread": null
             },
@@ -5513,14 +5476,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"36%\"\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eBin\u003c/th\u003e\n\u003cth\u003eShelf\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"35%\"\u003e\u003ccol width=\"31%\"\u003e\u003ccol width=\"34%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eBin\u003c/th\u003e\n\u003cth\u003eShelf\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 28,
               "last": 28,
               "changed": false,
               "table": {
                 "key": 4,
-                "chars": 14,
-                "cols": 3
+                "chars": 26
               },
               "thread": null
             },
@@ -5528,14 +5490,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"36%\"\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003ctd\u003e3\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"35%\"\u003e\u003ccol width=\"31%\"\u003e\u003ccol width=\"34%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003ctd\u003e3\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 30,
               "last": 30,
               "changed": false,
               "table": {
                 "key": 4,
-                "chars": 14,
-                "cols": 3
+                "chars": 26
               },
               "thread": null
             },
@@ -5543,14 +5504,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"36%\"\u003e\u003ccol width=\"28%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eNuts\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003ctd\u003e1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"35%\"\u003e\u003ccol width=\"31%\"\u003e\u003ccol width=\"34%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eNuts\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003ctd\u003e1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 31,
               "last": 31,
               "changed": false,
               "table": {
                 "key": 4,
-                "chars": 14,
-                "cols": 3
+                "chars": 26
               },
               "thread": null
             },
@@ -5569,14 +5529,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 35,
               "last": 35,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5584,14 +5543,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 1\u003c/td\u003e\n\u003ctd\u003e10\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 1\u003c/td\u003e\n\u003ctd\u003e10\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 37,
               "last": 37,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5599,14 +5557,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 2\u003c/td\u003e\n\u003ctd\u003e20\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 2\u003c/td\u003e\n\u003ctd\u003e20\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 38,
               "last": 38,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5614,14 +5571,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 3\u003c/td\u003e\n\u003ctd\u003e30\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 3\u003c/td\u003e\n\u003ctd\u003e30\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 39,
               "last": 39,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5629,14 +5585,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 4\u003c/td\u003e\n\u003ctd\u003e40\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 4\u003c/td\u003e\n\u003ctd\u003e40\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 40,
               "last": 40,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5644,14 +5599,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 5\u003c/td\u003e\n\u003ctd\u003e55\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 5\u003c/td\u003e\n\u003ctd\u003e55\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 41,
               "last": 41,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5659,14 +5613,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 6\u003c/td\u003e\n\u003ctd\u003e60\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 6\u003c/td\u003e\n\u003ctd\u003e60\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 42,
               "last": 42,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5674,14 +5627,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 7\u003c/td\u003e\n\u003ctd\u003e70\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 7\u003c/td\u003e\n\u003ctd\u003e70\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 43,
               "last": 43,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5689,14 +5641,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 8\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 8\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 44,
               "last": 44,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5704,14 +5655,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 9\u003c/td\u003e\n\u003ctd\u003e90\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 9\u003c/td\u003e\n\u003ctd\u003e90\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 45,
               "last": 45,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -5719,14 +5669,13 @@ export const reviewDocWhole: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 10\u003c/td\u003e\n\u003ctd\u003e100\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 10\u003c/td\u003e\n\u003ctd\u003e100\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 46,
               "last": 46,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6024,14 +5973,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"27%\"\u003e\u003ccol width=\"15%\"\u003e\u003ccol width=\"58%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003cth\u003eNote\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"29%\"\u003e\u003ccol width=\"21%\"\u003e\u003ccol width=\"50%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003cth\u003eNote\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 5,
               "last": 5,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 26,
-                "cols": 3
+                "chars": 38
               },
               "thread": null
             },
@@ -6039,14 +5987,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"27%\"\u003e\u003ccol width=\"15%\"\u003e\u003ccol width=\"58%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003e40\u003c/td\u003e\n\u003ctd\u003eM6, zinc plated\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"29%\"\u003e\u003ccol width=\"21%\"\u003e\u003ccol width=\"50%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003e40\u003c/td\u003e\n\u003ctd\u003eM6, zinc plated\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 7,
               "last": 7,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 26,
-                "cols": 3
+                "chars": 38
               },
               "thread": null
             },
@@ -6054,14 +6001,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"27%\"\u003e\u003ccol width=\"15%\"\u003e\u003ccol width=\"58%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eWashers\u003c/td\u003e\n\u003ctd\u003e300\u003c/td\u003e\n\u003ctd\u003eFlat\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"29%\"\u003e\u003ccol width=\"21%\"\u003e\u003ccol width=\"50%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eWashers\u003c/td\u003e\n\u003ctd\u003e300\u003c/td\u003e\n\u003ctd\u003eFlat\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 8,
               "last": 8,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 26,
-                "cols": 3
+                "chars": 38
               },
               "thread": null
             },
@@ -6069,14 +6015,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"27%\"\u003e\u003ccol width=\"15%\"\u003e\u003ccol width=\"58%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eNuts\u003c/td\u003e\n\u003ctd\u003e12\u003c/td\u003e\n\u003ctd\u003eLoose\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"29%\"\u003e\u003ccol width=\"21%\"\u003e\u003ccol width=\"50%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eNuts\u003c/td\u003e\n\u003ctd\u003e12\u003c/td\u003e\n\u003ctd\u003eLoose\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 9,
               "last": 9,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 26,
-                "cols": 3
+                "chars": 38
               },
               "thread": null
             },
@@ -6084,14 +6029,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"27%\"\u003e\u003ccol width=\"15%\"\u003e\u003ccol width=\"58%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eRivets\u003c/td\u003e\n\u003ctd\u003e500\u003c/td\u003e\n\u003ctd\u003eBlind, 4 mm\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"29%\"\u003e\u003ccol width=\"21%\"\u003e\u003ccol width=\"50%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eRivets\u003c/td\u003e\n\u003ctd\u003e500\u003c/td\u003e\n\u003ctd\u003eBlind, 4 mm\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 10,
               "last": 10,
               "changed": false,
               "table": {
                 "key": 1,
-                "chars": 26,
-                "cols": 3
+                "chars": 38
               },
               "thread": null
             },
@@ -6110,14 +6054,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"56%\"\u003e\u003ccol width=\"44%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eOwner\u003c/th\u003e\n\u003cth\u003eBin\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"53%\"\u003e\u003ccol width=\"47%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eOwner\u003c/th\u003e\n\u003cth\u003eBin\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 14,
               "last": 14,
               "changed": false,
               "table": {
                 "key": 2,
-                "chars": 9,
-                "cols": 2
+                "chars": 17
               },
               "thread": null
             },
@@ -6125,14 +6068,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"56%\"\u003e\u003ccol width=\"44%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eAda\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"53%\"\u003e\u003ccol width=\"47%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eAda\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 16,
               "last": 16,
               "changed": false,
               "table": {
                 "key": 2,
-                "chars": 9,
-                "cols": 2
+                "chars": 17
               },
               "thread": null
             },
@@ -6140,14 +6082,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"56%\"\u003e\u003ccol width=\"44%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBen\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"53%\"\u003e\u003ccol width=\"47%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBen\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 17,
               "last": 17,
               "changed": false,
               "table": {
                 "key": 2,
-                "chars": 9,
-                "cols": 2
+                "chars": 17
               },
               "thread": null
             },
@@ -6172,8 +6113,7 @@ export const reviewDocRound1: Review = {
               "changed": false,
               "table": {
                 "key": 3,
-                "chars": 10,
-                "cols": 2
+                "chars": 18
               },
               "thread": null
             },
@@ -6187,8 +6127,7 @@ export const reviewDocRound1: Review = {
               "changed": false,
               "table": {
                 "key": 3,
-                "chars": 10,
-                "cols": 2
+                "chars": 18
               },
               "thread": null
             },
@@ -6202,8 +6141,7 @@ export const reviewDocRound1: Review = {
               "changed": false,
               "table": {
                 "key": 3,
-                "chars": 10,
-                "cols": 2
+                "chars": 18
               },
               "thread": null
             },
@@ -6222,14 +6160,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"56%\"\u003e\u003ccol width=\"44%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eBin\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"53%\"\u003e\u003ccol width=\"47%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eBin\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 28,
               "last": 28,
               "changed": false,
               "table": {
                 "key": 4,
-                "chars": 9,
-                "cols": 2
+                "chars": 17
               },
               "thread": null
             },
@@ -6237,14 +6174,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"56%\"\u003e\u003ccol width=\"44%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"53%\"\u003e\u003ccol width=\"47%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eBolts\u003c/td\u003e\n\u003ctd\u003eA1\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 30,
               "last": 30,
               "changed": false,
               "table": {
                 "key": 4,
-                "chars": 9,
-                "cols": 2
+                "chars": 17
               },
               "thread": null
             },
@@ -6252,14 +6188,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"56%\"\u003e\u003ccol width=\"44%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eNuts\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"53%\"\u003e\u003ccol width=\"47%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003eNuts\u003c/td\u003e\n\u003ctd\u003eB2\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 31,
               "last": 31,
               "changed": false,
               "table": {
                 "key": 4,
-                "chars": 9,
-                "cols": 2
+                "chars": 17
               },
               "thread": null
             },
@@ -6278,14 +6213,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003cthead\u003e\n\u003ctr\u003e\n\u003cth\u003eItem\u003c/th\u003e\n\u003cth\u003eQty\u003c/th\u003e\n\u003c/tr\u003e\n\u003c/thead\u003e\n\u003c/table\u003e",
               "first": 35,
               "last": 35,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6293,14 +6227,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 1\u003c/td\u003e\n\u003ctd\u003e10\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 1\u003c/td\u003e\n\u003ctd\u003e10\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 37,
               "last": 37,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6308,14 +6241,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 2\u003c/td\u003e\n\u003ctd\u003e20\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 2\u003c/td\u003e\n\u003ctd\u003e20\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 38,
               "last": 38,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6323,14 +6255,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 3\u003c/td\u003e\n\u003ctd\u003e30\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 3\u003c/td\u003e\n\u003ctd\u003e30\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 39,
               "last": 39,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6338,14 +6269,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 4\u003c/td\u003e\n\u003ctd\u003e40\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 4\u003c/td\u003e\n\u003ctd\u003e40\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 40,
               "last": 40,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6353,14 +6283,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 5\u003c/td\u003e\n\u003ctd\u003e50\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 5\u003c/td\u003e\n\u003ctd\u003e50\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 41,
               "last": 41,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6368,14 +6297,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 6\u003c/td\u003e\n\u003ctd\u003e60\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 6\u003c/td\u003e\n\u003ctd\u003e60\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 42,
               "last": 42,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6383,14 +6311,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 7\u003c/td\u003e\n\u003ctd\u003e70\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 7\u003c/td\u003e\n\u003ctd\u003e70\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 43,
               "last": 43,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6398,14 +6325,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 8\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 8\u003c/td\u003e\n\u003ctd\u003e80\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 44,
               "last": 44,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6413,14 +6339,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 9\u003c/td\u003e\n\u003ctd\u003e90\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 9\u003c/td\u003e\n\u003ctd\u003e90\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 45,
               "last": 45,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },
@@ -6428,14 +6353,13 @@ export const reviewDocRound1: Review = {
           },
           {
             "passage": {
-              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"64%\"\u003e\u003ccol width=\"36%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 10\u003c/td\u003e\n\u003ctd\u003e100\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
+              "html": "\u003ctable\u003e\u003ccolgroup\u003e\u003ccol width=\"58%\"\u003e\u003ccol width=\"42%\"\u003e\u003c/colgroup\u003e\n\u003ctbody\u003e\n\u003ctr\u003e\n\u003ctd\u003epart 10\u003c/td\u003e\n\u003ctd\u003e100\u003c/td\u003e\n\u003c/tr\u003e\n\u003c/tbody\u003e\n\u003c/table\u003e",
               "first": 46,
               "last": 46,
               "changed": false,
               "table": {
                 "key": 5,
-                "chars": 11,
-                "cols": 2
+                "chars": 19
               },
               "thread": null
             },

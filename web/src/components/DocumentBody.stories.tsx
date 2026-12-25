@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import type { Comment, DocPart, DocPassage, Review } from "../api/types";
 import { reviewDoc, reviewDocWhole } from "../fixtures";
-import { must } from "../stories/must";
+import { must, pick } from "../stories/must";
 import { CommentGroup } from "./CommentList";
 import { Composer } from "./Composer";
 import { DocumentBody } from "./DocumentBody";
@@ -286,5 +286,378 @@ export const Comments: Story = {
   },
   play: async ({ canvasElement }) => {
     await lineUp(canvasElement, rowsIn(table(changed, 0), false));
+  },
+};
+
+const cells = (tag: string, row: readonly string[]) =>
+  `<tr>${row.map((c) => `<${tag}>${c}</${tag}>`).join("")}</tr>`;
+
+/**
+ * One table of six columns as the server writes it: a passage for the header
+ * and each row, with the colgroup of the whole table and the table's key,
+ * weight sum and column count.
+ */
+function wideTable(
+  key: number,
+  head: readonly string[],
+  rows: readonly (readonly string[])[],
+  firstLine: number,
+  changedRow: number | null,
+): DocPassage[] {
+  // The server's weights: the longest cell between 4 and 40 characters, plus
+  // 4 for the cell's padding and border.
+  const weights = head.map(
+    (h, c) =>
+      4 +
+      Math.max(
+        4,
+        Math.min(40, h.length),
+        ...rows.map((r) => Math.min(40, (r[c] ?? "").length)),
+      ),
+  );
+  const chars = weights.reduce((a, b) => a + b, 0);
+  const cols = `<colgroup>${weights
+    .map((w) => `<col width="${Math.round((100 * w) / chars)}%">`)
+    .join("")}</colgroup>`;
+  const ref = { key, chars };
+  const out: DocPassage[] = [
+    {
+      html: `<table>${cols}<thead>${cells("th", head)}</thead></table>`,
+      first: firstLine,
+      last: firstLine,
+      changed: false,
+      table: ref,
+      thread: null,
+    },
+  ];
+  rows.forEach((row, i) => {
+    const line = firstLine + 2 + i;
+    out.push({
+      html: `<table>${cols}<tbody>${cells("td", row)}</tbody></table>`,
+      first: line,
+      last: line,
+      changed: changedRow === i,
+      table: ref,
+      thread: null,
+    });
+  });
+  return out;
+}
+
+const head6 = ["Part", "Supplier", "Description", "Notes", "Qty", "Location"];
+const rows6 = [0, 1, 2, 3, 4, 5, 6].map((i) => [
+  `Part ${i}-A`,
+  `Supplier number ${i} and sons`,
+  `A longer description of the part, row ${i}, for the stories`,
+  `Notes on delivery and storage for row ${i} of the table`,
+  `${i * 10}`,
+  // One cell is a long address with no break in it, past the weight cap.
+  i === 6
+    ? `https://example.com/${"a-long-unbroken-path-".repeat(3)}`
+    : `Shelf ${i}, the back room`,
+]);
+
+function whole6(): DocPart[] {
+  return wideTable(1, head6, rows6, 5, 2).map((passage) => ({
+    passage,
+    fold: null,
+  }));
+}
+
+/** The six-column table with its rows 3 to 5 folded, closed. */
+function folded6(): DocPart[] {
+  const all = wideTable(1, head6, rows6, 5, 2);
+  return [
+    ...all.slice(0, 4).map((passage) => ({ passage, fold: null })),
+    { passage: null, fold: all.slice(4, 7) },
+    ...all.slice(7).map((passage) => ({ passage, fold: null })),
+  ];
+}
+
+const around: DocPart[] = [
+  {
+    passage: {
+      html: "<p>Before the table.</p>",
+      first: 3,
+      last: 3,
+      changed: false,
+      table: null,
+      thread: null,
+    },
+    fold: null,
+  },
+];
+
+function inBox(parts: readonly DocPart[]): DocPart[] {
+  return [
+    ...around,
+    ...parts,
+    {
+      passage: {
+        html: "<p>After the table.</p>",
+        first: 40,
+        last: 40,
+        changed: false,
+        table: null,
+        thread: null,
+      },
+      fold: null,
+    },
+  ];
+}
+
+/** The six-column story's box, the page and each row of cells measured. */
+function tablebox(root: Element): HTMLElement {
+  return pick(root, ".tablebox");
+}
+
+/** A cell's content width in characters of its own font: a "0" is one. */
+function charsAcross(cell: Element): number {
+  const style = getComputedStyle(cell);
+  const probe = document.createElement("span");
+  probe.textContent = "0000000000";
+  probe.style.font = style.font;
+  probe.style.position = "absolute";
+  probe.style.whiteSpace = "nowrap";
+  probe.style.visibility = "hidden";
+  cell.append(probe);
+  const one = probe.getBoundingClientRect().width / 10;
+  probe.remove();
+  const inner =
+    cell.getBoundingClientRect().width -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight) -
+    parseFloat(style.borderLeftWidth) / 2 -
+    parseFloat(style.borderRightWidth) / 2;
+  return inner / one;
+}
+
+/** Every shown row's cells' left edges, as offsets from the box's content. */
+function edges(root: Element): number[][] {
+  const out: number[][] = [];
+  for (const row of root.querySelectorAll(".blk table tr")) {
+    if (
+      row.closest("del") !== null ||
+      row.closest("details.fold:not([open])") !== null
+    ) {
+      continue;
+    }
+    const at = must(row.closest("table"), "table").getBoundingClientRect();
+    out.push(
+      [...row.children].map((c) => c.getBoundingClientRect().left - at.left),
+    );
+  }
+  return out;
+}
+
+async function wide(root: Element, rows: number): Promise<void> {
+  const phone = pick(root, "[data-phone]");
+  await expect(phone.getBoundingClientRect().width).toBe(390);
+  const scroller = tablebox(root);
+  await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  await expect(scroller.clientWidth).toBeLessThanOrEqual(390);
+  await expect(document.documentElement.scrollWidth).toBe(window.innerWidth);
+  for (const cell of root.querySelectorAll(".blk td, .blk th")) {
+    if (
+      cell.closest("del") !== null ||
+      cell.closest("details.fold:not([open])") !== null
+    ) {
+      continue;
+    }
+    await expect(charsAcross(cell)).toBeGreaterThanOrEqual(4);
+  }
+  const all = edges(root);
+  await expect(all).toHaveLength(rows);
+  const first = must(all[0], "first row");
+  for (const row of all) {
+    for (const [c, left] of row.entries()) {
+      await expect(Math.abs(left - must(first[c], "column"))).toBeLessThan(1);
+    }
+  }
+}
+
+/** What stays at the box's left edge: as wide as its visible width, and put. */
+async function pinned(root: Element, selector: string): Promise<void> {
+  const scroller = tablebox(root);
+  const el = pick(root, selector);
+  const visible = scroller.getBoundingClientRect();
+  scroller.scrollLeft = 0;
+  const before = el.getBoundingClientRect();
+  scroller.scrollLeft = 200;
+  const after = el.getBoundingClientRect();
+  await expect(Math.abs(after.left - before.left)).toBeLessThan(1);
+  await expect(Math.abs(after.left - visible.left)).toBeLessThan(1);
+  await expect(Math.abs(after.width - scroller.clientWidth)).toBeLessThan(1);
+  scroller.scrollLeft = 0;
+}
+
+/**
+ * The change rule is a pseudo-element, which has no box to measure, and a
+ * click on it lands on the passage that owns it. So the rule is at the box's
+ * left edge when the passage is what is under a point 1 pixel inside the edge,
+ * and, scrolled, a cell is under it where no rule is drawn.
+ */
+async function ruleAtTheEdge(root: Element): Promise<void> {
+  const scroller = tablebox(root);
+  const edge = scroller.getBoundingClientRect().left + 1;
+  const hit = (blk: Element) => {
+    const r = blk.getBoundingClientRect();
+    return document.elementFromPoint(edge, r.top + r.height / 2);
+  };
+  const rule = pick(root, ".blk.changed");
+  const kept = must(
+    [...root.querySelectorAll(".blk:not(.changed) td")].at(0)?.closest(".blk"),
+    "an unchanged row",
+  );
+  for (const left of [0, 200]) {
+    scroller.scrollLeft = left;
+    await expect(hit(rule)).toBe(rule);
+  }
+  // Scrolled, an unchanged row has a cell under the point, since nothing is
+  // pinned there.
+  scroller.scrollLeft = 200;
+  await expect(hit(kept)?.closest("td")).not.toBeNull();
+  scroller.scrollLeft = 0;
+  await ruleIsDrawnBesideChangedRows(root);
+}
+
+/**
+ * The rule is 3 pixels wide in the add color beside every changed passage of
+ * the box, and no passage that did not change has one.
+ */
+async function ruleIsDrawnBesideChangedRows(root: Element): Promise<void> {
+  const probe = document.createElement("div");
+  probe.style.backgroundColor = "var(--add-vivid)";
+  root.append(probe);
+  const vivid = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const blks = tablebox(root).querySelectorAll(".blk");
+  await expect(blks.length).toBeGreaterThan(1);
+  let drawn = 0;
+  for (const blk of blks) {
+    const rule = getComputedStyle(blk, "::before");
+    if (blk.matches(".changed")) {
+      drawn++;
+      await expect(rule.content).toBe('""');
+      await expect(rule.width).toBe("3px");
+      await expect(rule.backgroundColor).toBe(vivid);
+    } else {
+      await expect(rule.content).toBe("none");
+    }
+  }
+  await expect(drawn).toBeGreaterThan(0);
+}
+
+/**
+ * A table of six columns with long cells, at 390 pixels: it scrolls sideways
+ * in its box, no column is squeezed to a letter, and the page does not scroll.
+ * A row is changed, a comment is under one row and a composer under another.
+ */
+export const WideTable: Story = {
+  args: {
+    path,
+    passages: inBox(whole6()),
+    renderAfter: (passage: DocPassage) => {
+      if (passage.first === 8) {
+        return (
+          <CommentGroup
+            id="thread-8"
+            comments={[{ ...said, where: "docs/stock.md:8" }]}
+          />
+        );
+      }
+      if (passage.first === 9) {
+        return (
+          <Composer
+            at={{ level: "passage", path, first: 9, last: 9 }}
+            id="composer-9"
+            late={false}
+          />
+        );
+      }
+      return null;
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await wide(canvasElement, 8);
+    await pinned(canvasElement, "#thread-8");
+    await pinned(canvasElement, "#composer-9");
+    await ruleAtTheEdge(canvasElement);
+  },
+};
+
+/** The same table with a fold of three rows, closed. */
+export const WideTableFolded: Story = {
+  args: { path, passages: inBox(folded6()) },
+  play: async ({ canvasElement }) => {
+    await wide(canvasElement, 5);
+    await pinned(canvasElement, ".fold > summary");
+  },
+};
+
+/** The fold opened: its rows join the others, and the line stays put. */
+export const WideTableFoldOpened: Story = {
+  args: { path, passages: inBox(folded6()) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText(/unchanged passages/));
+    await wide(canvasElement, 8);
+    await pinned(canvasElement, ".fold > summary");
+  },
+};
+
+/** Three short columns fit in the box, which does not scroll. */
+export const NarrowTable: Story = {
+  args: {
+    path,
+    passages: inBox(
+      wideTable(
+        2,
+        ["Item", "Qty", "Note"],
+        [
+          ["Bolts", "10", "M6"],
+          ["Nuts", "20", "M6"],
+        ],
+        5,
+        null,
+      ).map((passage) => ({ passage, fold: null })),
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const scroller = tablebox(canvasElement);
+    await expect(scroller.scrollWidth).toBe(scroller.clientWidth);
+    await expect(document.documentElement.scrollWidth).toBe(window.innerWidth);
+  },
+};
+
+/**
+ * A table in a list item has no colgroup and is no passage of its own: it
+ * scrolls by itself, as every table did before rows were passages.
+ */
+export const NestedTable: Story = {
+  args: {
+    path,
+    passages: [
+      {
+        passage: {
+          html:
+            "<ul><li>An item<table><thead><tr><th>One</th><th>Two</th><th>Three</th></tr></thead>" +
+            `<tbody><tr><td>${"long words ".repeat(12)}</td><td>b</td><td>c</td></tr></tbody></table></li></ul>`,
+          first: 3,
+          last: 3,
+          changed: false,
+          table: null,
+          thread: null,
+        },
+        fold: null,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".tablebox")).toBeNull();
+    await expect(document.documentElement.scrollWidth).toBe(window.innerWidth);
+    const nested = pick(canvasElement, "li > table");
+    await expect(getComputedStyle(nested).display).toBe("block");
+    await expect(getComputedStyle(nested).overflowX).toBe("auto");
   },
 };
