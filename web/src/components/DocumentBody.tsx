@@ -67,10 +67,17 @@ export function DocumentBody({
         run.table === null ? (
           run.parts.map(({ part, at }) => draw(part, at))
         ) : (
+          // Keyed by the table, not by the first part's place: a comment saved
+          // above the table can split a fold and move the place, and a box
+          // that remounts loses its scroll position. The box is focusable so a
+          // keyboard can scroll it when no card, composer or fold line is in it.
           <div
-            key={`box-${run.parts[0]?.at}`}
+            key={`box-${run.table.key}`}
             className="tablebox"
             style={boxStyle(run.table)}
+            role="group"
+            aria-label="Table, scrolls sideways"
+            tabIndex={0}
           >
             {run.parts.map(({ part, at }) => draw(part, at))}
           </div>

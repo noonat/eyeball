@@ -65,6 +65,15 @@ func wideTableReview(g *WithT, t *testing.T, f *fixture) *browser {
 
 const tableBox = `document.querySelector(".tablebox")`
 
+// atBoxEdge asserts that an element starts at the box's left edge and is as wide
+// as the box's visible width, which is where a sticky card stays while the cells
+// scroll, and that it does not run past the box's right edge.
+func atBoxEdge(g *WithT, b *browser, element, where string) {
+	g.THelper()
+	g.Expect(b.eval(g, `Math.round(`+element+`.getBoundingClientRect().left - `+tableBox+`.getBoundingClientRect().left)`)).To(BeEquivalentTo(0), "the form is not at the box's left edge, "+where)
+	g.Expect(b.eval(g, `Math.round(`+element+`.getBoundingClientRect().width)`)).To(Equal(b.eval(g, tableBox+`.clientWidth`)), "the form is not as wide as the box, "+where)
+}
+
 // tableCh is the width of a "0" in a cell's font, which is what 1ch is there.
 const tableCh = `(() => { const c = document.querySelector(".tablebox td"); const s = document.createElement("span"); s.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:" + getComputedStyle(c).font; s.textContent = "0".repeat(100); c.append(s); const w = s.getBoundingClientRect().width / 100; s.remove(); return w; })()`
 
@@ -90,7 +99,7 @@ func TestServer_Surface_browserTableBoxComposer(t *testing.T) {
 	g.Expect(b.eval(g, `Math.round(`+tableBox+`.scrollLeft)`)).To(BeEquivalentTo(400), "the tap reset the box's scroll")
 	form := row + `.nextElementSibling.querySelector("form.composer")`
 	g.Expect(b.eval(g, tableBox+`.contains(`+form+`)`)).To(BeTrue(), "the composer is in the box")
-	g.Expect(b.eval(g, `Math.round(`+form+`.getBoundingClientRect().left)`)).To(BeNumerically("<=", 40), "the composer scrolled away with the cells")
+	atBoxEdge(g, b, form, "scrolled to 400")
 
 	// keepAboveKeyboard stops itself after two seconds, so only the growth's own
 	// fit can move the form from here.
@@ -107,6 +116,31 @@ func TestServer_Surface_browserTableBoxComposer(t *testing.T) {
 	g.Expect(b.eval(g, `document.querySelector("`+area+`").getBoundingClientRect().height`)).To(BeNumerically(">", 64), "the field did not grow")
 	g.Expect(b.eval(g, `Math.round(`+form+`.getBoundingClientRect().bottom)`)).To(BeNumerically("<=", 464), "the form's foot is under the keyboard")
 	g.Expect(b.eval(g, `Math.round(`+form+`.getBoundingClientRect().top)`)).To(BeNumerically(">=", 51), "the form is under the header")
+}
+
+// A tap on a row inside an opened fold of a scrolled box opens a composer that
+// stays at the box's left edge as well: what follows a row in a fold is a child
+// of the details element, not of the box, and a rule written for the box's own
+// children missed it.
+func TestServer_Surface_browserTableBoxFoldComposer(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	b := wideTableReview(g, t, f)
+	b.eval(g, `document.querySelector(".tablebox details.fold > summary").click(), true`)
+	b.waitFor(g, `document.querySelector(".tablebox details.fold").open === true`)
+	b.eval(g, tableBox+`.scrollLeft = 400, true`)
+	row := `document.querySelector(".tablebox details.fold .blk:nth-of-type(2)")`
+	b.eval(g, row+`.scrollIntoView({block: "center"}), true`)
+	time.Sleep(300 * time.Millisecond)
+	b.eval(g, `(() => { const c = `+row+`.querySelector("td"); const r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent("click", {bubbles: true, clientX: r.left + 5, clientY: r.top + 5})); })()`)
+	b.waitFor(g, `!!`+row+`.nextElementSibling?.querySelector("form.composer textarea")`)
+	form := row + `.nextElementSibling.querySelector("form.composer")`
+	g.Expect(b.eval(g, `!!`+form+`.closest("details.fold")`)).To(BeTrue(), "the composer is in the fold")
+	g.Expect(b.eval(g, `Math.round(`+tableBox+`.scrollLeft)`)).To(BeEquivalentTo(400), "the tap reset the box's scroll")
+	atBoxEdge(g, b, form, "in a fold, scrolled to 400")
+	b.eval(g, tableBox+`.scrollLeft = 0, true`)
+	time.Sleep(300 * time.Millisecond)
+	atBoxEdge(g, b, form, "in a fold, scrolled back to 0")
 }
 
 // A table of six long columns scrolls sideways inside its box and the page does

@@ -503,9 +503,9 @@ document was rejected for aligning the columns, since a comment and a fold sit
 between passages as siblings, and aligning them with script was rejected because
 it runs after paint. `table-layout: fixed` is kept from this design and is
 untested: with `table-layout: auto`, the story assertions on column edges still
-pass, including on a row holding a 70-character unbreakable cell, since percent
-`col` widths line the columns up either way. The browser test was not run with
-it.
+pass, including on a row holding a single word of 70 letters, since percent
+`col` widths line the columns up either way. The browser test has no such cell
+and was not run with `auto`.
 
 **A table scrolls sideways in one box, which the server and the client draw
 together.** A table wider than the screen scrolls inside its own box and the
@@ -545,26 +545,36 @@ the narrowest column. One `0` measures 8.106 pixels at `--t-sm` with Literata
 loaded (measured in the stories and in the browser test). The 21 pixels of
 padding and border are 2.6 characters, and `cellPadding` is 4 because the
 `colgroup`'s whole percents rounded a 7-character column of a 1,300-pixel table
-down by 6 pixels (measured). With 3, the narrowest cell had 3.63 characters of
-content.
+down by 6 pixels (measured). With 3, the narrowest cell had 3.84 characters of
+content in the browser test. An earlier figure of 3.63 was read from the
+stories' table and does not reproduce.
 
 Everything between two rows stays at the box's left edge while the cells move. A
 comment card, the composer and a fold's summary are
-`position: sticky; left: 0; width: 100cqi`, where `.tablebox` is an inline-size
-container, so `100cqi` is its visible width. The box is a grid because a sticky
-element stops at its parent's edge: in a block as wide as the visible box, the
-card would scroll away with the cells once its parent left the view, and the
-grid's one column is as wide as the table.
+`position: sticky; left: 0; width: 100cqi`, and so is what follows a row inside
+an opened fold, which is a child of the fold's `details` element and not of the
+box. `.tablebox` is an inline-size container, so `100cqi` is its visible width.
+The box is a grid because a sticky element stops at its parent's edge: in a
+block as wide as the visible box, the card would scroll away with the cells once
+its parent left the view, and the grid's one column is as wide as the table.
 
 The change rule, a changed passage's left border, would scroll out of view with
 the row. In the box, the border is transparent and a `::before` draws the rule
-in a zero-width first grid column, `position: sticky; left: 0`, spanning every
-row of the passage. A grid item's margins do not collapse into the passage, so
-the pull that makes two rows share one border moved from the table to the
-passage. A table nested in a list item or a block quote has no `colgroup`, so
-its columns would be equal and it would never scroll. It is
-`display: block; overflow-x: auto` with its own column sizing, as before rows
-were passages.
+in a zero-width first grid column, `position: sticky; left: 0`, spanning 1000
+grid rows. A passage has one child per struck old passage plus the new one, CSS
+cannot count them, and the empty implicit rows have no height. A passage of more
+than 1000 children would lose the rule below the thousandth. A grid item's
+margins do not collapse into the passage, so the pull that makes two rows share
+one border moved from the table to the passage. A table nested in a list item or
+a block quote has no `colgroup`, so its columns would be equal and it would
+never scroll. It is `display: block; overflow-x: auto` with its own column
+sizing, as before rows were passages.
+
+The box is `role="group"` with a label and `tabindex="0"`, because a scrollable
+region with nothing focusable inside fails axe's `scrollable-region-focusable`,
+and a table with no comment, composer or fold line in it has nothing. A nested
+table, which the server writes and the client cannot give a `tabindex`, has the
+same gap and is left as it was before rows were passages.
 
 Two designs were rejected. A scroller on each row with a script copying
 `scrollLeft` to the others was rejected because iOS momentum scrolling would

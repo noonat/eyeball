@@ -1487,8 +1487,7 @@ tr.del.sel {
 /* A table passage is one row, written as a table of its own, and a browser
  * sizes each table by its own cells. Fixed layout at the full width takes the
  * column widths from the table's colgroup instead, which the server writes
- * the same for every row of one table, so the columns line up down the page.
- * Fixed layout splits the columns equally where there is no colgroup. */
+ * the same for every row of one table, so the columns line up down the page. */
 .prose table {
   display: table;
   table-layout: fixed;
@@ -1547,11 +1546,12 @@ tr.del.sel {
 
 /* What is between the rows is a comment's card or a composer, each in an
  * element of its own, and a fold's line. They stay at the box's left edge, as
- * wide as its visible width, so only the cells move. A fold's line spans the
- * card elsewhere, reaching past the prose by the card's padding. In the box it
- * spans the box. */
+ * wide as its visible width, so only the cells move. The same holds inside an
+ * opened fold, where what follows a passage is a child of the details element.
+ * A fold's line spans the card elsewhere, reaching past the prose by the card's
+ * padding. In the box it spans the box. */
 .tablebox > :not(.blk, .fold),
-.tablebox > .fold > summary {
+.tablebox > .fold > :not(.blk) {
   position: sticky;
   left: 0;
   box-sizing: border-box;
@@ -1562,9 +1562,12 @@ tr.del.sel {
  * with the row. In the box the border is drawn by a pseudo-element that is
  * sticky at the box's left edge, in a grid column of no width, so the cells
  * move and the rule does not. The passage's children go in the second column,
- * and the rule spans every row. A grid item's margins do not collapse into the
- * passage as a block's do, so the pull that makes two rows share one border
- * moves to the passage. */
+ * one to a row, and the rule spans the rows. A passage has as many children as
+ * it has struck old passages, and CSS cannot count them, so the rule spans 1000
+ * rows: the implicit rows it adds are empty and have no height. A passage of
+ * more than 1000 children would lose the rule below the thousandth. A grid
+ * item's margins do not collapse into the passage as a block's do, so the pull
+ * that makes two rows share one border moves to the passage. */
 .tablebox .blk.changed {
   display: grid;
   grid-template-columns: 0 minmax(0, 1fr);
@@ -1574,7 +1577,7 @@ tr.del.sel {
 .tablebox .blk.changed::before {
   content: "";
   grid-column: 1;
-  grid-row: 1 / span 6;
+  grid-row: 1 / span 1000;
   position: sticky;
   left: 0;
   width: 3px;
@@ -1594,6 +1597,13 @@ tr.del.sel {
 .blk:has(> table, > ins.whole > table)
   + .blk.changed:has(> table > tbody, > ins.whole:first-child > table > tbody) {
   margin-top: -1px;
+}
+
+/* A box with nothing focusable in it takes the focus itself, so a keyboard can
+ * scroll it. */
+.tablebox:focus-visible {
+  outline: 2px solid var(--accent-vivid);
+  outline-offset: -2px;
 }
 
 /* A box that is a whole table folded, at the card's edge, meets the edge as a
