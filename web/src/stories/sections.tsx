@@ -1,8 +1,8 @@
 import type { Section } from "./Sheet";
 
 /**
- * The foundations sheet's sections, in the order docs/design/foundations.html
- * gives them, each with the copy that explains its specimens. A section lists
+ * The foundations sheet's sections, in the order foundations.html, since deleted,
+ * gave them, each with the copy that explains its specimens. A section lists
  * the states of its primitive by story id, and the sheet's own story fails
  * when one names a story that does not exist or a story is left out.
  */

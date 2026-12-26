@@ -449,8 +449,8 @@ Every rule here is **enforced**, and each describes a fault a browser renders as
 something plausible, which is why none of them can be left to a reading. Two
 places enforce them. `make stories` runs the rendered rules over every story's
 DOM, in `web/src/stories/rendered.ts`, and a finding fails the story that draws
-it. `internal/convention` reads the source and the one static page,
-`docs/design/foundations.html`, during `make check`.
+it. `internal/convention` reads the source and prose, with no static page,
+during `make check`.
 
 Rendered rules, run by `make stories`. They read the DOM React drew, so a class
 built at render time, such as the tone in `pill ${tone}` or the `i-${name}` of
@@ -488,18 +488,9 @@ Go rules, run by `make check`:
   redeclares the same tokens.
 - `icons-listed`: `icons.txt` and the generated mask table in `app.css` name the
   same set. A class with no mask leaves a gap that reads as a spacing bug.
-- `tearout-agents`, `tearout-classes`, `tearout-fragments`, `tearout-icons`,
-  `tearout-nesting`: the Go versions of the five rendered rules above, over
-  `foundations.html` alone. The page is not a story, so the rendered rules never
-  see it. They retire when the page is deleted.
 
 `template-classes` is gone. The surface keeps one template, `layout.html`, which
 has no class attribute, and a story does not draw the shell.
-
-The markup is tokenized, never matched with a regular expression. A pattern
-expecting `<span class="agent">` written tightly stops matching when a line
-break falls inside the tag, and what it reports then is the name it failed to
-strip.
 
 ## TypeScript
 
@@ -653,9 +644,9 @@ code and the documents are the long-term source of truth.
 
 ## What is enforced rather than trusted
 
-`go test ./internal/convention` checks this repository's own source, prose and
-the one static page, `foundations.html`, against the rules above that can be
-checked mechanically. It is part of `make check`.
+`go test ./internal/convention` checks this repository's own source and prose
+against the rules above that can be checked mechanically. It is part of
+`make check`.
 
 The file lists come from `git ls-files --cached --others --exclude-standard`
 rather than from walking the tree. A new package is untracked until it is added,

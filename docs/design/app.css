@@ -1,7 +1,8 @@
 /* eyeball — the visual language.
  *
  * Every tearout links this file, and the shipped surface links the same rules.
- * Tearout chrome lives in tearout.css and never leaks in here.
+ * Chrome that only a story needs lives in web/src/stories/stories.css and never
+ * leaks in here.
  *
  * Two tones per semantic hue: the plain tone reads as text, the -vivid tone
  * fills dots, rules and borders. One value cannot do both in light mode,
@@ -447,9 +448,10 @@
  * They are scoped because an unscoped copy broke what shares this file. Measured
  * with the rules appended as they were: .scroll { overflow: visible } turned the
  * phone frame's scroller from auto to visible on all 10 sheet stories, so
- * content ran past the 800 pixel frame. On foundations.html, which links this
- * file, it took body from 13,384 to 900 pixels tall. A frame and that page need
- * the scroll inside the frame, and the real page needs the document to scroll.
+ * content ran past the 800 pixel frame. On foundations.html, which linked this
+ * file and which spec 041 has since deleted, it took body from
+ * 13,384 to 900 pixels tall. A frame and that page needed the scroll inside the
+ * frame, and the real page needs the document to scroll.
  *
  * Without the page's margin the browser draws a strip around the app, and
  * without a height on #root, .app's min-height has nothing to resolve against.

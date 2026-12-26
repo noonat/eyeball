@@ -9,17 +9,10 @@ import (
 	"strings"
 
 	"github.com/cockroachdb/errors"
-	"golang.org/x/net/html"
 )
 
 // tearoutDir is where the design tearouts live, relative to the repository root.
 const tearoutDir = "docs/design"
-
-// voidTags are the elements that never take a closing tag.
-var voidTags = map[string]struct{}{
-	"meta": {}, "link": {}, "br": {}, "img": {},
-	"hr": {}, "input": {}, "source": {}, "col": {},
-}
 
 // cssComment matches a block comment, which is not part of any declaration.
 var cssComment = regexp.MustCompile(`(?s)/\*.*?\*/`)
@@ -32,12 +25,10 @@ type TearoutPage struct {
 	Body string
 }
 
-// Tearout is docs/design read once: the pages, the stylesheets they share, and
-// the icon list the stylesheet is generated from.
+// Tearout is docs/design read once: its stylesheets and the icon list the
+// stylesheet is generated from, beside the components and stylesheets under
+// web/src.
 type Tearout struct {
-	// Pages are the tearouts, in name order. Only foundations.html is left, and
-	// the five tearout checks that read it retire with it.
-	Pages []TearoutPage
 	// CSS is every stylesheet in the directory joined, with comments removed.
 	CSS string
 	// Icons are the names listed in icons.txt.
@@ -55,8 +46,7 @@ type Tearout struct {
 // docs/conventions.md.
 //
 // Run takes the whole directory because these rules are about agreement between
-// files: a class used on a page is defined in a stylesheet somewhere, and a name
-// shown on one page may not appear in prose on another.
+// files: a class a component uses is defined in a stylesheet somewhere.
 type TearoutCheck struct {
 	// Name is the rule's name, and also the directory its fixture lives in.
 	Name string
@@ -70,11 +60,6 @@ var TearoutChecks = []TearoutCheck{
 	{Name: "component-classes", Run: componentClasses},
 	{Name: "css-declarations", Run: cssDeclarations},
 	{Name: "icons-listed", Run: iconsListed},
-	{Name: "tearout-agents", Run: tearoutAgents},
-	{Name: "tearout-classes", Run: tearoutClasses},
-	{Name: "tearout-fragments", Run: tearoutFragments},
-	{Name: "tearout-icons", Run: tearoutIcons},
-	{Name: "tearout-nesting", Run: tearoutNesting},
 }
 
 // LoadTearout reads the tearout directory under the repository root.
@@ -97,19 +82,6 @@ func LoadTearout() (Tearout, error) {
 // supplies only the files the check it belongs to actually reads.
 func ReadTearout(dir string, label string) (Tearout, error) {
 	out := Tearout{}
-	pages, err := filepath.Glob(filepath.Join(dir, "*.html"))
-	if err != nil {
-		return out, errors.Wrapf(err, "list %s", dir)
-	}
-	sort.Strings(pages)
-	for _, path := range pages {
-		body, err := os.ReadFile(path)
-		if err != nil {
-			return out, errors.Wrapf(err, "read %s", path)
-		}
-		name := filepath.ToSlash(filepath.Join(label, filepath.Base(path)))
-		out.Pages = append(out.Pages, TearoutPage{Name: name, Body: string(body)})
-	}
 	// Every stylesheet counts towards CSS, because a sheet trying out a
 	// direction links its own beside app.css. AppCSS stays app.css alone, since
 	// it is the only one that ships.
@@ -157,106 +129,6 @@ func TearoutFixture(check string) (Tearout, error) {
 		return Tearout{}, errors.Wrapf(err, "no fixture for check %q", check)
 	}
 	return ReadTearout(dir, filepath.ToSlash(filepath.Join("testdata", check)))
-}
-
-// markup is one token of a page, with the line it starts on.
-type markup struct {
-	// Kind is what the tokenizer called it.
-	Kind html.TokenType
-	// Tag is the element name, empty for text.
-	Tag string
-	// Attr are the attributes, by name.
-	Attr map[string]string
-	// Text is the character data, empty for a tag.
-	Text string
-	// Line is the 1-based line the token starts on.
-	Line int
-}
-
-// tokens takes a page apart without repairing it.
-//
-// The tokenizer is used rather than the tree parser because a parser closes an
-// unclosed tag for you, which is the fault tearoutNesting exists to report.
-func tokens(body string) []markup {
-	z := html.NewTokenizer(strings.NewReader(body))
-	var out []markup
-	line := 1
-	for {
-		kind := z.Next()
-		if kind == html.ErrorToken {
-			return out
-		}
-		raw := string(z.Raw())
-		m := markup{Kind: kind, Line: line}
-		line += strings.Count(raw, "\n")
-		switch kind {
-		case html.TextToken:
-			m.Text = raw
-		case html.StartTagToken, html.SelfClosingTagToken, html.EndTagToken:
-			tok := z.Token()
-			m.Tag = tok.Data
-			m.Attr = map[string]string{}
-			for _, a := range tok.Attr {
-				m.Attr[a.Key] = a.Val
-			}
-		}
-		out = append(out, m)
-	}
-}
-
-// classes lists the classes a tag carries.
-func (m markup) classes() []string {
-	return strings.Fields(m.Attr["class"])
-}
-
-// hasClass reports whether a tag carries one class.
-func (m markup) hasClass(want string) bool {
-	for _, name := range m.classes() {
-		if name == want {
-			return true
-		}
-	}
-	return false
-}
-
-// isVoid reports whether a tag never takes a closing tag.
-func (m markup) isVoid() bool {
-	_, ok := voidTags[m.Tag]
-	return ok
-}
-
-// spans walks a page, reporting the depth of the innermost enclosing element
-// that carries a class, or -1 when the walk is outside one.
-//
-// The five markup rules all need this: an icon span and an agent span both mean
-// "this element and everything under it", which a flat token stream does not say
-// on its own.
-func spans(body string, class string, visit func(m markup, inside bool)) {
-	depth := -1
-	level := 0
-	for _, m := range tokens(body) {
-		if m.isVoid() {
-			visit(m, depth >= 0)
-			continue
-		}
-		switch m.Kind {
-		case html.StartTagToken:
-			if depth < 0 && m.hasClass(class) {
-				depth = level
-			}
-			visit(m, depth >= 0)
-			level++
-			continue
-		case html.EndTagToken:
-			level--
-			visit(m, depth >= 0)
-			if depth >= 0 && level <= depth {
-				depth = -1
-			}
-			continue
-		}
-		visit(m, depth >= 0)
-	}
 }
 
 // tearoutAt names a place in a tearout, as file:line.

@@ -112,7 +112,6 @@ func Test_repoFollowsConventions(t *testing.T) {
 
 	tear, err := convention.LoadTearout()
 	g.Expect(err).NotTo(HaveOccurred())
-	g.Expect(tear.Pages).NotTo(BeEmpty())
 
 	var markup []string
 	for _, check := range convention.TearoutChecks {

@@ -118,7 +118,7 @@ export interface Panel {
   readonly states: readonly string[];
 }
 
-/** One primitive's section, as foundations.html writes one. */
+/** One primitive's section, as foundations.html, since deleted, wrote one. */
 export interface Section {
   readonly id: string;
   readonly title: string;
@@ -153,7 +153,7 @@ interface RunsProps {
   readonly states: readonly Entry[];
 }
 
-/** A panel's states, as the static sheet's markup lays them out. */
+/** A panel's states, as a column of entries. */
 export function Runs({ states }: RunsProps) {
   return (
     <>
@@ -253,7 +253,7 @@ export function unplaced(
     .map((entry) => entry.id);
 }
 
-/** Each primitive's states together, light beside dark, as foundations.html. */
+/** Each primitive's states together, light beside dark. */
 export function Sheet({ entries: all, sections }: SheetProps) {
   const byId = new Map(all.map((entry) => [entry.id, entry]));
   return (

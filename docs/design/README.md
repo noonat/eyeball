@@ -39,14 +39,14 @@ one. Every frame links to the state's own story at full screen. Storybook's own
 interface is cramped on a phone, and typing a story's address there is the step
 that gets skipped, so nothing on the phone needs it.
 
-**The foundations sheet is a specimen page, like `foundations.html`.** It has
-one section per primitive, with the explanation that goes with it, and every
-state of the primitive together in one panel, light beside dark. A primitive is
-judged beside its other states and its reasons, and alone in a phone frame it is
-a small mark on a large empty screen. Above each panel a Full screen button
-opens everything in that panel, in that panel's theme, as a page of its own, so
-the phone still needs no typed address. The phone frame is for a whole screen,
-where the frame is the thing being judged.
+**The foundations sheet is a specimen page.** It has one section per primitive,
+with the explanation that goes with it, and every state of the primitive
+together in one panel, light beside dark. A primitive is judged beside its other
+states and its reasons, and alone in a phone frame it is a small mark on a large
+empty screen. Above each panel a Full screen button opens everything in that
+panel, in that panel's theme, as a page of its own, so the phone still needs no
+typed address. The phone frame is for a whole screen, where the frame is the
+thing being judged.
 
 `python3 -m http.server` is the wrong tool, and so is Storybook's dev server
 reached across the tailnet. iOS Safari shows a stale copy of a page that sends
@@ -59,20 +59,26 @@ copy of itself. Open it before calling a tearout done.
 
 ## The tearouts
 
-| Tearout                                  | Covers                                                                                                                                                                                                                                                                                                                                                                                               |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`foundations.html`](./foundations.html) | The shell, type scale, palette in both themes, and every reused primitive: state pills and rows, the eye, the highlighter and the letter, the unified diff with word marks and its five syntax roles, rendered prose with changed-passage rules, word marks and folds, comment cards and the composer, level chips, buttons, the decision bar, notices, empty state, first-run steps, the icon badge |
+The stories are the only tearout. No static page is left.
 
-`foundations.html` is the one static sheet left. The queue, project, review and
-widening sheets are deleted, and their stories are the tearout. The page goes
-when every primitive it shows has an approved story. A new screen gets stories
-before it gets code.
+| Sheet stories                                                      | Covers                                                                                                                                                                               |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Foundations sheet (`web/src/stories/sections.tsx`)                 | 8 sections: palette, type, icons, state, attention, comments, actions and first run                                                                                                  |
+| Review and file screen sheets (`ReviewSheet`, `FileSheet` and kin) | The unified diff with word marks and its five syntax roles, rendered prose with changed-passage rules, word marks and folds, and the connection lost, drawn with the real components |
 
-The comment cards and fields on `foundations.html` are specimens of the
-primitives. They draw every card with its quote and every field at its starting
-height, and the app differs in two places: a card under its line or passage has
-no quote, and a field grows with its text. The stories of `ReviewStates` show
-both, and they are the reference.
+The foundations sheet replaced the static `foundations.html`, which showed 11
+sections. The owner approved the foundations sheet's 8 on the phone in spec 027.
+The other 3 were the diff, rendered prose and losing the connection. Specs 030
+and 031 had the owner approve the review and file screen sheets, which draw them
+with the real components, and on 2026-12-26 the owner decided that those
+approvals count for the 3 sections. Spec 041 deleted the page and its stylesheet
+without adding stories for them. A new screen gets stories before it gets code.
+
+The comment cards and fields on the sheets are specimens of the primitives. They
+draw every card with its quote and every field at its starting height, and the
+app differs in two places: a card under its line or passage has no quote, and a
+field grows with its text. The stories of `ReviewStates` show both, and they are
+the reference.
 
 ## The visual direction
 
@@ -220,9 +226,9 @@ holds every sheet as it was judged, under spec 013's commits.
 - **A browser default is a layout decision nobody made.** `figure` carries
   `margin: 1em 40px`, which indented every phone frame and put 80px between the
   pairs on top of their gap. The page looked deliberate for as long as nobody
-  measured it. `tearout.css` resets the chrome elements only: anything inside
-  `.app` keeps the default it would have in the real surface, or this sheet
-  stops showing what it certifies.
+  measured it. The chrome rules in `stories.css` target the chrome elements
+  only: anything inside `.app` keeps the default it would have in the real
+  surface, or this sheet stops showing what it certifies.
 
 - **A default has to weigh nothing, so write it in `:where()`.** A plain
   `.app a` rule outranks `.row`, `.treerow` and `.chip`, each of which sets its
@@ -252,16 +258,14 @@ the rendered rules under Tearouts in [docs/conventions.md](../conventions.md).
 An undefined class, a fragment link with no id, an icon with no glyph, an
 agent's name written into prose beside the span that shows it, and markup React
 reports as invalid nesting each fail the story that draws them.
-`internal/convention` holds `foundations.html` to the Go versions of those rules
-until the page is deleted.
 
 Everything else here is judged rather than asserted. There is no test that says
 a screen looks right.
 
 **The scaffolding is Go and TypeScript.** The rules over what a story draws are
 `web/src/stories/rendered.ts`, run by `make stories` as part of `make check`.
-`internal/convention` holds the source, `app.css` and `foundations.html` to
-theirs, also in `make check`. The generator is `tool/icons`. The server is
+`internal/convention` holds the source, prose and `app.css` to the Go rules,
+also in `make check`. The generator is `tool/icons`. The server is
 `tool/tearout`, which builds Storybook with Node and serves the result.
 
 The split is the same one that decides where anything goes: a check that must

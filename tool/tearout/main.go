@@ -1,5 +1,5 @@
-// Command tearout builds Storybook and serves it on the tailnet beside the
-// foundations sheet in docs/design, so both open on a real phone rather than in
+// Command tearout builds Storybook and serves it on the tailnet, with the raw
+// files its stories point at, so the sheets open on a real phone rather than in
 // a desktop browser narrowed to 390 pixels.
 //
 // Cache-Control: no-store is the reason this exists rather than any static file
@@ -17,15 +17,11 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
 	"strconv"
 	"time"
 
 	"github.com/cockroachdb/errors"
 )
-
-// designDir holds the tearouts, relative to the repository root.
-const designDir = "docs/design"
 
 // webDir holds the Node project, relative to the repository root.
 const webDir = "web"
@@ -83,13 +79,6 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	dir := filepath.Join(root, designDir)
-	pages, err := filepath.Glob(filepath.Join(dir, "*.html"))
-	if err != nil {
-		return errors.Wrapf(err, "list %s", dir)
-	}
-	sort.Strings(pages)
-
 	built, err := buildStorybook(root)
 	if err != nil {
 		return err
@@ -102,11 +91,7 @@ func run(args []string) error {
 	addr := net.JoinHostPort(host, strconv.Itoa(port))
 	fmt.Printf("http://%s%s%s\n", addr, storybookPath, sheetStory)
 	fmt.Printf("http://%s%s%s\n", addr, storybookPath, queueSheetStory)
-	for _, page := range pages {
-		fmt.Printf("http://%s/%s\n", addr, filepath.Base(page))
-	}
 	mux := http.NewServeMux()
-	mux.Handle("/", http.FileServer(http.Dir(dir)))
 	mux.Handle("/reviews/", http.FileServer(http.Dir(filepath.Join(root, webDir, rawDir))))
 	mux.Handle(storybookPath, http.StripPrefix(storybookPath, http.FileServer(http.Dir(built))))
 	server := &http.Server{
