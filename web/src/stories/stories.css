@@ -1,8 +1,7 @@
 /* Chrome for stories only. Nothing here ships.
  *
- * The specimens' rules are the ones docs/design/tearout.css gives the static
- * sheets. That file goes with foundations.html, once every primitive it shows
- * has an approved story, and these stay.
+ * The specimens' rules were first written for docs/design/foundations.html, which
+ * spec 041 deleted along with tearout.css.
  */
 
 html,
@@ -125,7 +124,7 @@ body {
 }
 
 /* A state's wrapper takes no box of its own, so what a story returns lays out
- * in the column as the static sheet's markup does. */
+ * in the column as a plain element would. */
 .entry {
   display: contents;
 }

@@ -1004,13 +1004,13 @@ template route for a card's body, since the app writes and reads under `/api`.
 The page's own rules, which give `html`, `body` and `#root` a height, remove the
 body margin and let the document scroll, are a section of `app.css` under
 `html[data-shell]`. `layout.html` sets `data-shell` on `<html>` and nothing else
-does. They are scoped because the stories and `foundations.html` load `app.css`
-too, and measured unscoped, `.scroll { overflow: visible }` let content run past
-every phone frame and cut `foundations.html`'s body from 13,384 to 900 pixels. A
-reset in `stories.css` was rejected: the rules would stay global and each new
-frame would need its own. A phone that has not taken the new build keeps the old
-shell, whose cached copy of `shell.css` still loads. Reasoned from the worker's
-file list, not measured.
+does. They are scoped because the stories load `app.css` too, and measured
+unscoped, `.scroll { overflow: visible }` let content run past every phone
+frame. The same measurement, taken on `foundations.html`, which spec 041 has
+since deleted, cut its body from 13,384 to 900 pixels. A reset in `stories.css`
+was rejected: the rules would stay global and each new frame would need its own.
+A phone that has not taken the new build keeps the old shell, whose cached copy
+of `shell.css` still loads. Reasoned from the worker's file list, not measured.
 
 **A failure answers the person with the app and anything else with text.** The
 surface fails with a 404 or 405 where the mux has no route, a 413 for a raw file
@@ -1649,7 +1649,7 @@ closes.
 | `github.com/urfave/cli/v3`              | flags in any position, confined to the CLI package                    |
 | `github.com/yuin/goldmark`              | markdown with GFM's tables and task lists, which specs are written in |
 | `golang.org/x/mod` (test)               | the module zip's rules, to check an embedded file reaches go install  |
-| `golang.org/x/net/html` (test)          | tokenizing the tearouts, and parsing rendered pages                   |
+| `golang.org/x/net/html` (test)          | parsing rendered pages                                                |
 | `golang.org/x/term`                     | whether stdin is a terminal, which the tailnet login requires         |
 | `modernc.org/sqlite`                    | pure Go SQLite, so the binary stays static                            |
 | `tailscale.com/tsnet`                   | the tailnet node is the process, and it brings the certificate        |

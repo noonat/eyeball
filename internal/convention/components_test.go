@@ -11,9 +11,9 @@ func Test_componentClassesFlagsExactly(t *testing.T) {
 	tear, err := TearoutFixture("component-classes")
 	g.Expect(err).NotTo(HaveOccurred())
 
-	// chrome is defined by tearout.css, which a story may use and a component
-	// may not. A name built from ${tone} is not read, and the literal words
-	// around it are.
+	// chrome is defined only by the fixture's tearout.css, which a story
+	// may use and a component may not. A name built from ${tone} is not read, and
+	// the literal words around it are.
 	var what []string
 	for _, f := range componentClasses(tear) {
 		what = append(what, f.At+" "+f.What)
