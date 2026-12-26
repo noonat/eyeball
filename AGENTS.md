@@ -31,6 +31,8 @@ repository, and the documents they point at hold the rest.
   moves only to a tree the reviewer approved in eyeball.
 - All prose (documentation, comments, specs, commit messages) follows
   [docs/voice.md](docs/voice.md). Read it before writing any.
+- Deploys go through `make deploy`: it builds HEAD, backs up the installed
+  binary and checks the restart.
 - The prose voice is shared and has no per-developer override.
 - A session's conversational voice is `.claude/voice.md`, injected by the
   machine's `UserPromptSubmit` hook, overridden privately by an uncommitted

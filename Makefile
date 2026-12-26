@@ -3,6 +3,9 @@
 # Tool binaries live in GOPATH/bin, which a shell with no profile will not have.
 export PATH := $(shell go env GOPATH)/bin:$(PATH)
 
+BINDIR ?= $(HOME)/.local/bin
+BACKUPS ?= $(HOME)/.local/state/eyeball-backups
+
 # Committed or committable Go, minus testdata. See docs/conventions.md.
 GOFILES = $(shell git ls-files --cached --others --exclude-standard '*.go' \
 	| grep -v '/testdata/')
@@ -99,7 +102,15 @@ fmt: ## Auto-fix what lint checks
 	@echo "==> gofmt -w"; gofmt -w $(GOFILES)
 	@echo "==> oxfmt --write"; $(NODE_MODULES_CHECK); $(OXFMT) --write $(FMTFILES)
 
+# The target builds from a clone of HEAD, so uncommitted changes are left out.
+# BINDIR and BACKUPS default to the owner's install and backup directories.
+# SKIP_RESTART, set to any non-empty value, stops after the install: the daemon
+# is not stopped, started or checked, which lets the rest run against a scratch
+# BINDIR and BACKUPS. tool/deploy.sh holds the steps.
+deploy: ## Build HEAD, back up and replace the installed binary, restart the daemon
+	@BINDIR="$(BINDIR)" BACKUPS="$(BACKUPS)" SKIP_RESTART="$(SKIP_RESTART)" tool/deploy.sh
+
 check: build lint stories vendor-check api-check test ## Build, lint and test: the gate every iteration closes on
 	@echo "==> check passed"
 
-.PHONY: help tools build test lint stories vendor vendor-check api api-check fmt check
+.PHONY: help tools build test lint stories vendor vendor-check api api-check fmt deploy check
