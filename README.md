@@ -1,13 +1,13 @@
-# eyeball
+# Eyeball
 
-eyeball is a review surface for work done by agents. An agent asks for
+Eyeball is a review surface for work done by agents. An agent asks for
 review, a person reads and comments from a phone or a laptop, and the verdict
 releases the agent to continue. One instance serves every project on the
 machine.
 
 The problem is the ratio. Several agents can work at once. The person who
 judges their work is one, and the judgment arrives in fragments, often away
-from a desk. eyeball turns that judgment into a queue. Each item names its
+from a desk. Eyeball turns that judgment into a queue. Each item names its
 paths, freezes the content under review, and holds the agent until the verdict
 and every comment arrive together.
 
@@ -38,7 +38,7 @@ judged.
 
 ## How it runs
 
-eyeball is one Go binary. A daemon owns the review store and the captured
+Eyeball is one Go binary. A daemon owns the review store and the captured
 file content. Agents talk to the daemon over a unix socket through the CLI.
 The review surface is served over a tailnet, where a phone can install it as
 an app and answer from wherever the reviewer happens to be.
@@ -60,7 +60,7 @@ checks, not for building the binary.
 
 ## Status
 
-eyeball is a personal project under active development. The product and
+Eyeball is a personal project under active development. The product and
 architecture documents describe the target design, and the code is moving
 toward it. Interfaces and storage formats can change without notice.
 
@@ -68,7 +68,7 @@ No license has been chosen yet.
 
 ## Documentation
 
-- [Product](docs/product.md) describes what eyeball does and why.
+- [Product](docs/product.md) describes what Eyeball does and why.
 - [Architecture](docs/architecture.md) describes how it is built.
 - [Conventions](docs/conventions.md) describes how the code is written.
 - [Voice](docs/voice.md) describes how the prose reads.
