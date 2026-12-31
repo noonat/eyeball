@@ -64,7 +64,8 @@ Eyeball is a personal project under active development. The product and
 architecture documents describe the target design, and the code is moving
 toward it. Interfaces and storage formats can change without notice.
 
-No license has been chosen yet.
+Eyeball is licensed under the GNU Affero General Public License, version 3 or
+later. See [LICENSE](LICENSE).
 
 ## Documentation
 
@@ -76,5 +77,5 @@ No license has been chosen yet.
 ## Repository
 
 The GitHub repository is a public mirror of `master`. Development happens in
-a private Forgejo repository, and merged changes appear on GitHub after they
+a private repository, and merged changes appear on GitHub after they
 land there.
