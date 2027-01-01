@@ -10,6 +10,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"runtime/debug"
 
 	"github.com/cockroachdb/errors"
 	"github.com/noonat/eyeball/internal/cli"
@@ -50,6 +51,15 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
+	version, revision := "", ""
+	if info, ok := debug.ReadBuildInfo(); ok {
+		version = info.Main.Version
+		for _, setting := range info.Settings {
+			if setting.Key == "vcs.revision" {
+				revision = setting.Value
+			}
+		}
+	}
 	return cli.Run(context.Background(), args, cli.Env{
 		Dir:      dir,
 		Getenv:   os.Getenv,
@@ -58,6 +68,8 @@ func run(args []string) error {
 		Stderr:   os.Stderr,
 		Exe:      exe,
 		Build:    daemon.Build(),
+		Version:  version,
+		Revision: revision,
 		Terminal: term.IsTerminal(int(os.Stdin.Fd())),
 	})
 }

@@ -41,6 +41,12 @@ type Env struct {
 	Exe string
 	// Build identifies this binary, compared with the daemon's.
 	Build string
+	// Version is the build's module version, which version prints: a release
+	// such as v0.8.0, a pseudo-version for a build from a checkout, or
+	// "(devel)". When empty, it is read from the binary.
+	Version string
+	// Revision is the build's VCS revision, read with Version.
+	Revision string
 	// Terminal says stdin is a terminal. An agent's command runs without one,
 	// though a process that allocates a pseudo-terminal can pass, so this
 	// keeps an agent from starting a login by accident rather than by intent.
@@ -204,6 +210,7 @@ func (a *app) command() *ucli.Command {
 		a.serveCommand(),
 		a.tailnetCommand(),
 		a.docCommand(),
+		a.versionCommand(),
 	}
 	// v3 applies these per command, so the root's settings do not reach a
 	// subcommand: a bad flag on request printed help to stdout until each

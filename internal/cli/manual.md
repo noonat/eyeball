@@ -242,6 +242,15 @@ While the login runs, a command that needs the daemon is refused with
 
 `eyeball doc` prints this manual. It needs no daemon.
 
+### `eyeball version`
+
+`eyeball version` prints this build's version and, when the build records
+one, the commit it was made from. It takes no arguments and needs no daemon.
+The version is the build's module version: a release such as `v0.8.0`, a
+pseudo-version for a build from a checkout, or `(devel)`. The revision is
+the `vcs.revision` stamp `go build` records from git, so a build installed
+by module version prints no revision line.
+
 ## Output
 
 Every command takes these flags, before or after its arguments:
@@ -444,6 +453,12 @@ Each command's `--json` answer, by dotted path. A path through a list, such as
 - `url`, the surface's address once a daemon serves it
 - `first`: true when the login enrolled the node, false when it logged an
   enrolled node in again
+
+### version
+
+- `version`: the build's module version, as described above
+- `revision`: the commit the build was made from, absent when the binary
+  records none
 
 ### refusal
 
