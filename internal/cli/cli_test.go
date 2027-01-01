@@ -274,6 +274,17 @@ func TestRun_olderDaemon(t *testing.T) {
 	g.Expect(res.stderr).To(ContainSubstring("eyeball stop"))
 }
 
+func TestRun_openStateDirDialsRunningDaemon(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	// A bind mount of the socket alone leaves a scratch parent with mode
+	// 0755 inside a container. Dialing a running daemon creates no state,
+	// so the open directory must not block it.
+	g.Expect(os.Chmod(f.paths.Dir, 0o755)).To(Succeed())
+	res := f.run(t, "status")
+	g.Expect(res.code).To(BeZero(), res.stderr)
+}
+
 func TestRun_refusal(t *testing.T) {
 	g := NewWithT(t)
 	f := newFixture(g, t)
