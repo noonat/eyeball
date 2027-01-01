@@ -669,6 +669,18 @@ func TestRun_waitWriteFails(t *testing.T) {
 	g.Expect(f.delivered(g, t, 1, c.ID)).To(BeFalse(), "a comment that never reached the screen was acknowledged")
 }
 
+func TestRun_writableStateDirRefusesBeforeDial(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	// A group-writable state directory lets another local user replace the
+	// socket, so the client refuses before dialing even though a daemon
+	// answers.
+	g.Expect(os.Chmod(f.paths.Dir, 0o775)).To(Succeed())
+	res := f.run(t, "status")
+	g.Expect(res.code).To(Equal(1))
+	g.Expect(res.stderr).To(ContainSubstring("0775"))
+}
+
 // failingWriter fails every write, as a full disk does to a redirected stdout.
 type failingWriter struct{}
 

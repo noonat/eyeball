@@ -121,6 +121,25 @@ func TestCheck_socketPath(t *testing.T) {
 	g.Expect(err.Error()).To(ContainSubstring("108 bytes"))
 }
 
+func TestCheckStateDirWritable(t *testing.T) {
+	g := NewWithT(t)
+	base := shortDir(g, t)
+	p, err := Locate(env(base), "/home/a")
+	g.Expect(err).NotTo(HaveOccurred())
+	g.Expect(CheckStateDirWritable(p)).To(Succeed(), "a directory that does not exist yet")
+
+	g.Expect(Prepare(p)).To(Succeed())
+	g.Expect(CheckStateDirWritable(p)).To(Succeed(), "0700")
+	g.Expect(os.Chmod(p.Dir, 0o755)).To(Succeed())
+	g.Expect(CheckStateDirWritable(p)).To(Succeed(), "read-only group and other bits allow no replacement")
+	g.Expect(os.Chmod(p.Dir, 0o775)).To(Succeed())
+	err = CheckStateDirWritable(p)
+	g.Expect(errors.Is(err, ErrStateDirMode)).To(BeTrue())
+	g.Expect(err.Error()).To(ContainSubstring("0775"))
+	g.Expect(os.Chmod(p.Dir, 0o702)).To(Succeed())
+	g.Expect(CheckStateDirWritable(p)).NotTo(Succeed(), "other-write is refused")
+}
+
 func TestHeld(t *testing.T) {
 	g := NewWithT(t)
 	p := testPaths(g, t)

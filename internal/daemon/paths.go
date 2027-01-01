@@ -85,6 +85,28 @@ func CheckSocketPath(p Paths) error {
 	return nil
 }
 
+// CheckStateDirWritable refuses a state directory another local user can
+// write to. It runs before the first dial: a writable directory lets another
+// user replace the socket with one of their own, and dialing it would trust
+// a daemon that is not the owner's. Read-only group or other bits do not
+// allow replacement, so a scratch parent with mode 0755 passes here.
+func CheckStateDirWritable(p Paths) error {
+	info, err := os.Stat(p.Dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return errors.Wrapf(err, "inspect %s", p.Dir)
+	}
+	if !info.IsDir() {
+		return errors.Newf("%s is not a directory", p.Dir)
+	}
+	if mode := info.Mode().Perm(); mode&0o022 != 0 {
+		return errors.Wrapf(ErrStateDirMode, "%s has mode %04o; run chmod 700 %s if that is intended to be private", p.Dir, mode, p.Dir)
+	}
+	return nil
+}
+
 // CheckStateDir refuses a state directory that cannot be used safely. The
 // client runs it only when about to start a daemon: dialing an already
 // running daemon creates no state, so an open directory does not block it.
