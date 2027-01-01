@@ -274,6 +274,17 @@ func TestRun_olderDaemon(t *testing.T) {
 	g.Expect(res.stderr).To(ContainSubstring("eyeball stop"))
 }
 
+func TestRun_openStateDirDialsRunningDaemon(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	// A bind mount of the socket alone leaves a scratch parent with mode
+	// 0755 inside a container. Dialing a running daemon creates no state,
+	// so the open directory must not block it.
+	g.Expect(os.Chmod(f.paths.Dir, 0o755)).To(Succeed())
+	res := f.run(t, "status")
+	g.Expect(res.code).To(BeZero(), res.stderr)
+}
+
 func TestRun_refusal(t *testing.T) {
 	g := NewWithT(t)
 	f := newFixture(g, t)
@@ -656,6 +667,18 @@ func TestRun_waitWriteFails(t *testing.T) {
 	err := Run(t.Context(), []string{"eyeball", "wait", "1"}, env)
 	g.Expect(ExitCode(err)).To(Equal(1))
 	g.Expect(f.delivered(g, t, 1, c.ID)).To(BeFalse(), "a comment that never reached the screen was acknowledged")
+}
+
+func TestRun_writableStateDirRefusesBeforeDial(t *testing.T) {
+	g := NewWithT(t)
+	f := newFixture(g, t)
+	// A group-writable state directory lets another local user replace the
+	// socket, so the client refuses before dialing even though a daemon
+	// answers.
+	g.Expect(os.Chmod(f.paths.Dir, 0o775)).To(Succeed())
+	res := f.run(t, "status")
+	g.Expect(res.code).To(Equal(1))
+	g.Expect(res.stderr).To(ContainSubstring("0775"))
 }
 
 // failingWriter fails every write, as a full disk does to a redirected stdout.

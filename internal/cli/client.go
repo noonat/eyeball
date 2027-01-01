@@ -115,8 +115,14 @@ func absent(err error) bool {
 func (c *client) connect(ctx context.Context, start bool) error {
 	// Checked before the first dial: a socket path past 107 bytes fails the
 	// dial itself with "invalid argument", which names nothing and is not the
-	// absence that starting a daemon could fix.
-	if err := daemon.Check(c.paths); err != nil {
+	// absence that starting a daemon could fix, and a state directory another
+	// user can write to could hold a socket planted by that user. The full
+	// state directory mode is checked only before starting a daemon, below:
+	// dialing an already running daemon creates no state.
+	if err := daemon.CheckSocketPath(c.paths); err != nil {
+		return err
+	}
+	if err := daemon.CheckStateDirWritable(c.paths); err != nil {
 		return err
 	}
 	err := c.dial(ctx)
@@ -128,6 +134,9 @@ func (c *client) connect(ctx context.Context, start bool) error {
 	}
 	if !start || c.env.Getenv("EYEBALL_NO_START") != "" {
 		return errors.Wrapf(errNoDaemon, "nothing answers on %s", c.paths.Socket)
+	}
+	if err := daemon.CheckStateDir(c.paths); err != nil {
+		return err
 	}
 	exited, err := c.spawn()
 	if err != nil {

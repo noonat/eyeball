@@ -68,9 +68,51 @@ func Locate(getenv func(string) string, home string) (Paths, error) {
 // tightened: file permissions are the whole of the agent API's access control,
 // and a directory somebody opened up on purpose is not this process's to close.
 func Check(p Paths) error {
+	if err := CheckSocketPath(p); err != nil {
+		return err
+	}
+	return CheckStateDir(p)
+}
+
+// CheckSocketPath refuses a socket path too long to bind. It runs before the
+// first dial, because a too-long path fails the dial itself with "invalid
+// argument", which names nothing and is not the absence that starting a
+// daemon could fix.
+func CheckSocketPath(p Paths) error {
 	if len(p.Socket) > maxSocketPath {
 		return errors.Wrapf(ErrSocketPath, "%s is %d bytes and a socket path may be at most %d; set XDG_STATE_HOME to a shorter directory", p.Socket, len(p.Socket), maxSocketPath)
 	}
+	return nil
+}
+
+// CheckStateDirWritable refuses a state directory another local user can
+// write to. It runs before the first dial: a writable directory lets another
+// user replace the socket with one of their own, and dialing it would trust
+// a daemon that is not the owner's. Read-only group or other bits do not
+// allow replacement, so a scratch parent with mode 0755 passes here.
+func CheckStateDirWritable(p Paths) error {
+	info, err := os.Stat(p.Dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return errors.Wrapf(err, "inspect %s", p.Dir)
+	}
+	if !info.IsDir() {
+		return errors.Newf("%s is not a directory", p.Dir)
+	}
+	if mode := info.Mode().Perm(); mode&0o022 != 0 {
+		return errors.Wrapf(ErrStateDirMode, "%s has mode %04o; run chmod 700 %s if that is intended to be private", p.Dir, mode, p.Dir)
+	}
+	return nil
+}
+
+// CheckStateDir refuses a state directory that cannot be used safely. The
+// client runs it only when about to start a daemon: dialing an already
+// running daemon creates no state, so an open directory does not block it.
+// That matters inside a container, where a bind mount of the socket alone
+// leaves a scratch parent directory with mode 0755.
+func CheckStateDir(p Paths) error {
 	info, err := os.Stat(p.Dir)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
